@@ -3,13 +3,14 @@ package org.example.springboot.entity;
 import lombok.Data;
 
 import java.time.LocalDate;
+
 @Data
 public class WorkExperience {
-    Integer experienceId;
-    Integer resumeId;
-    String firmName;
-    String position;
-    LocalDate startDate;
-    LocalDate endDate;
-    String description;
+    private Integer experienceId;
+    private Integer resumeId;
+    private String firmName;
+    private String position;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private String description;
 }

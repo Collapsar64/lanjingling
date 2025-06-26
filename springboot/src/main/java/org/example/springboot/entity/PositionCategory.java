@@ -4,8 +4,8 @@ import lombok.Data;
 
 @Data
 public class PositionCategory {
-    Integer positionId;
-    Integer industryId;
-    String name;
-    String industryName;
+    private Integer positionId;
+    private Integer industryId;
+    private String name;
+    private String industryName;
 }

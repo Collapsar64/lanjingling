@@ -7,11 +7,11 @@ import java.util.Date;
 
 @Data
 public class Education {
-    Integer educationId;
-    Integer resumeId;
-    String schoolName;
-    String major;
-    String degree;
-    LocalDate startDate;
-    LocalDate endDate;
+    private Integer educationId;
+    private Integer resumeId;
+    private String schoolName;
+    private String major;
+    private String degree;
+    private LocalDate startDate;
+    private LocalDate endDate;
 }

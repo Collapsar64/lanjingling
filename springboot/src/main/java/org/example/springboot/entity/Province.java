@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class Province {
-    Integer provinceId;
-    String name;
+    private Integer provinceId;
+    private String name;
 }
