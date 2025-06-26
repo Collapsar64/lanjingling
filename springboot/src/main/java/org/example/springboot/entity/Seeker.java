@@ -2,11 +2,12 @@ package org.example.springboot.entity;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.example.springboot.entity.enums.Gender;
+import org.example.springboot.common.enums.Gender;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Seeker extends Account{
     Integer seekerId;
+    String loginId;
     Gender gender;
     String education;
     Integer workExperience;

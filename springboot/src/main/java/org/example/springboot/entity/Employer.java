@@ -2,7 +2,7 @@ package org.example.springboot.entity;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.example.springboot.entity.enums.Gender;
+import org.example.springboot.common.enums.Gender;
 
 @Data
 @EqualsAndHashCode(callSuper = true)

@@ -1,7 +1,7 @@
 package org.example.springboot.entity;
 
 import lombok.Data;
-import org.example.springboot.entity.enums.ApplicationStatus;
+import org.example.springboot.common.enums.ApplicationStatus;
 
 import java.time.LocalDateTime;
 @Data

@@ -1,6 +1,7 @@
 package org.example.springboot.entity;
 
 import lombok.Data;
+import org.example.springboot.common.enums.RoleEnum;
 
 import java.time.LocalDateTime;
 
@@ -8,10 +9,11 @@ import java.time.LocalDateTime;
 public class Account {
     Integer accountId;
     String realName;
-    String AvatarUrl;
+    String avatarUrl;
     String password;
+    RoleEnum role;
     String phone;
     String email;
     LocalDateTime createdAt;
-    LocalDateTime UpdatedAt;
+    LocalDateTime updatedAt;
 }
