@@ -1,0 +1,49 @@
+package org.example.springboot.service;
+
+import org.example.springboot.entity.Employer;
+import org.example.springboot.entity.Firm;
+import org.example.springboot.entity.Job;
+
+import java.util.List;
+
+public interface JobService {
+    /**
+     * 新增一项job到job表
+     */
+    void add(Job job);
+    /**
+     * 根据jobId删除一个job
+     */
+    void deleteById(Integer id);
+
+    /**
+     * 查出所有job
+     * @return List<Job>
+     */
+    List<Job> listAll();
+
+    /**
+     * 根据EmployerId查出所有job
+     * @return List<Job>
+     */
+    List<Job> listByEmployerId(Integer employerId);
+
+    /**
+     * 根据jobCondition和firmCondition查出所有Job
+     * @return List<Job>
+     */
+    List<Job> listByCondition(Job jobCondition, Firm firmCondition);
+
+    /**
+     * 根据jobId查出单个job
+     * @return List<Job>
+     */
+    Job getById(Integer id);
+
+    /**
+     * 更新job表中一项记录。
+     * job中必须包含jobId作为匹配条件
+     * Job对象中值不为null的都要更新
+     */
+    void update(Job job);
+}
