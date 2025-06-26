@@ -6,12 +6,12 @@ import java.time.LocalDateTime;
 
 @Data
 public class Account {
-    Integer accountId;
-    String realName;
-    String AvatarUrl;
-    String password;
-    String phone;
-    String email;
-    LocalDateTime createdAt;
-    LocalDateTime UpdatedAt;
+    private Integer accountId;
+    private String realName;
+    private String AvatarUrl;
+    private String password;
+    private String phone;
+    private  String email;
+    private LocalDateTime createdAt;
+    private LocalDateTime UpdatedAt;
 }

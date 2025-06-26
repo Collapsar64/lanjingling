@@ -4,12 +4,12 @@ import lombok.Data;
 
 @Data
 public class Firm {
-    Integer firmId;
-    String firmName;
-    String logoUrl;
-    String type;
-    String address;
-    String phone;
-    String industry;
-    String introduction;
+    private Integer firmId;
+    private String firmName;
+    private String logoUrl;
+    private String type;
+    private String address;
+    private String phone;
+    private String industry;
+    private String introduction;
 }
