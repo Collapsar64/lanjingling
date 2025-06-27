@@ -6,5 +6,5 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Admin extends Account{
-    Integer accountId;
+    private Integer accountId;
 }

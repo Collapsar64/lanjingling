@@ -15,8 +15,8 @@ public class EducationServiceImpl implements EducationService {
     private EducationMapper educationMapper;
 
     @Override
-    public List<Education> listBySeekerId(Integer seekerId) {
-        return educationMapper.listBySeekerId(seekerId);
+    public List<Education> listByResumeId(Integer resumeId) {
+        return educationMapper.listByResumeId(resumeId);
     }
 
     @Override

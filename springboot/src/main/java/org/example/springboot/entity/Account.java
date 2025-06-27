@@ -7,13 +7,13 @@ import java.time.LocalDateTime;
 
 @Data
 public class Account {
-    Integer accountId;
-    String realName;
-    String avatarUrl;
-    String password;
-    RoleEnum role;
-    String phone;
-    String email;
-    LocalDateTime createdAt;
-    LocalDateTime updatedAt;
+    private Integer accountId;
+    private String realName;
+    private String avatarUrl;
+    private String password;
+    private RoleEnum role;
+    private String phone;
+    private String email;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

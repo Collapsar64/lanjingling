@@ -10,7 +10,7 @@ public interface WorkExperienceService {
      * 根据seekerId查找所有属于该Seeker的WorkExperience
      * @return List<WorkExperience>
      */
-    List<WorkExperience> listBySeekerId(Integer seekerId);
+    List<WorkExperience> listByResumeId(Integer resumeId);
 
     /**
      * 更新work_experience表中一项记录。

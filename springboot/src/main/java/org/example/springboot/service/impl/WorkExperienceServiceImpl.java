@@ -15,8 +15,8 @@ public class WorkExperienceServiceImpl implements WorkExperienceService {
     private WorkExperienceMapper workExperienceMapper;
 
     @Override
-    public List<WorkExperience> listBySeekerId(Integer seekerId) {
-        return workExperienceMapper.listBySeekerId(seekerId);
+    public List<WorkExperience> listByResumeId(Integer resumeId) {
+        return workExperienceMapper.listByResumeId(resumeId);
     }
 
     @Override

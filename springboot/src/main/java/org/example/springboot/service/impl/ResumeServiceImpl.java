@@ -24,7 +24,6 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public void update(Resume resume) {
-        resume.setUpdatedAt(LocalDateTime.now()); // 自动设置更新时间
         resumeMapper.update(resume);
     }
 
@@ -35,9 +34,6 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public void add(Resume resume) {
-        LocalDateTime now = LocalDateTime.now();
-        resume.setCreatedAt(now);    // 自动设置创建时间
-        resume.setUpdatedAt(now);    // 同时设置更新时间
         resumeMapper.add(resume);
     }
 }
