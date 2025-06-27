@@ -7,7 +7,7 @@ import java.util.List;
 
 @Mapper
 public interface WorkExperienceMapper {
-    List<WorkExperience> listBySeekerId(Integer seekerId);
+    List<WorkExperience> listByResumeId(Integer resumeId);
 
     int update(WorkExperience workExperience);
 

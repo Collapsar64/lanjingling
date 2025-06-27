@@ -7,7 +7,7 @@ import java.util.List;
 
 @Mapper
 public interface EducationMapper {
-    List<Education> listBySeekerId(Integer seekerId);
+    List<Education> listByResumeId(Integer resumeId);
 
     int update(Education education);
 

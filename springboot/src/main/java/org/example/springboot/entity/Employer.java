@@ -8,6 +8,7 @@ import org.example.springboot.common.enums.Gender;
 @EqualsAndHashCode(callSuper = true)
 public class Employer extends Account{
     private Integer employerId;
+    private String loginId;
     private Integer firmId;
     private Gender gender;
     private String firmName;

@@ -1,7 +1,6 @@
 package org.example.springboot.service;
 
 import org.example.springboot.entity.Employer;
-import org.example.springboot.entity.Seeker;
 
 import java.util.List;
 
@@ -31,4 +30,9 @@ public interface EmployerService {
      * @return List<Employer>
      */
     List<Employer> listByCondition(Employer employer);
+
+    String login(String loginId, String password);
+
+    void register(String loginId, String password);
+
 }

@@ -11,7 +11,7 @@ public interface EducationService {
      * 根据seekerId查找所有属于该Seeker的Education
      * @return List<Education>
      */
-    List<Education> listBySeekerId(Integer seekerId);
+    List<Education> listByResumeId(Integer resumeId);
 
     /**
      * 更新education表中一项记录。

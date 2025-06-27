@@ -17,10 +17,7 @@
 
 
     <select id="listBySeekerId" resultMap="WorkExperienceResultMap">
-        SELECT we.*
-        FROM work_experience we
-                 JOIN resume r ON we.resume_id = r.resume_id
-        WHERE r.seeker_id = #{seekerId}
+        SELECT * FROM work_experience WHERE resume_id = #{resumeId}
     </select>
 
     <update id="update">
