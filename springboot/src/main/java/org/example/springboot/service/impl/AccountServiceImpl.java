@@ -14,4 +14,9 @@ public class AccountServiceImpl implements AccountService {
     public void add(Account account) {
         accountMapper.insert(account);
     }
+
+    @Override
+    public void updatePassword(Integer accountId, String password) {
+        accountMapper.updatePassword(accountId, password);
+    }
 }

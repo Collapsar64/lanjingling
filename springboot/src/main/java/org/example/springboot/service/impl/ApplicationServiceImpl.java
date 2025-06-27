@@ -5,10 +5,11 @@ import org.example.springboot.entity.Application;
 import org.example.springboot.mapper.ApplicationMapper;
 import org.example.springboot.service.ApplicationService;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-
+@Service
 public class ApplicationServiceImpl implements ApplicationService{
     @Resource
     private ApplicationMapper applicationMapper;

@@ -35,4 +35,6 @@ public interface SeekerService {
     String login(String loginId, String password);
 
     void register(String loginId, String password);
+
+    void updatePassword(String loginId, String password);
 }
