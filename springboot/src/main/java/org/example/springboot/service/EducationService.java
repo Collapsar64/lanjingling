@@ -15,7 +15,7 @@ public interface EducationService {
 
     /**
      * 更新education表中一项记录。
-     * education中必须包含workExperienceId作为匹配条件
+     * education中必须包含educationId作为匹配条件
      * Education对象中值不为null的都要更新
      */
     void update(Education education);

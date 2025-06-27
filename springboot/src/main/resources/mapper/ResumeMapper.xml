@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.ResumeMapper">
+
+    <resultMap id="ResumeResultMap" type="org.example.springboot.entity.Resume">
+        <id column="resume_id" property="resumeId"/>
+        <result column="seeker_id" property="seekerId"/>
+        <result column="title" property="title"/>
+        <result column="file_url" property="fileUrl"/>
+        <result column="online_content" property="onlineContent"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="getById" resultMap="ResumeResultMap">
+        SELECT * FROM resume WHERE resume_id = #{id}
+    </select>
+
+    <select id="listBySeekerId" resultMap="ResumeResultMap">
+        SELECT * FROM resume WHERE seeker_id = #{seekerId}
+    </select>
+
+    <update id="update">
+        UPDATE resume
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="fileUrl != null">file_url = #{fileUrl},</if>
+            <if test="onlineContent != null">online_content = #{onlineContent},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </set>
+        WHERE resume_id = #{resumeId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM resume WHERE resume_id = #{id}
+    </delete>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="resumeId">
+        INSERT INTO resume (seeker_id, title, file_url, online_content, created_at, updated_at)
+        VALUES (#{seekerId}, #{title}, #{fileUrl}, #{onlineContent}, #{createdAt}, #{updatedAt})
+    </insert>
+
+</mapper>

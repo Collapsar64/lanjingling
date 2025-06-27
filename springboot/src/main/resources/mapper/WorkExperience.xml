@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.WorkExperienceMapper">
+
+    <resultMap id="WorkExperienceResultMap" type="org.example.springboot.entity.WorkExperience">
+        <id column="experience_id" property="experienceId"/>
+        <result column="resume_id" property="resumeId"/>
+        <result column="firm_name" property="firmName"/>
+        <result column="position" property="position"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="description" property="description"/>
+    </resultMap>
+
+
+    <select id="listBySeekerId" resultMap="WorkExperienceResultMap">
+        SELECT we.*
+        FROM work_experience we
+                 JOIN resume r ON we.resume_id = r.resume_id
+        WHERE r.seeker_id = #{seekerId}
+    </select>
+
+    <update id="update">
+        UPDATE work_experience
+        <set>
+            <if test="resumeId != null">resume_id = #{resumeId},</if>
+            <if test="firmName != null">firm_name = #{firmName},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE experience_id = #{experienceId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM work_experience WHERE experience_id = #{id}
+    </delete>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="experienceId">
+        INSERT INTO work_experience (resume_id, firm_name, position, start_date, end_date, description)
+        VALUES (#{resumeId}, #{firmName}, #{position}, #{startDate}, #{endDate}, #{description})
+    </insert>
+
+</mapper>
