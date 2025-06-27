@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-@ControllerAdvice(basePackages="com.example.controller")
+@ControllerAdvice(basePackages="org.example.springboot.controller")
 public class GlobalExceptionHandler {
 
     private static final Log log = LogFactory.get();

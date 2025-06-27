@@ -50,7 +50,7 @@ public class EmployerServiceImpl implements EmployerService {
             throw new CustomException(ResultCodeEnum.USER_ACCOUNT_ERROR);
         }
         // 生成token
-        String tokenData = employer.getAccountId() + "-" + RoleEnum.EMPLOYER.name();
+        String tokenData = employer.getEmployerId() + "-" + RoleEnum.EMPLOYER.name();
         return TokenUtils.createToken(tokenData, employer.getPassword());
     }
 

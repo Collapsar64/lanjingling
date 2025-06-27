@@ -30,7 +30,7 @@ public class SeekerServiceImpl implements SeekerService {
 
     @Override
     public Seeker getBySeekerId(Integer seekerId) {
-        return null;
+        return seekerMapper.selectBySeekerId(seekerId);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class SeekerServiceImpl implements SeekerService {
             throw new CustomException(ResultCodeEnum.USER_ACCOUNT_ERROR);
         }
         // 生成token
-        String tokenData = seeker.getAccountId() + "-" + RoleEnum.SEEKER.name();
+        String tokenData = seeker.getSeekerId() + "-" + RoleEnum.SEEKER.name();
         return TokenUtils.createToken(tokenData, seeker.getPassword());
     }
 
