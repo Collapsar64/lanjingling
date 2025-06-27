@@ -30,7 +30,7 @@ public class SeekerServiceImpl implements SeekerService {
 
     @Override
     public Seeker getBySeekerId(Integer seekerId) {
-        return null;
+        return seekerMapper.selectBySeekerId(seekerId);
     }
 
     @Override
