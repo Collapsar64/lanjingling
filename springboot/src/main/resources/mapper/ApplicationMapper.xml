@@ -53,4 +53,23 @@
         WHERE application_id = #{applicationId}
     </update>
 
+    <update id="setStatus">
+        UPDATE application
+        SET status = #{status}
+        WHERE application_id = #{applicationId}
+    </update>
+
+    <update id="setCheckEmployer">
+        UPDATE application
+        SET check_employer = #{checkEmployer}
+        WHERE application_id = #{applicationId}
+    </update>
+
+    <update id="setCheckSeeker">
+        UPDATE application
+        SET check_seeker = #{checkSeeker}
+        WHERE application_id = #{applicationId}
+    </update>
+
+
 </mapper>

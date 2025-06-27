@@ -31,17 +31,11 @@ public class ApplicationServiceImpl implements ApplicationService{
     public void update(Application application){applicationMapper.update(application);}
 
     @Override
-    public void setStatus(Integer applicationId, ApplicationStatus status) {
-
-    }
+    public void setStatus(Integer applicationId, ApplicationStatus status) {applicationMapper.setStatus(applicationId, status);}
 
     @Override
-    public void setCheckEmployer(Integer applicationId, Boolean flag) {
-
-    }
+    public void setCheckEmployer(Integer applicationId, Boolean flag) {applicationMapper.setCheckEmployer(applicationId, flag);}
 
     @Override
-    public void setCheckSeeker(Integer applicationId, Boolean flag) {
-
-    }
+    public void setCheckSeeker(Integer applicationId, Boolean flag) {applicationMapper.setCheckSeeker(applicationId, flag);}
 }

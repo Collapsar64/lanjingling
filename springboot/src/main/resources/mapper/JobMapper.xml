@@ -133,4 +133,11 @@
         </set>
         WHERE job_id = #{jobId}
     </update>
+
+    <update id="addViewCount">
+        UPDATE job
+        SET view_count = view_count + 1
+        WHERE job_id = #{jobId}
+    </update>
+
 </mapper>

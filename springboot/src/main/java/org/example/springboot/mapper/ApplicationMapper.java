@@ -1,6 +1,7 @@
 package org.example.springboot.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.example.springboot.common.enums.ApplicationStatus;
 import org.example.springboot.entity.Application;
 
 import java.util.List;
@@ -17,6 +18,12 @@ public interface ApplicationMapper {
     List<Application> listByJobId(Integer jobId);
 
     int update(Application application);
+
+    void setStatus(Integer applicationId, ApplicationStatus status);
+
+    void setCheckEmployer(Integer applicationId, Boolean flag);
+
+    void setCheckSeeker(Integer applicationId, Boolean flag);
 
 
 }

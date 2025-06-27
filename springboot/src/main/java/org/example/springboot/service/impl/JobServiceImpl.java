@@ -36,8 +36,6 @@ public class JobServiceImpl implements JobService {
     public void update(Job job){jobMapper.update(job);}
 
     @Override
-    public void addViewCount(Integer jobId) {
-
-    }
+    public void addViewCount(Integer jobId) {jobMapper.addViewCount(jobId);}
 
 }

@@ -22,4 +22,6 @@ public interface JobMapper {
     Job getById(Integer id);
 
     int update(Job job);
+
+    void addViewCount(Integer jobId);
 }
