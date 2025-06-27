@@ -1,0 +1,22 @@
+package org.example.springboot.mapper;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.example.springboot.entity.Application;
+
+import java.util.List;
+
+@Mapper
+public interface ApplicationMapper {
+
+    int add(Application application);
+
+    int deleteById(Integer id);
+
+    List<Application> listBySeekerId(Integer seekerId);
+
+    List<Application> listByJobId(Integer jobId);
+
+    int update(Application application);
+
+
+}

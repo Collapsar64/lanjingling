@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.ApplicationMapper">
+
+    <resultMap id="ApplicationResultMap" type="org.example.springboot.entity.Application">
+        <id column="application_id" property="applicationId"/>
+        <result column="job_id" property="jobId"/>
+        <result column="seeker_id" property="seekerId"/>
+        <result column="resume_id" property="resumeId"/>
+        <result column="status" property="status"/>
+        <result column="employer_notes" property="employerNotes"/>
+        <result column="check_employer" property="checkEmployer"/>
+        <result column="check_seeker" property="check_seeker"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="applicationId">
+        INSERT INTO  application(job_id, seeker_id, resume_id, status, employer_notes, check_employer, check_seeker)
+        VALUES (#{jobId}, #{seekerId}, #{resumeId}, #{status}, #{employerNotes}, #{checkEmployer}, #{checkSeeker})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM application WHERE application_id = #{applicationId}
+    </delete>
+
+    <select id="listBySeekerId" resultMap="ApplictionResultMap">
+        SELECT * FROM application WHERE seeker_id = #{seekerId}
+    </select>
+
+    <select id="listByJobId" resultMap="ApplictionResultMap">
+        SELECT * FROM application WHERE job_id = #{jobId}
+    </select>
+
+    <update id="update">
+        UPDATE application
+        <set>
+            <if test="jobId != null">job_id = #{jobId},</if>
+            <if test="seekerId != null">seeker_id = #{seekerId},</if>
+            <if test="resumeId != null">resume_id = #{resumeId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="employerNotes != null">employer_notes = #{employerNotes},</if>
+            <if test="checkEmployer != null">check_employer = #{checkEmployer},</if>
+            <if test="checkSeeker != null">check_seeker = #{checkSeeker},</if>
+            <if test="createdAt != null">created_at = #{createdAt},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+
+        </set>
+        WHERE application_id = #{applicationId}
+    </update>
+
+</mapper>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.IndustryCategoryMapper">
+
+    <resultMap id="IndustryCategoryResultMap" type="org.example.springboot.entity.IndustryCategory">
+        <id column="industry_id" property="industryId"/>
+        <result column="name" property="industryName"/>
+    </resultMap>
+
+    <select id="getIndustryPositionMap" resultMap="IndustryCategoryResultMap">
+        select
+            p.name,c.name
+        FROM industry_category p
+        LEFT JOIN position_category c ON p.industry_id = c.industry_id
+        ORDER BY p.industry_id,c.position_id
+    </select>
+
+</mapper>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.ProvinceMapper">
+
+    <resultMap id="ProvinceResultMap" type="org.example.springboot.entity.Province">
+        <id column="province_id" property="provinceId"/>
+        <result column="name" property="provinceName"/>
+    </resultMap>
+
+    <select id="getProvinceCityMap" resultMap="ProvinceResultMap">
+        select
+            p.name,c.name
+        FROM province p
+        LEFT JOIN city c ON p.province_id = c.province_id
+        ORDER BY p.province_id,c.city_id
+    </select>
+
+</mapper>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.JobMapper">
+
+    <resultMap id="JobResultMap" type="org.example.springboot.entity.Job">
+        <id column="job_id" property="jobId"/>
+        <result column="employer_id" property="employerId"/>
+        <result column="title" property="title"/>
+        <result column="requirement" property="requirement"/>
+        <result column="description" property="description"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="work_address" property="workAddress"/>
+        <result column="work_experience_required" property="workExperienceRequired"/>
+        <result column="salary_min" property="salaryMin"/>
+        <result column="salary_max" property="salaryMax"/>
+        <result column="age_min" property="ageMin"/>
+        <result column="age_max" property="ageMax"/>
+        <result column="probation_period" property="probationPeriod"/>
+        <result column="position" property="position"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deadline" property="deadline"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="tags" property="tags"/>
+    </resultMap>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="jobId">
+        INSERT INTO job (employer_id, title, requirement, description, province, city, work_address, work_experience_required, salary_min,
+                         salary_max, age_min, age_max, probation_period, position, created_at, updated_at, deadline, view_count, tags)
+        VALUES (#{employerId}, #{title}, #{requirment}, #{description}, #{province}, #{city}, #{workAddress}, #{workExperienceRequired}, #{salaryMin},
+                #{salaryMax}, #{ageMin}, #{ageMax}, #{probationPeriod}, #{position}, #{createdAt}, #{updatedAt}, #{deadline}, #{viewCount}, #{tags})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM job WHERE job_id = #{id}
+    </delete>
+
+    <select id="listAll" resultMap="JobResultMap">
+        SELECT * FROM job
+    </select>
+
+    <select id="listByEmployerId" resultMap="JobResultMap">
+        SELECT e.*
+        FROM job e
+                 JOIN job r ON e.job_id = r.job_id
+        WHERE r.employer_id = #{employerId}
+    </select>
+
+
+
+    <select id="listByCondition" resultMap="JobResultMap">
+            SELECT j.*
+            FROM job j
+            INNER JOIN firm f,employer k ON j.employer_id = k.employer_id, f.firm_id = k.firm_id
+            <where>
+                <!-- 职位条件 (jobCondition) -->
+                <if test="jobCondition.title != null and jobCondition.title != ''">
+                    AND j.title LIKE CONCAT('%', #{jobCondition.title}, '%')
+                </if>
+                <if test="jobCondition.province != null and jobCondition.province != ''">
+                    AND j.province = #{jobCondition.province}
+                </if>
+                <if test="jobCondition.city != null and jobCondition.city != ''">
+                    AND j.city = #{jobCondition.city}
+                </if>
+                <if test="jobCondition.salaryMin != null">
+                    AND j.salary_min >= #{jobCondition.salaryMin}
+                </if>
+                <if test="jobCondition.salaryMax != null">
+                    AND j.salary_max <= #{jobCondition.salaryMax}
+                </if>
+                <if test="jobCondition.workExperienceRequired != null">
+                    AND j.work_experience_required = #{jobCondition.workExperienceRequired}
+                </if>
+                <if test="jobCondition.position != null and jobCondition.position != ''">
+                    AND j.position = #{jobCondition.position}
+                </if>
+                <if test="jobCondition.tags != null and jobCondition.tags.size() > 0">
+                    AND
+                    <foreach item="tag" collection="jobCondition.tags" open="(" separator="OR" close=")">
+                        JSON_CONTAINS(j.tags, CONCAT('"', #{tag}, '"'))
+                    </foreach>
+                </if>
+                <if test="jobCondition.deadline != null">
+                    AND j.deadline > #{jobCondition.deadline}
+                </if>
+
+                <!-- 企业条件 (firmCondition) -->
+                <if test="firmCondition.firmName != null and firmCondition.firmName != ''">
+                    AND f.firm_name LIKE CONCAT('%', #{firmCondition.firmName}, '%')
+                </if>
+                <if test="firmCondition.type != null and firmCondition.type != ''">
+                    AND f.type = #{firmCondition.type}
+                </if>
+                <if test="firmCondition.industry != null and firmCondition.industry != ''">
+                    AND f.industry = #{firmCondition.industry}
+                </if>
+                <if test="firmCondition.address != null and firmCondition.address != ''">
+                    AND f.address LIKE CONCAT('%', #{firmCondition.address}, '%')
+                </if>
+            </where>
+            ORDER BY j.created_at DESC
+    </select>
+
+
+
+    <select id="getById" resultMap="JobResultMap">
+        SELECT * FROM job WHERE job_id = #{jobId}
+    </select>
+
+    <update id="update">
+        UPDATE job
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="requirement != null">requirement = #{requirement},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="workAddress != null">work_address = #{workAddress},</if>
+            <if test="workExperienceRequired != null">work_experience_required = #{workExperienceRequired},</if>
+            <if test="salaryMin != null">salary_min = #{salaryMin},</if>
+            <if test="salaryMax != null">salary_max = #{salaryMax},</if>
+            <if test="ageMin != null">age_min = #{ageMin},</if>
+            <if test="ageMax != null">age_max = #{ageMax},</if>
+            <if test="probationPeriod != null">probation_period = #{probationPeriod},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="createdAt != null">created_at = #{createdAt},</if>
+            <if test="updatedAt != null">updatedted_at = #{updatedAt},</if>
+            <if test="deadline != null">deadline = #{deadline},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="tags != null">tags = #{tags},</if>
+        </set>
+        WHERE job_id = #{joId}
+    </update>
+
+
+
+
+</mapper>
