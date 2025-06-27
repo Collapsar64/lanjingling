@@ -66,4 +66,10 @@ public class SeekerServiceImpl implements SeekerService {
         accountService.add(seeker);
         this.add(seeker);
     }
+
+    @Override
+    public void updatePassword(String loginId, String password) {
+        Seeker seeker = seekerMapper.selectByLoginId(loginId);
+        accountService.updatePassword(seeker.getAccountId(), password);
+    }
 }

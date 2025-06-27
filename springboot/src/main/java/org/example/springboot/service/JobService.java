@@ -46,4 +46,10 @@ public interface JobService {
      * Job对象中值不为null的都要更新
      */
     void update(Job job);
+
+    /**
+     * 增加job的浏览量，即job表中某项的view_count+1
+     * @param jobId
+     */
+    void addViewCount(Integer jobId);
 }

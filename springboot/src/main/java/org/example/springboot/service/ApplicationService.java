@@ -1,5 +1,6 @@
 package org.example.springboot.service;
 
+import org.example.springboot.common.enums.ApplicationStatus;
 import org.example.springboot.entity.Application;
 
 import java.util.List;
@@ -38,4 +39,25 @@ public interface ApplicationService {
      * @param application
      */
     void update(Application application);
+
+    /**
+     * 设置application表中的status
+     * @param applicationId
+     * @param status
+     */
+    void setStatus(Integer applicationId, ApplicationStatus status);
+
+    /**
+     * 设置application表中的check_employer
+     * @param applicationId
+     * @param flag
+     */
+    void setCheckEmployer(Integer applicationId, Boolean flag);
+
+    /**
+     * 设置application表中的check_seeker
+     * @param applicationId
+     * @param flag
+     */
+    void setCheckSeeker(Integer applicationId, Boolean flag);
 }

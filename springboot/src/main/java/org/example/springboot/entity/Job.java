@@ -15,7 +15,7 @@ public class Job {
     private String province;
     private String city;
     private String workAddress;
-    private Integer workExperienceRequirement;
+    private Integer workExperienceRequired;
     private Integer salaryMin;
     private Integer salaryMax;
     private Integer ageMin;

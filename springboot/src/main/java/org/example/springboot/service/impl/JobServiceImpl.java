@@ -5,9 +5,10 @@ import org.example.springboot.entity.Job;
 import org.example.springboot.mapper.JobMapper;
 import org.example.springboot.service.JobService;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
-
+@Service
 public class JobServiceImpl implements JobService {
 
     @Resource
@@ -33,5 +34,10 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public void update(Job job){jobMapper.update(job);}
+
+    @Override
+    public void addViewCount(Integer jobId) {
+
+    }
 
 }

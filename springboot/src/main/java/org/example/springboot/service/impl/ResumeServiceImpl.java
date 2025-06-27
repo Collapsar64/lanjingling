@@ -4,10 +4,11 @@ import jakarta.annotation.Resource;
 import org.example.springboot.entity.Resume;
 import org.example.springboot.mapper.ResumeMapper;
 import org.example.springboot.service.ResumeService;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
+@Service
 public class ResumeServiceImpl implements ResumeService {
     @Resource
     private ResumeMapper resumeMapper;

@@ -55,6 +55,24 @@ public class TokenUtils {
                 .withExpiresAt(DateUtil.offsetHour(new Date(), 2)) // 2小时后token过期
                 .sign(Algorithm.HMAC256(sign)); // 以 password 作为 token 的密钥
     }
+    /**
+     * 获取当前登录的用户角色
+     */
+    public static RoleEnum getCurrentRole() {
+        try {
+            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            String token = request.getHeader(Constants.TOKEN);
+            if (ObjectUtil.isNotEmpty(token)) {
+                String userRole = JWT.decode(token).getAudience().get(0);
+                String userId = userRole.split("-")[0];  // 获取用户id
+                String role = userRole.split("-")[1];    // 获取角色
+                return RoleEnum.valueOf(role);
+            }
+        } catch (Exception e) {
+            log.error("获取当前用户信息出错", e);
+        }
+        return null;  // 返回空的Role
+    }
 
     /**
      * 获取当前登录的用户信息

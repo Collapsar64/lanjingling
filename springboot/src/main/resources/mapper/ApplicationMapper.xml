@@ -28,11 +28,11 @@
         DELETE FROM application WHERE application_id = #{applicationId}
     </delete>
 
-    <select id="listBySeekerId" resultMap="ApplictionResultMap">
+    <select id="listBySeekerId" resultMap="ApplicationResultMap">
         SELECT * FROM application WHERE seeker_id = #{seekerId}
     </select>
 
-    <select id="listByJobId" resultMap="ApplictionResultMap">
+    <select id="listByJobId" resultMap="ApplicationResultMap">
         SELECT * FROM application WHERE job_id = #{jobId}
     </select>
 

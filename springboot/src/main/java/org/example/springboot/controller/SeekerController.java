@@ -6,10 +6,7 @@ import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.service.SeekerService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/seeker")
@@ -29,6 +26,14 @@ public class SeekerController {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         }
         seekerService.register(loginId, password);
+        return Result.success();
+    }
+
+    @PutMapping("/updatePassword")
+    public Result updatePassword(String loginId, String password){
+        if (StrUtil.isBlank(loginId) || StrUtil.isBlank(password))
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        seekerService.updatePassword(loginId, password);
         return Result.success();
     }
 }
