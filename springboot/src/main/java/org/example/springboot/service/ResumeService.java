@@ -1,5 +1,6 @@
 package org.example.springboot.service;
 
+import org.example.springboot.dto.ResumeDTO;
 import org.example.springboot.entity.IndustryCategory;
 import org.example.springboot.entity.Resume;
 
@@ -34,4 +35,8 @@ public interface ResumeService {
      * 添加一条新的resume
      */
     void add(Resume resume);
+
+    ResumeDTO getDetail(Integer seekerId);
+
+    Resume getBySeekerId(Integer seekerId);
 }

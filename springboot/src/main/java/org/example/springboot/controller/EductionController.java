@@ -11,6 +11,8 @@ import org.example.springboot.service.ResumeService;
 import org.example.springboot.utils.TokenUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/education")
 public class EductionController {
@@ -48,7 +50,10 @@ public class EductionController {
         Seeker seeker = (Seeker) TokenUtils.getCurrentAccount();
         if(!seeker.getSeekerId().equals(resume.getSeekerId()))
             return Result.error(ResultCodeEnum.FORBIDDEN);
-        return Result.success(educationService.listByResumeId(resumeId));
+        List<Education> list = educationService.listByResumeId(resumeId);
+        if(list == null || list.isEmpty())
+            return Result.error("404", "资源不存在");
+        return Result.success();
     }
 
     @PutMapping("/update")

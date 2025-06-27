@@ -58,6 +58,16 @@
         s.login_id = #{loginId}
     </select>
 
+    <!-- 查询所有求职者信息 -->
+    <select id="selectAll" resultMap="SeekerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Seeker_Fields"/>
+        FROM seeker s
+        JOIN account a ON s.account_id = a.account_id
+        ORDER BY s.seeker_id DESC
+    </select>
+
     <!-- 选择性插入（只插入非null字段） -->
     <insert id="insert" parameterType="org.example.springboot.entity.Seeker"
             useGeneratedKeys="true" keyProperty="seekerId" keyColumn="seeker_id">
@@ -92,6 +102,66 @@
             <if test="selfIntroduction != null">#{selfIntroduction},</if>
         </trim>
     </insert>
+
+    <!-- 根据条件动态查询求职者信息 -->
+    <select id="selectByCondition" parameterType="org.example.springboot.entity.Seeker" resultMap="SeekerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Seeker_Fields"/>
+        FROM seeker s
+        JOIN account a ON s.account_id = a.account_id
+        <where>
+            <!-- Seeker表条件 -->
+            <if test="seekerId != null">
+                AND s.seeker_id = #{seekerId}
+            </if>
+            <if test="accountId != null">
+                AND s.account_id = #{accountId}
+            </if>
+            <if test="loginId != null and loginId != ''">
+                AND s.login_id = #{loginId}
+            </if>
+            <if test="gender != null">
+                AND s.gender = #{gender}
+            </if>
+            <if test="education != null and education != ''">
+                AND s.education = #{education}
+            </if>
+            <if test="workExperience != null">
+                AND s.work_experience = #{workExperience}
+            </if>
+            <if test="currentCity != null and currentCity != ''">
+                AND s.current_city = #{currentCity}
+            </if>
+            <if test="expectedCity != null and expectedCity != ''">
+                AND s.expected_city = #{expectedCity}
+            </if>
+            <if test="expectedSalaryMin != null">
+                AND s.expected_salary_min >= #{expectedSalaryMin}
+            </if>
+            <if test="expectedSalaryMax != null">
+                AND s.expected_salary_max &lt;= #{expectedSalaryMax}
+            </if>
+            <if test="expectedIndustry != null and expectedIndustry != ''">
+                AND s.expected_industry LIKE CONCAT('%', #{expectedIndustry}, '%')
+            </if>
+
+            <!-- Account表条件 -->
+            <if test="realName != null and realName != ''">
+                AND a.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND a.phone = #{phone}
+            </if>
+            <if test="email != null and email != ''">
+                AND a.email = #{email}
+            </if>
+            <if test="role != null">
+                AND a.role = #{role}
+            </if>
+        </where>
+        ORDER BY s.seeker_id DESC
+    </select>
 
     <!-- 结果映射：处理继承关系和枚举类型 -->
     <resultMap id="SeekerResultMap" type="org.example.springboot.entity.Seeker">

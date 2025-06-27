@@ -140,4 +140,81 @@
         WHERE job_id = #{jobId}
     </update>
 
+    <resultMap id="JobBriefInfoDTO" type="org.example.springboot.dto.JobBriefInfoDTO" autoMapping="true">
+        <!-- 主键必须明确指定 -->
+        <id property="jobId" column="job_id"/>
+
+        <!-- 需要特殊处理的字段 -->
+        <result property="tags" column="tags" typeHandler="org.apache.ibatis.type.JsonTypeHandler"/>
+        <result property="gender" column="gender" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+
+        <!-- 其他字段由于开启了驼峰命名自动映射，可以省略 -->
+    </resultMap>
+
+    <!-- 查询职位简要信息列表 -->
+    <select id="selectJobBriefInfo" resultMap="JobBriefInfoDTO">
+        SELECT
+        j.job_id,
+        j.title,
+        j.description,
+        j.province,
+        j.city,
+        j.work_experience_required,
+        j.salary_min,
+        j.salary_max,
+        j.age_min,
+        j.age_max,
+        j.probation_period,
+        j.deadline,
+        j.tags,
+
+        f.firm_name,
+        f.logo_url,
+        f.type,
+        f.industry,
+
+        a.real_name,
+
+        e.gender,
+        e.position
+        FROM
+        job j
+        LEFT JOIN employer e ON j.employer_id = e.employer_id
+        LEFT JOIN account a ON e.account_id = a.account_id
+        LEFT JOIN firm f ON e.firm_id = f.firm_id
+        <where>
+            <if test="title != null and title != ''">
+                AND j.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="city != null and city != ''">
+                AND j.city = #{city}
+            </if>
+            <if test="province != null and province != ''">
+                AND j.province = #{province}
+            </if>
+            <if test="workExperienceRequired != null">
+                AND j.work_experience_required = #{workExperienceRequired}
+            </if>
+            <if test="salaryMin != null">
+                AND j.salary_min >= #{salaryMin}
+            </if>
+            <if test="salaryMax != null">
+                AND j.salary_max <= #{salaryMax}
+            </if>
+            <if test="firmName != null and firmName != ''">
+                AND f.firm_name LIKE CONCAT('%', #{firmName}, '%')
+            </if>
+            <if test="industry != null and industry != ''">
+                AND f.industry = #{industry}
+            </if>
+            <if test="type != null">
+                AND f.type = #{type}
+            </if>
+            <if test="deadline != null">
+                AND j.deadline >= #{deadline}
+            </if>
+        </where>
+        ORDER BY j.created_at DESC
+    </select>
+
 </mapper>

@@ -9,6 +9,8 @@ import org.example.springboot.service.FirmService;
 import org.example.springboot.utils.TokenUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/firm")
 public class FirmController {
@@ -39,12 +41,18 @@ public class FirmController {
     public Result get(Integer firmId){
         if(firmId == null)
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
-        return Result.success(firmService.getByFirmId(firmId));
+        Firm firm = firmService.getByFirmId(firmId);
+        if(firm == null)
+            return Result.error("404", "资源不存在");
+        return Result.success(firm);
     }
 
     @GetMapping("listAll")
-    public Result listAll(){
-        return Result.success(firmService.listAll());
+    public Result listAll() {
+        List<Firm> list = firmService.listAll();
+        if(list == null || list.isEmpty())
+            return  Result.error("404", "资源不存在");
+        return Result.success(list);
     }
 
     @PutMapping("update")

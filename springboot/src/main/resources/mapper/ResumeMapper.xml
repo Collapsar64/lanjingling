@@ -19,6 +19,10 @@
         SELECT * FROM resume WHERE resume_id = #{id}
     </select>
 
+    <select id="selectBySeekerId" resultMap="ResumeResultMap">
+        SELECT * FROM resume WHERE seeker_id = #{seekerId}
+    </select>
+
     <select id="listBySeekerId" resultMap="ResumeResultMap">
         SELECT * FROM resume WHERE seeker_id = #{seekerId}
     </select>

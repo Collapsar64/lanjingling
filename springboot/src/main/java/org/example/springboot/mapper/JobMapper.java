@@ -1,6 +1,8 @@
 package org.example.springboot.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.example.springboot.dto.JobBriefInfoDTO;
+import org.example.springboot.dto.JobDetailDTO;
 import org.example.springboot.entity.Firm;
 import org.example.springboot.entity.Job;
 
@@ -24,4 +26,6 @@ public interface JobMapper {
     int update(Job job);
 
     void addViewCount(Integer jobId);
+
+    List<JobBriefInfoDTO> selectJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO);
 }

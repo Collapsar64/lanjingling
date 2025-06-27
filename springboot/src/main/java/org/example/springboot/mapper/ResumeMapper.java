@@ -16,4 +16,6 @@ public interface ResumeMapper {
     int deleteById(Integer id);
 
     int add(Resume resume);
+
+    Resume selectBySeekerId(Integer seekerId);
 }

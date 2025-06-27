@@ -27,13 +27,14 @@ public class EmployerServiceImpl implements EmployerService {
 
     @Override
     public Employer getByEmployerId(Integer employerId) {
-        return null;
+        return employerMapper.selectByEmployerId(employerId);
     }
 
     @Override
     public List<Employer> listAll() {
-        return null;
+        return employerMapper.selectAll();
     }
+
 
     @Override
     public List<Employer> listByCondition(Employer employer) {
@@ -50,7 +51,7 @@ public class EmployerServiceImpl implements EmployerService {
             throw new CustomException(ResultCodeEnum.USER_ACCOUNT_ERROR);
         }
         // 生成token
-        String tokenData = employer.getAccountId() + "-" + RoleEnum.EMPLOYER.name();
+        String tokenData = employer.getEmployerId() + "-" + RoleEnum.EMPLOYER.name();
         return TokenUtils.createToken(tokenData, employer.getPassword());
     }
 

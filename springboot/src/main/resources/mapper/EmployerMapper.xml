@@ -47,6 +47,67 @@
         WHERE e.login_id = #{loginId}
     </select>
 
+    <!-- 查询所有雇主信息 -->
+    <select id="selectAll" resultMap="EmployerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Employer_Fields"/>
+        FROM employer e
+        JOIN account a ON e.account_id = a.account_id
+        ORDER BY e.employer_id DESC
+    </select>
+
+    <!-- 根据条件动态查询雇主信息 -->
+    <select id="selectByCondition" parameterType="org.example.springboot.entity.Employer" resultMap="EmployerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Employer_Fields"/>
+        FROM employer e
+        JOIN account a ON e.account_id = a.account_id
+        <where>
+            <!-- Employer表条件 -->
+            <if test="employerId != null">
+                AND e.employer_id = #{employerId}
+            </if>
+            <if test="accountId != null">
+                AND e.account_id = #{accountId}
+            </if>
+            <if test="loginId != null and loginId != ''">
+                AND e.login_id = #{loginId}
+            </if>
+            <if test="gender != null">
+                AND e.gender = #{gender}
+            </if>
+            <if test="firmId != null">
+                AND e.firm_id = #{firmId}
+            </if>
+            <if test="firmName != null and firmName != ''">
+                AND e.firm_name LIKE CONCAT('%', #{firmName}, '%')
+            </if>
+            <if test="position != null and position != ''">
+                AND e.position LIKE CONCAT('%', #{position}, '%')
+            </if>
+
+            <!-- Account表条件 -->
+            <if test="realName != null and realName != ''">
+                AND a.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND a.phone = #{phone}
+            </if>
+            <if test="email != null and email != ''">
+                AND a.email = #{email}
+            </if>
+            <if test="role != null">
+                AND a.role = #{role}
+            </if>
+            <if test="createdAt != null">
+                AND a.created_at >= #{createdAt}
+            </if>
+        </where>
+        ORDER BY e.employer_id DESC
+    </select>
+
     <!-- 插入雇主记录 -->
     <insert id="insert" parameterType="org.example.springboot.entity.Employer"
             useGeneratedKeys="true" keyProperty="employerId" keyColumn="employer_id">

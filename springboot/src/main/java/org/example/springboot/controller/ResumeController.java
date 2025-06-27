@@ -5,6 +5,7 @@ import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
+import org.example.springboot.dto.ResumeDTO;
 import org.example.springboot.entity.Employer;
 import org.example.springboot.entity.Job;
 import org.example.springboot.entity.Resume;
@@ -64,5 +65,13 @@ public class ResumeController {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         resumeService.update(resume);
         return Result.success();
+    }
+
+    @GetMapping("/detail")
+    public Result getDetail(Integer seekerId) {
+        if(seekerId == null)
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        ResumeDTO resumeDTO = resumeService.getDetail(seekerId);
+        return Result.success(resumeDTO);
     }
 }

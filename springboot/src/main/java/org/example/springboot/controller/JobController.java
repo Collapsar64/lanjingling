@@ -1,10 +1,13 @@
 package org.example.springboot.controller;
 
 import cn.hutool.core.util.ObjectUtil;
+import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
+import org.example.springboot.dto.JobBriefInfoDTO;
+import org.example.springboot.dto.JobDetailDTO;
 import org.example.springboot.entity.Employer;
 import org.example.springboot.entity.Firm;
 import org.example.springboot.entity.Job;
@@ -23,11 +26,14 @@ public class JobController {
     public Result getByJobId(Integer jobId){
         if(ObjectUtil.isEmpty(jobId))
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
-        return Result.success(jobService.getById(jobId));
+        Job job = jobService.getById(jobId);
+        if(job == null)
+            return Result.error("404", "资源不存在");
+        return Result.success(job);
     }
     @GetMapping("/listByEmployerId")
     public Result listByEmployerId(Integer employerId){
-        if(ObjectUtil.isEmpty(employerId))
+         if(ObjectUtil.isEmpty(employerId))
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         return Result.success(jobService.listByEmployerId(employerId));
     }
@@ -70,5 +76,24 @@ public class JobController {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         jobService.update(job);
         return Result.success();
+    }
+
+    @GetMapping("/briefInfo/page")
+    public Result allJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO,
+                                  @RequestParam(defaultValue = "1") Integer pageNum, @RequestParam(defaultValue = "10") Integer pageSize){
+        PageInfo<JobBriefInfoDTO> page = jobService.pageJobBriefInfo(jobBriefInfoDTO, pageNum, pageSize);
+        if(!page.hasContent())
+            return Result.error("404", "资源不存在");
+        return Result.success(page);
+    }
+
+    @GetMapping("/detail")
+    public Result getDetail(Integer jobId){
+        if(jobId == null)
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        JobDetailDTO jobDetailDTO = jobService.getJobDetail(jobId);
+        if(jobDetailDTO == null)
+            return Result.error("404", "资源不存在");
+        return Result.success(jobDetailDTO);
     }
 }

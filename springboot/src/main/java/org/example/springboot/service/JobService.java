@@ -1,5 +1,8 @@
 package org.example.springboot.service;
 
+import com.github.pagehelper.PageInfo;
+import org.example.springboot.dto.JobBriefInfoDTO;
+import org.example.springboot.dto.JobDetailDTO;
 import org.example.springboot.entity.Employer;
 import org.example.springboot.entity.Firm;
 import org.example.springboot.entity.Job;
@@ -52,4 +55,10 @@ public interface JobService {
      * @param jobId
      */
     void addViewCount(Integer jobId);
+
+    List<JobBriefInfoDTO> listJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO);
+
+    PageInfo<JobBriefInfoDTO> pageJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO, Integer pageNum, Integer pageSize);
+
+    JobDetailDTO getJobDetail(Integer jobId);
 }
