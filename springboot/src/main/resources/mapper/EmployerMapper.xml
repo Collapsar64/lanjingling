@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.springboot.mapper.EmployerMapper">
+
+    <!-- 通用字段抽取 -->
+    <sql id="Account_Fields">
+        a.account_id,
+        a.real_name,
+        a.avatar_url,
+        a.password,
+        a.role,
+        a.phone,
+        a.email,
+        a.created_at,
+        a.updated_at
+    </sql>
+
+    <sql id="Employer_Fields">
+        e.employer_id,
+        e.account_id,
+        e.login_id,
+        e.gender,
+        e.firm_id,
+        e.firm_name,
+        e.position
+    </sql>
+
+    <!-- 根据 employer_id 查询雇主信息 -->
+    <select id="selectByEmployerId" resultMap="EmployerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Employer_Fields"/>
+        FROM employer e
+        JOIN account a ON e.account_id = a.account_id
+        WHERE e.employer_id = #{employerId}
+    </select>
+
+    <!-- 根据 login_id 查询雇主信息 -->
+    <select id="selectByLoginId" resultMap="EmployerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Employer_Fields"/>
+        FROM employer e
+        JOIN account a ON e.account_id = a.account_id
+        WHERE e.login_id = #{loginId}
+    </select>
+
+    <!-- 查询所有雇主信息 -->
+    <select id="selectAll" resultMap="EmployerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Employer_Fields"/>
+        FROM employer e
+        JOIN account a ON e.account_id = a.account_id
+        ORDER BY e.employer_id DESC
+    </select>
+
+    <!-- 根据条件动态查询雇主信息 -->
+    <select id="selectByCondition" parameterType="org.example.springboot.entity.Employer" resultMap="EmployerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Employer_Fields"/>
+        FROM employer e
+        JOIN account a ON e.account_id = a.account_id
+        <where>
+            <!-- Employer表条件 -->
+            <if test="employerId != null">
+                AND e.employer_id = #{employerId}
+            </if>
+            <if test="accountId != null">
+                AND e.account_id = #{accountId}
+            </if>
+            <if test="loginId != null and loginId != ''">
+                AND e.login_id = #{loginId}
+            </if>
+            <if test="gender != null">
+                AND e.gender = #{gender}
+            </if>
+            <if test="firmId != null">
+                AND e.firm_id = #{firmId}
+            </if>
+            <if test="firmName != null and firmName != ''">
+                AND e.firm_name LIKE CONCAT('%', #{firmName}, '%')
+            </if>
+            <if test="position != null and position != ''">
+                AND e.position LIKE CONCAT('%', #{position}, '%')
+            </if>
+
+            <!-- Account表条件 -->
+            <if test="realName != null and realName != ''">
+                AND a.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND a.phone = #{phone}
+            </if>
+            <if test="email != null and email != ''">
+                AND a.email = #{email}
+            </if>
+            <if test="role != null">
+                AND a.role = #{role}
+            </if>
+            <if test="createdAt != null">
+                AND a.created_at >= #{createdAt}
+            </if>
+        </where>
+        ORDER BY e.employer_id DESC
+    </select>
+
+    <!-- 插入雇主记录 -->
+    <insert id="insert" parameterType="org.example.springboot.entity.Employer"
+            useGeneratedKeys="true" keyProperty="employerId" keyColumn="employer_id">
+        INSERT INTO employer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="accountId != null">account_id,</if>
+            <if test="loginId != null">login_id,</if>
+            <if test="gender != null">gender,</if>
+            <if test="firmId != null">firm_id,</if>
+            <if test="firmName != null">firm_name,</if>
+            <if test="position != null">position,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="accountId != null">#{accountId},</if>
+            <if test="loginId != null">#{loginId},</if>
+            <if test="gender != null">#{gender},</if>
+            <if test="firmId != null">#{firmId},</if>
+            <if test="firmName != null">#{firmName},</if>
+            <if test="position != null">#{position},</if>
+        </trim>
+    </insert>
+
+    <!-- 映射结果 -->
+    <resultMap id="EmployerResultMap" type="org.example.springboot.entity.Employer">
+        <!-- Employer 字段 -->
+        <id     property="employerId" column="employer_id"/>
+        <result property="accountId"  column="account_id"/>
+        <result property="loginId"    column="login_id"/>
+        <result property="gender"     column="gender" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result property="firmId"     column="firm_id"/>
+        <result property="firmName"   column="firm_name"/>
+        <result property="position"   column="position"/>
+
+        <!-- Account 基类字段 -->
+        <result property="realName"   column="real_name"/>
+        <result property="avatarUrl"  column="avatar_url"/>
+        <result property="password"   column="password"/>
+        <result property="role"       column="role" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result property="phone"      column="phone"/>
+        <result property="email"      column="email"/>
+        <result property="createdAt"  column="created_at"/>
+        <result property="updatedAt"  column="updated_at"/>
+    </resultMap>
+</mapper>

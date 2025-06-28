@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.springboot.mapper.SeekerMapper">
+
+    <!-- 字段片段复用 -->
+    <sql id="Account_Fields">
+        a.account_id,
+        a.real_name,
+        a.avatar_url,
+        a.password,
+        a.role,
+        a.phone,
+        a.email,
+        a.created_at,
+        a.updated_at
+    </sql>
+
+    <sql id="Seeker_Fields">
+        s.seeker_id,
+        s.account_id,
+        s.login_id,
+        s.gender,
+        s.education,
+        s.work_experience,
+        s.current_city,
+        s.expected_city,
+        s.expected_salary_min,
+        s.expected_salary_max,
+        s.expected_industry,
+        s.self_introduction
+    </sql>
+
+    <!-- 通过 seeker_id 查询求职者及关联账号信息 -->
+    <select id="selectBySeekerId" resultMap="SeekerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Seeker_Fields"/>
+        FROM
+        seeker s
+        JOIN
+        account a ON s.account_id = a.account_id
+        WHERE
+        s.seeker_id = #{seekerId}
+    </select>
+
+    <!-- 通过 login_id（手机号）查询求职者及账号信息 -->
+    <select id="selectByLoginId" resultMap="SeekerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Seeker_Fields"/>
+        FROM
+        seeker s
+        JOIN
+        account a ON s.account_id = a.account_id
+        WHERE
+        s.login_id = #{loginId}
+    </select>
+
+    <!-- 查询所有求职者信息 -->
+    <select id="selectAll" resultMap="SeekerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Seeker_Fields"/>
+        FROM seeker s
+        JOIN account a ON s.account_id = a.account_id
+        ORDER BY s.seeker_id DESC
+    </select>
+
+    <!-- 选择性插入（只插入非null字段） -->
+    <insert id="insert" parameterType="org.example.springboot.entity.Seeker"
+            useGeneratedKeys="true" keyProperty="seekerId" keyColumn="seeker_id">
+        INSERT INTO seeker
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="seekerId != null">seeker_id,</if>
+            <if test="accountId != null">account_id,</if>
+            <if test="loginId != null">login_id,</if>
+            <if test="gender != null">gender,</if>
+            <if test="education != null">education,</if>
+            <if test="workExperience != null">work_experience,</if>
+            <if test="currentCity != null">current_city,</if>
+            <if test="expectedCity != null">expected_city,</if>
+            <if test="expectedSalaryMin != null">expected_salary_min,</if>
+            <if test="expectedSalaryMax != null">expected_salary_max,</if>
+            <if test="expectedIndustry != null">expected_industry,</if>
+            <if test="selfIntroduction != null">self_introduction,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="seekerId != null">#{seekerId},</if>
+            <if test="accountId != null">#{accountId},</if>
+            <if test="loginId != null">#{loginId},</if>
+            <if test="gender != null">#{gender},</if>
+            <if test="education != null">#{education},</if>
+            <if test="workExperience != null">#{workExperience},</if>
+            <if test="currentCity != null">#{currentCity},</if>
+            <if test="expectedCity != null">#{expectedCity},</if>
+            <if test="expectedSalaryMin != null">#{expectedSalaryMin},</if>
+            <if test="expectedSalaryMax != null">#{expectedSalaryMax},</if>
+            <if test="expectedIndustry != null">#{expectedIndustry},</if>
+            <if test="selfIntroduction != null">#{selfIntroduction},</if>
+        </trim>
+    </insert>
+
+    <!-- 根据条件动态查询求职者信息 -->
+    <select id="selectByCondition" parameterType="org.example.springboot.entity.Seeker" resultMap="SeekerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Seeker_Fields"/>
+        FROM seeker s
+        JOIN account a ON s.account_id = a.account_id
+        <where>
+            <!-- Seeker表条件 -->
+            <if test="seekerId != null">
+                AND s.seeker_id = #{seekerId}
+            </if>
+            <if test="accountId != null">
+                AND s.account_id = #{accountId}
+            </if>
+            <if test="loginId != null and loginId != ''">
+                AND s.login_id = #{loginId}
+            </if>
+            <if test="gender != null">
+                AND s.gender = #{gender}
+            </if>
+            <if test="education != null and education != ''">
+                AND s.education = #{education}
+            </if>
+            <if test="workExperience != null">
+                AND s.work_experience = #{workExperience}
+            </if>
+            <if test="currentCity != null and currentCity != ''">
+                AND s.current_city = #{currentCity}
+            </if>
+            <if test="expectedCity != null and expectedCity != ''">
+                AND s.expected_city = #{expectedCity}
+            </if>
+            <if test="expectedSalaryMin != null">
+                AND s.expected_salary_min >= #{expectedSalaryMin}
+            </if>
+            <if test="expectedSalaryMax != null">
+                AND s.expected_salary_max &lt;= #{expectedSalaryMax}
+            </if>
+            <if test="expectedIndustry != null and expectedIndustry != ''">
+                AND s.expected_industry LIKE CONCAT('%', #{expectedIndustry}, '%')
+            </if>
+
+            <!-- Account表条件 -->
+            <if test="realName != null and realName != ''">
+                AND a.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND a.phone = #{phone}
+            </if>
+            <if test="email != null and email != ''">
+                AND a.email = #{email}
+            </if>
+            <if test="role != null">
+                AND a.role = #{role}
+            </if>
+        </where>
+        ORDER BY s.seeker_id DESC
+    </select>
+
+    <!-- 结果映射：处理继承关系和枚举类型 -->
+    <resultMap id="SeekerResultMap" type="org.example.springboot.entity.Seeker">
+        <!-- 映射 Seeker 表字段 -->
+        <id     property="seekerId"           column="seeker_id"/>
+        <result property="accountId"          column="account_id"/>
+        <result property="loginId"            column="login_id"/>
+        <result property="gender"             column="gender" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result property="education"          column="education"/>
+        <result property="workExperience"     column="work_experience"/>
+        <result property="currentCity"        column="current_city"/>
+        <result property="expectedCity"       column="expected_city"/>
+        <result property="expectedSalaryMin"  column="expected_salary_min"/>
+        <result property="expectedSalaryMax"  column="expected_salary_max"/>
+        <result property="expectedIndustry"   column="expected_industry"/>
+        <result property="selfIntroduction"   column="self_introduction"/>
+
+        <!-- 映射继承的 Account 表字段 -->
+        <result property="accountId"          column="account_id"/>
+        <result property="realName"           column="real_name"/>
+        <result property="avatarUrl"          column="avatar_url"/>
+        <result property="password"           column="password"/>
+        <result property="role"               column="role" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result property="phone"              column="phone"/>
+        <result property="email"              column="email"/>
+        <result property="createdAt"          column="created_at"/>
+        <result property="updatedAt"          column="updated_at"/>
+    </resultMap>
+</mapper>
