@@ -21,6 +21,8 @@ public class WebConfig implements  WebMvcConfigurer {
                 .excludePathPatterns("/files/**")
                 .excludePathPatterns("/user/login")
                 .excludePathPatterns("/seeker/login")
-                .excludePathPatterns("/seeker/register");
+                .excludePathPatterns("/seeker/register")
+                .excludePathPatterns("/employer/login")
+                .excludePathPatterns("/employer/register");
     }
 }
