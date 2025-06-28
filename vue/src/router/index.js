@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import HtmlTestView from "@/views/HtmlTestView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,6 +17,11 @@ const router = createRouter({
       // children: [
       //   { path: 'detail', name: 'FHome', meta: { name: '系统首页' }, component: () => import('../views/front/Home') },
       //   ]
+    },
+    {
+      path: '/htmlTest',
+      name: 'htmlTest',
+      component: HtmlTestView,
     },
   ],
 })
