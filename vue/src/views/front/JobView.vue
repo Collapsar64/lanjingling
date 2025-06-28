@@ -1,0 +1,99 @@
+<template>
+  <div style="width: 80%;">
+    <div class="card" style="display: flex; margin-bottom: 10px">
+      <div style="flex: 1; width: 0">
+        <div style="display: flex; grid-gap: 20px; align-items: flex-end; margin-bottom: 10px">
+          <h1>{{job.title}}</h1>
+          <h2 style="padding-bottom: 2px">{{job.province}} - {{job.city}}</h2>
+          <h2 style="padding-bottom: 2px; color: #e56c3c">{{job.salaryMin}} - {{job.salaryMax}}</h2>
+        </div>
+        <span>
+          <el-tag style="margin-right:5px">{{job.workExperienceRequired}}年以上工作经验</el-tag>
+          <el-tag style="margin-right:5px">{{job.ageMin}}岁-{{job.ageMax}}岁</el-tag>
+          <el-tag
+              v-for="(tag, index) in job.tags"
+              :key="index"
+              style="margin-right:5px"
+          >
+           {{ tag }}
+          </el-tag>
+        </span>
+      </div>
+      <div style="display: flex">
+        <img src="https://zzu-huishan.oss-cn-beijing.aliyuncs.com/1747235504856-WtSN8MMfnXp1734ee628ff519bfdbc2e84219183bf39.png" alt="" style="width: 70px; height: 70px; border-radius: 50%">
+        <div style="margin-left: 10px; margin-top: 10px">
+          <div style="font-size: 20px; font-weight: bold">{{employer.realName}}</div>
+          <div>{{employer.position}}</div>
+        </div>
+        <el-button style="margin-left: 10px; margin-top: 20px">投简历</el-button>
+      </div>
+    </div>
+    <div style="display: flex; grid-gap: 10px">
+      <div style="flex: 1; width: 0">
+        <div class="card" style="margin-bottom: 10px">
+          <h3>工作描述</h3>
+          <div>{{job.description}}</div>
+        </div>
+        <div class="card" style="margin-bottom: 10px">
+          <h3>工作地点</h3>
+          <div>{{job.workAddress}}</div>
+        </div>
+        <div class="card" style="margin-bottom: 10px">
+          <h3>工作要求</h3>
+          <div>{{job.requirement}}</div>
+        </div>
+      </div>
+      <div class="card" style="width: 350px; ">
+        <h3 style="margin-bottom: 20px">公司信息</h3>
+        <div style="display: flex; align-items: center; margin-bottom: 10px">
+          <img
+              src="https://zzu-huishan.oss-cn-beijing.aliyuncs.com/1747235504856-WtSN8MMfnXp1734ee628ff519bfdbc2e84219183bf39.png"
+              alt=""
+              style="width: 55px; height: 55px; border-radius: 50%; margin-right: 15px;">
+          <h4 style="margin: 0;">{{ firm.firmName }}</h4>
+        </div>
+        <p style="margin-bottom: 10px">企业行业: {{firm.industry}}</p>
+        <p style="margin-bottom: 10px">类型: {{firm.type}}</p>
+        <p style="margin-bottom: 10px">联系电话: {{firm.phone}}</p>
+        <p style="margin-bottom: 10px">公司简介: {{firm.introduction}}</p>
+
+      </div>
+
+    </div>
+  </div>
+</template>
+<script>
+export default {
+  name: "JobView",
+  data() {
+    return {
+      job: {},
+      employer: {},
+      firm: {},
+    }
+  },
+  created() {
+    const jobId = 2
+    console.log("test")
+    localStorage.setItem("xm-user", JSON.stringify({ token: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxLVNFRUtFUiIsImV4cCI6MTc1MTEwODY1OH0.Z9UH94oX2zQFnpJnGt31UZmjiWkD32kdLtcDNK_mdGA' }));
+    this.$request.get("http://localhost:9090/job/detail", {
+      params: {
+        jobId: jobId
+      }
+    }).then(res => {
+      if(res.code === '200') {
+        this.job = res.data.job
+        this.employer = res.data.employer
+        this.firm = res.data.firm
+      }
+    });
+    console.log("job title" + this.job.title )
+  },
+  methods: {
+
+  }
+}
+</script>
+<style>
+
+</style>

@@ -14,9 +14,9 @@ const router = createRouter({
       path: '/front',
       name: 'Front',
       component: () => import('../views/FrontView.vue'),
-      // children: [
-      //   { path: 'detail', name: 'FHome', meta: { name: '系统首页' }, component: () => import('../views/front/Home') },
-      //   ]
+      children: [
+         { path: 'job', name: 'FHome', meta: { name: '系统首页' }, component: () => import('../views/front/JobView.vue') },
+      ]
     },
     {
       path: '/htmlTest',
