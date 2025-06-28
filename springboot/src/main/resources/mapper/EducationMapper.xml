@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.EducationMapper">
+
+    <resultMap id="EducationResultMap" type="org.example.springboot.entity.Education">
+        <id column="education_id" property="educationId"/>
+        <result column="resume_id" property="resumeId"/>
+        <result column="school_name" property="schoolName"/>
+        <result column="major" property="major"/>
+        <result column="degree" property="degree"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+    </resultMap>
+
+    <select id="listByResumeId" resultMap="EducationResultMap">
+        SELECT * FROM education WHERE resume_id = #{resumeId}
+    </select>
+
+    <update id="update">
+        UPDATE education
+        <set>
+            <if test="resumeId != null">resume_id = #{resumeId},</if>
+            <if test="schoolName != null">school_name = #{schoolName},</if>
+            <if test="major != null">major = #{major},</if>
+            <if test="degree != null">degree = #{degree},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+        </set>
+        WHERE education_id = #{educationId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM education WHERE education_id = #{id}
+    </delete>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="educationId">
+        INSERT INTO education (resume_id, school_name, major, degree, start_date, end_date)
+        VALUES (#{resumeId}, #{schoolName}, #{major}, #{degree}, #{startDate}, #{endDate})
+    </insert>
+
+</mapper>

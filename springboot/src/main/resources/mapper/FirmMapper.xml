@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.FirmMapper">
+
+    <resultMap id="FirmResultMap" type="org.example.springboot.entity.Firm">
+        <id column="firm_id" property="firmId"/>
+        <result column="firm_name" property="firmName"/>
+        <result column="logo_url" property="logoUrl"/>
+        <result column="type" property="type"/>
+        <result column="address" property="address"/>
+        <result column="phone" property="phone"/>
+        <result column="industry" property="industry"/>
+        <result column="introduction" property="introduction"/>
+    </resultMap>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="firmId">
+        INSERT INTO firm (firm_name, logo_url, type, address, phone, industry, introduction)
+        VALUES (#{firmName}, #{logoUrl}, #{type}, #{address}, #{phone}, #{industry}, #{introduction})
+    </insert>
+
+    <delete id="deleteByFirmId">
+        DELETE FROM firm WHERE firm_id = #{firmId}
+    </delete>
+
+    <select id="getByFirmId" resultMap="FirmResultMap">
+        SELECT * FROM firm WHERE firm_id = #{firmId}
+    </select>
+
+    <select id="listAll" resultMap="FirmResultMap">
+        SELECT * FROM firm
+    </select>
+
+    <update id="update">
+        UPDATE firm
+        <set>
+            <if test="firmName != null">firm_name = #{firmName},</if>
+            <if test="logoUrl != null">logo_url = #{logoUrl},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="industry != null">industry = #{industry},</if>
+            <if test="introduction != null">introduction = #{introduction},</if>
+        </set>
+        WHERE firm_id = #{firmId}
+    </update>
+
+</mapper>
