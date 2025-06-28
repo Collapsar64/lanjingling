@@ -32,7 +32,7 @@ public class WorkExperienceController {
         if(ObjectUtil.isEmpty(workExperienceId))
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         RoleEnum role = TokenUtils.getCurrentRole();
-        if (role == RoleEnum.EMPLOYER){
+        if (role == RoleEnum.SEEKER){
             workExperienceService.deleteById(workExperienceId);
         } else {
             return Result.error(ResultCodeEnum.FORBIDDEN);
@@ -42,14 +42,14 @@ public class WorkExperienceController {
 
 
     @GetMapping("/listByResumeId")
-    Result listBySeeker(Integer workExperienceId){
-        if (workExperienceId == null)
+    Result listByResumeId(Integer resumeId){
+        if (resumeId == null)
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
-        Resume resume = resumeService.getById(workExperienceId);
+        Resume resume = resumeService.getById(resumeId);
         Seeker seeker = (Seeker) TokenUtils.getCurrentAccount();
         if(!seeker.getSeekerId().equals(resume.getSeekerId()))
             return Result.error(ResultCodeEnum.FORBIDDEN);
-        return Result.success(workExperienceService.listByResumeId(workExperienceId));
+        return Result.success(workExperienceService.listByResumeId(resumeId));
     }
 
     @PutMapping("/update")

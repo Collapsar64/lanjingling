@@ -145,7 +145,7 @@
         <id property="jobId" column="job_id"/>
 
         <!-- 需要特殊处理的字段 -->
-        <result property="tags" column="tags" typeHandler="org.apache.ibatis.type.JsonTypeHandler"/>
+        <result property="tags" column="tags" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
         <result property="gender" column="gender" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
 
         <!-- 其他字段由于开启了驼峰命名自动映射，可以省略 -->
@@ -199,7 +199,7 @@
                 AND j.salary_min >= #{salaryMin}
             </if>
             <if test="salaryMax != null">
-                AND j.salary_max <= #{salaryMax}
+                AND j.salary_max &lt;= #{salaryMax}
             </if>
             <if test="firmName != null and firmName != ''">
                 AND f.firm_name LIKE CONCAT('%', #{firmName}, '%')
