@@ -1,6 +1,8 @@
 package org.example.springboot.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.apache.ibatis.annotations.Mapper;
 import org.example.springboot.common.enums.ResultCodeEnum;
@@ -72,4 +74,18 @@ public class SeekerServiceImpl implements SeekerService {
         Seeker seeker = seekerMapper.selectByLoginId(loginId);
         accountService.updatePassword(seeker.getAccountId(), password);
     }
+
+    @Override
+    public PageInfo<Seeker> pageByCondition(Seeker seeker, Integer pageNum, Integer pageSize) {
+        /**
+         * 使用PageHelper分页插件，通过startPage自动为SQL加LIMIT
+         */
+        PageHelper.startPage(pageNum, pageSize);
+        // 调用已在XML配置好的动态查询
+        List<Seeker> seekers = seekerMapper.selectByCondition(seeker);
+        // PageInfo会封装数据列表、总记录数、总页数等信息
+        return new PageInfo<>(seekers);
+    }
+
+
 }

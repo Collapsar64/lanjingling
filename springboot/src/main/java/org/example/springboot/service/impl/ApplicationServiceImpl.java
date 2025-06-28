@@ -38,4 +38,17 @@ public class ApplicationServiceImpl implements ApplicationService{
 
     @Override
     public void setCheckSeeker(Integer applicationId, Boolean flag) {applicationMapper.setCheckSeeker(applicationId, flag);}
+
+    @Override
+    public List<Application> listBySeekerIdPage(Integer seekerId, Integer pageNum, Integer pageSize) {
+        int offset = (pageNum - 1) * pageSize;
+        return applicationMapper.listBySeekerIdPage(seekerId, offset, pageSize);
+    }
+
+    @Override
+    public List<Application> listByJobIdPage(Integer jobId, Integer pageNum, Integer pageSize) {
+        int offset = (pageNum - 1) * pageSize;
+        return applicationMapper.listByJobIdPage(jobId, offset, pageSize);
+    }
+
 }

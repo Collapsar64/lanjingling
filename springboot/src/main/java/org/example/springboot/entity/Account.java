@@ -11,7 +11,7 @@ public class Account {
     private String realName;
     private String avatarUrl;
     private String password;
-    private RoleEnum role;
+    private String role;
     private String phone;
     private String email;
     private LocalDateTime createdAt;

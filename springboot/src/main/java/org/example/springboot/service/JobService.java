@@ -58,7 +58,19 @@ public interface JobService {
 
     List<JobBriefInfoDTO> listJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO);
 
+    /**
+     * 分页查询职位简要信息
+     * @param jobBriefInfoDTO 查询条件
+     * @param pageNum 当前页码，从1开始
+     * @param pageSize 每页记录数
+     * @return PageInfo<JobBriefInfoDTO>
+     */
     PageInfo<JobBriefInfoDTO> pageJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO, Integer pageNum, Integer pageSize);
 
+    /**
+     * 根据jobId查询职位的详细信息，包括岗位、企业、雇主信息
+     * @param jobId
+     * @return JobDetailDTO
+     */
     JobDetailDTO getJobDetail(Integer jobId);
 }

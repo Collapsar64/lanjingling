@@ -23,7 +23,7 @@ public class Job {
     private Integer probationPeriod;
     private String position;
     private LocalDateTime createdAt;
-    private LocalDateTime updateAt;
+    private LocalDateTime updatedAt;
     private LocalDateTime deadline;
     private Integer viewCount;
     private List<String> tags;

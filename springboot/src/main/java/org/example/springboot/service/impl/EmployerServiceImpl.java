@@ -1,6 +1,8 @@
 package org.example.springboot.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
@@ -63,5 +65,12 @@ public class EmployerServiceImpl implements EmployerService {
         employer.setLoginId(loginId);
         accountService.add(employer);
         this.add(employer);
+    }
+
+    @Override
+    public PageInfo<Employer> pageByCondition(Employer employer, int pageNum, int pageSize) {
+        PageHelper.startPage(pageNum, pageSize);
+        List<Employer> list = employerMapper.selectByCondition(employer);
+        return PageInfo.of(list);
     }
 }

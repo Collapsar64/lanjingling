@@ -1,5 +1,7 @@
 package org.example.springboot.service;
 
+import com.github.pagehelper.PageInfo;
+import org.example.springboot.entity.Application;
 import org.example.springboot.entity.Employer;
 
 import java.util.List;
@@ -34,5 +36,14 @@ public interface EmployerService {
     String login(String loginId, String password);
 
     void register(String loginId, String password);
+
+    /**
+     * 分页条件查询Employer
+     * @param employer 条件实体
+     * @param pageNum 当前页码，从1开始
+     * @param pageSize 每页条数
+     * @return PageInfo<Employer>
+     */
+    PageInfo<Employer> pageByCondition(Employer employer, int pageNum, int pageSize);
 
 }

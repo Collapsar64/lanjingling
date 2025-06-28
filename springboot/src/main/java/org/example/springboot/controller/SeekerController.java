@@ -2,9 +2,11 @@ package org.example.springboot.controller;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ResultCodeEnum;
+import org.example.springboot.entity.Seeker;
 import org.example.springboot.service.SeekerService;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,5 +37,14 @@ public class SeekerController {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         seekerService.updatePassword(loginId, password);
         return Result.success();
+    }
+
+    @PostMapping("/page")
+    public Result page(Seeker seeker, Integer pageNum, Integer pageSize) {
+        if (pageNum == null || pageSize == null) {
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        }
+        PageInfo<Seeker> pageInfo = seekerService.pageByCondition(seeker, pageNum, pageSize);
+        return Result.success(pageInfo);
     }
 }

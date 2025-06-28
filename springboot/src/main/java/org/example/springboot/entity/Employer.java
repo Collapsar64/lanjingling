@@ -10,7 +10,7 @@ public class Employer extends Account{
     private Integer employerId;
     private String loginId;
     private Integer firmId;
-    private Gender gender;
+    private String gender;
     private String firmName;
     private String position;
 }

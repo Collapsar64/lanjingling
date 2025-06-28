@@ -1,6 +1,7 @@
 package org.example.springboot.controller;
 
 import cn.hutool.core.util.ObjectUtil;
+import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.apache.ibatis.annotations.Delete;
 import org.example.springboot.common.Result;
@@ -10,6 +11,7 @@ import org.example.springboot.entity.Application;
 import org.example.springboot.entity.Employer;
 import org.example.springboot.entity.Job;
 import org.example.springboot.service.ApplicationService;
+import org.example.springboot.service.EmployerService;
 import org.example.springboot.utils.TokenUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,6 +27,7 @@ public class ApplicationController {
         || ObjectUtil.isEmpty(application.getJobId()) || ObjectUtil.isEmpty(application.getSeekerId())){
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         }
+        System.out.println(application);
         applicationService.add(application);
         return Result.success();
     }
@@ -51,5 +54,21 @@ public class ApplicationController {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         applicationService.update(application);
         return Result.success();
+    }
+
+    @GetMapping("/listBySeekerPage")
+    public Result listBySeekerPage(Integer seekerId, Integer pageNum, Integer pageSize) {
+        if (ObjectUtil.hasEmpty(seekerId, pageNum, pageSize)) {
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        }
+        return Result.success(applicationService.listBySeekerIdPage(seekerId, pageNum, pageSize));
+    }
+
+    @GetMapping("/listByJobPage")
+    public Result listByJobPage(Integer jobId, Integer pageNum, Integer pageSize) {
+        if (ObjectUtil.hasEmpty(jobId, pageNum, pageSize)) {
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        }
+        return Result.success(applicationService.listByJobIdPage(jobId, pageNum, pageSize));
     }
 }

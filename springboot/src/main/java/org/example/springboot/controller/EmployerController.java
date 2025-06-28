@@ -1,9 +1,11 @@
 package org.example.springboot.controller;
 
 import cn.hutool.core.util.StrUtil;
+import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ResultCodeEnum;
+import org.example.springboot.entity.Employer;
 import org.example.springboot.service.EducationService;
 import org.example.springboot.service.EmployerService;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,5 +31,16 @@ public class EmployerController {
         }
         employerService.register(loginId, password);
         return Result.success();
+    }
+
+    @PostMapping("/page")
+    public Result page(Employer employer, Integer pageNum, Integer pageSize) {
+        System.out.println("!!!firm id: " + employer.getFirmId());
+        System.out.println("pageNum: " + pageNum + ", pageSize: " + pageSize);
+        if (pageNum == null || pageSize == null) {
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        }
+        PageInfo<Employer> pageInfo = employerService.pageByCondition(employer, pageNum, pageSize);
+        return Result.success(pageInfo);
     }
 }

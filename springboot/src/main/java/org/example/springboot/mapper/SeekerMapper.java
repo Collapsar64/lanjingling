@@ -14,4 +14,7 @@ public interface SeekerMapper {
     void insert(Seeker seeker);
 
     List<Seeker> selectAll();
+
+    List<Seeker> selectByCondition(Seeker seeker);
+
 }

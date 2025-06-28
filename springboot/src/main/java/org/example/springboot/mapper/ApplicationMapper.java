@@ -25,5 +25,10 @@ public interface ApplicationMapper {
 
     void setCheckSeeker(Integer applicationId, Boolean flag);
 
+    List<Application> listBySeekerIdPage(Integer seekerId, Integer offset, Integer pageSize);
+
+    List<Application> listByJobIdPage(Integer jobId, Integer offset, Integer pageSize);
+
+
 
 }

@@ -169,7 +169,7 @@
         <id     property="seekerId"           column="seeker_id"/>
         <result property="accountId"          column="account_id"/>
         <result property="loginId"            column="login_id"/>
-        <result property="gender"             column="gender" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result property="gender"             column="gender"/>
         <result property="education"          column="education"/>
         <result property="workExperience"     column="work_experience"/>
         <result property="currentCity"        column="current_city"/>
@@ -184,7 +184,7 @@
         <result property="realName"           column="real_name"/>
         <result property="avatarUrl"          column="avatar_url"/>
         <result property="password"           column="password"/>
-        <result property="role"               column="role" typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
+        <result property="role"               column="role"/>
         <result property="phone"              column="phone"/>
         <result property="email"              column="email"/>
         <result property="createdAt"          column="created_at"/>

@@ -15,4 +15,6 @@ public interface EmployerMapper {
     void insert(Employer employer);
 
     List<Employer> selectAll();
+
+    List<Employer> selectByCondition(Employer employer);
 }

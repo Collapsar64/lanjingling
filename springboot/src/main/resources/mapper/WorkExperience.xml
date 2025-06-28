@@ -16,7 +16,7 @@
     </resultMap>
 
 
-    <select id="listBySeekerId" resultMap="WorkExperienceResultMap">
+    <select id="listByResumeId" resultMap="WorkExperienceResultMap">
         SELECT * FROM work_experience WHERE resume_id = #{resumeId}
     </select>
 

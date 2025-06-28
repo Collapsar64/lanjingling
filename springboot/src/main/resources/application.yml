@@ -16,8 +16,8 @@ spring:
 # 配置mybatis实体和xml映射
 mybatis:
   mapper-locations: classpath:mapper/*.xml
-  type-aliases-package: com.example.entity
-  type-handlers-package: org:example.springboot.handler
+  type-aliases-package: org.example.springboot.entity
+  type-handlers-package: org.example.springboot.handler
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     map-underscore-to-camel-case: true

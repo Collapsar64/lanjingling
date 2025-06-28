@@ -60,4 +60,23 @@ public interface ApplicationService {
      * @param flag
      */
     void setCheckSeeker(Integer applicationId, Boolean flag);
+
+    /**
+     * 分页查询指定求职者的申请记录
+     * @param seekerId 求职者ID
+     * @param pageNum 当前页码，从1开始
+     * @param pageSize 每页条数
+     * @return 当前页的申请列表
+     */
+    List<Application> listBySeekerIdPage(Integer seekerId, Integer pageNum, Integer pageSize);
+
+    /**
+     * 分页查询指定岗位下的申请记录
+     * @param jobId 岗位ID
+     * @param pageNum 当前页码，从1开始
+     * @param pageSize 每页条数
+     * @return 当前页的申请列表
+     */
+    List<Application> listByJobIdPage(Integer jobId, Integer pageNum, Integer pageSize);
+
 }

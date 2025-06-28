@@ -13,7 +13,7 @@
         <result column="status" property="status"/>
         <result column="employer_notes" property="employerNotes"/>
         <result column="check_employer" property="checkEmployer"/>
-        <result column="check_seeker" property="check_seeker"/>
+        <result column="check_seeker" property="checkSeeker"/>
         <result column="created_at" property="createdAt"/>
         <result column="updated_at" property="updatedAt"/>
     </resultMap>
@@ -70,6 +70,20 @@
         SET check_seeker = #{checkSeeker}
         WHERE application_id = #{applicationId}
     </update>
+
+    <select id="listBySeekerIdPage" resultMap="ApplicationResultMap">
+        SELECT * FROM application
+        WHERE seeker_id = #{seekerId}
+        ORDER BY created_at DESC
+            LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="listByJobIdPage" resultMap="ApplicationResultMap">
+        SELECT * FROM application
+        WHERE job_id = #{jobId}
+        ORDER BY created_at DESC
+            LIMIT #{offset}, #{pageSize}
+    </select>
 
 
 </mapper>
