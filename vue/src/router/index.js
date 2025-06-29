@@ -5,6 +5,8 @@ import HtmlTestView from "@/views/HtmlTestView.vue";
 import LoginView from "@/views/LoginView.vue";
 import ResumeView from "@/views/front/ResumeView.vue";
 
+import AppliedView from "@/views/front/AppliedView.vue";
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -51,6 +53,13 @@ const router = createRouter({
       name: 'resume',
       component: ResumeView,
     },
+
+    {
+      path: '/applied',
+      name: 'applied',
+      component: AppliedView,
+    },
+
   ],
 })
 
