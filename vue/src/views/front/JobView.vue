@@ -8,7 +8,12 @@
           <h2 style="padding-bottom: 2px; color: #e56c3c">{{job.salaryMin}} - {{job.salaryMax}}</h2>
         </div>
         <span>
-          <el-tag style="margin-right:5px">{{job.workExperienceRequired}}年以上工作经验</el-tag>
+          <el-tag style="margin-right: 5px" v-if="job.workExperienceRequired > 0">
+            {{ job.workExperienceRequired }}年以上工作经验
+          </el-tag>
+          <el-tag style="margin-right: 5px" v-else>
+            工作经验不限
+          </el-tag>
           <el-tag style="margin-right:5px">{{job.ageMin}}岁-{{job.ageMax}}岁</el-tag>
           <el-tag
               v-for="(tag, index) in job.tags"
@@ -20,7 +25,7 @@
         </span>
       </div>
       <div style="display: flex">
-        <img src="https://zzu-huishan.oss-cn-beijing.aliyuncs.com/1747235504856-WtSN8MMfnXp1734ee628ff519bfdbc2e84219183bf39.png" alt="" style="width: 70px; height: 70px; border-radius: 50%">
+        <img :src="employer.avatarUrl" alt="" style="width: 70px; height: 70px; border-radius: 50%">
         <div style="margin-left: 10px; margin-top: 10px">
           <div style="font-size: 20px; font-weight: bold">{{employer.realName}}</div>
           <div>{{employer.position}}</div>
@@ -47,9 +52,9 @@
         <h3 style="margin-bottom: 20px">公司信息</h3>
         <div style="display: flex; align-items: center; margin-bottom: 10px">
           <img
-              src="https://zzu-huishan.oss-cn-beijing.aliyuncs.com/1747235504856-WtSN8MMfnXp1734ee628ff519bfdbc2e84219183bf39.png"
+              :src="firm.logoUrl"
               alt=""
-              style="width: 55px; height: 55px; border-radius: 50%; margin-right: 15px;">
+              class="job-img" style="width: 55px; height: 55px; margin-right: 15px;">
           <h4 style="margin: 0;">{{ firm.firmName }}</h4>
         </div>
         <p style="margin-bottom: 10px">企业行业: {{firm.industry}}</p>
@@ -67,15 +72,15 @@ export default {
   name: "JobView",
   data() {
     return {
+
       job: {},
       employer: {},
       firm: {},
     }
   },
   created() {
-    const jobId = 2
-    console.log("test")
-    localStorage.setItem("xm-user", JSON.stringify({ token: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxLVNFRUtFUiIsImV4cCI6MTc1MTEwODY1OH0.Z9UH94oX2zQFnpJnGt31UZmjiWkD32kdLtcDNK_mdGA' }));
+    const jobId = this.$route.query.jobId;
+    // localStorage.setItem("xm-user", JSON.stringify({ token: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxLVNFRUtFUiIsImV4cCI6MTc1MTEwODY1OH0.Z9UH94oX2zQFnpJnGt31UZmjiWkD32kdLtcDNK_mdGA' }));
     this.$request.get("http://localhost:9090/job/detail", {
       params: {
         jobId: jobId
@@ -89,11 +94,30 @@ export default {
     });
     console.log("job title" + this.job.title )
   },
+  watch: {
+    'job.title'(newVal) {
+      document.title = `${newVal} - ${this.job.firmName}招聘信息`;
+    }
+  },
+  mounted() {
+    // 初始化设置
+    document.title = `${this.job.title} - ${this.firm.firmName}招聘信息`;
+  },
   methods: {
 
   }
 }
 </script>
 <style>
-
+.job-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #233a8b;
+  font-weight: bold;
+}
 </style>

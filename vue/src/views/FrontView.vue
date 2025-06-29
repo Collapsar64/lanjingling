@@ -3,7 +3,7 @@
     <!-- 顶部导航栏 -->
     <header class="navbar">
       <div class="logo-title">
-        <div class="logo">蓝</div>
+        <img src="@/assets/imgs/logo.png" class="logo">
         <span class="brand">蓝精领</span>
       </div>
       <nav class="nav-menu">

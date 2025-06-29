@@ -14,7 +14,7 @@
       </nav>
     </header>
 
-    <div class="container">
+    <div class="container" style="width: 80%">
       <!-- 搜索栏 -->
 
 
@@ -39,7 +39,7 @@
             >
               <div class="job-title-row">
                 <span class="job-title">{{ job.title }}</span>
-                <span class="urgent" v-if="job.urgent">急聘</span>
+<!--                <span class="urgent" v-if="job.urgent">急聘</span>-->
               </div>
               <div class="job-info">{{ job.experience }} {{ job.age }}</div>
               <div class="job-tags">{{ job.tags }}</div>
@@ -156,25 +156,38 @@
         <div class="job-list">
           <div
               class="job-card"
-              v-for="job in paginatedJobs"
-              :key="job.id"
+              v-for="job in jobs"
+              :key="index"
               @click="viewJob(job)"
           >
             <div class="job-card-left">
-              <div class="job-img">{{ job.companyShort }}</div>
+              <img class="job-img" :src="job.logoUrl" alt="" >
+              <div style="width: 6em; word-break: break-all; font-size: 12px; margin-top: 5px">{{job.firmName}}</div>
             </div>
             <div class="job-card-main">
               <div class="job-title-row">
                 <span class="job-title">{{ job.title }}</span>
-                <span class="urgent" v-if="job.urgent">急聘</span>
+                <span class="job-title" style="color: black">[{{job.province}}-{{job.city}}]</span>
+                <span class="job-title" style="color: #e56c3c">{{job.salaryMin}}-{{job.salaryMax}}</span>
+<!--                <span class="urgent" v-if="job.urgent">急聘</span>-->
               </div>
-              <div class="job-info">{{ job.experience }} {{ job.age }}</div>
-              <div class="job-tags">{{ job.tags }}</div>
+              <span>
+                <el-tag style="margin-right: 5px">
+                  {{ job.workExperienceRequired }}年以上工作经验
+                </el-tag>
+                <el-tag>{{ job.ageMin }} - {{job.ageMax}}岁</el-tag>
+              </span>
+
+              <div class="job-tags">{{ (job.tags || []).join('/') }}</div>
             </div>
             <div class="job-card-right">
-              <div class="boss-img-box">{{ job.bossName.charAt(0) }}</div>
-              <div class="boss-name">{{ job.bossName }}·{{ job.bossTitle }}</div>
-              <button class="chat-btn">聊一聊</button>
+<!--              <div class="boss-img-box">{{ job.bossName.charAt(0) }}</div>-->
+              <img class="boss-img-box" src="https://zzu-huishan.oss-cn-beijing.aliyuncs.com/1747235504856-WtSN8MMfnXp1734ee628ff519bfdbc2e84219183bf39.png" alt="" >
+
+              <div class="boss-name">
+                {{ job.realName.charAt(0) }}{{ job.gender === 'male' ? '先生' : '女士' }}·{{ job.position }}
+              </div>
+<!--              <button class="chat-btn">聊一聊</button>-->
             </div>
           </div>
 
@@ -330,6 +343,8 @@ export default {
       isModalOpen: false // 新增属性
     };
   },
+
+
   computed: {
     filteredJobs() {
       let filtered = this.jobs;
@@ -396,7 +411,30 @@ export default {
       return [...new Set(this.jobs.map(job => job.companyNature))];
     }
   },
+
+  created() {
+    this.load()
+    console.log("flag" + this.jobs)
+  },
+  mounted() {
+    this.load()
+  },
   methods: {
+
+    load() {
+      // localStorage.setItem("xm-user", JSON.stringify({ token: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxLVNFRUtFUiIsImV4cCI6MTc1MTEyMzU1M30.26NSekDd7MKeta9KL7MEoJqyYt-9r19kLmTyGYwam7s' }));
+
+      this.$request.get("http://localhost:9090/job/briefInfo/page", {
+      }).then(res => {
+        if(res.code === '200') {
+          this.jobs = res.data?.list || []
+          console.log("请求成功，jobs数据：", this.jobs); // 确保在这里打印
+        }
+
+      });
+
+    },
+
     filterJobs() {
       this.currentPage = 1;
     },
@@ -417,7 +455,8 @@ export default {
       this.currentPage = 1;
     },
     viewJob(job) {
-      alert(`查看工作详情: ${job.title} - ${job.companyShort}`);
+     // alert(`查看工作详情: ${job.title} - ${job.companyShort}`);
+      window.open(`/front/job?jobId=${job.jobId}`, '_blank');
       // 在这里可以添加导航到详细页面的逻辑
     },
     goToPage(page) {

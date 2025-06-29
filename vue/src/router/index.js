@@ -10,6 +10,10 @@ const router = createRouter({
   routes: [
     {
       path: '/',
+      redirect: '/home' // 或者重定向到你想要的默认页面，比如 '/front/job'
+    },
+    {
+      path: '/home',
       name: 'home',
       component: HomeView,
     },
@@ -19,7 +23,16 @@ const router = createRouter({
       name: 'Front',
       component: () => import('../views/FrontView.vue'),
       children: [
-         { path: 'job', name: 'FHome', meta: { name: '系统首页' }, component: () => import('../views/front/JobView.vue') },
+          { path: 'job', name: 'FHome', meta: { name: '系统首页' }, component: () => import('../views/front/JobView.vue') },
+        {
+          path: 'home',
+          name: 'frontHome',
+          meta:{
+            name: '求职者首页',
+            title: '求职者首页',
+          },
+          component: () => import('../views/front/HomeView.vue')
+        },
       ]
     },
 
@@ -35,5 +48,12 @@ const router = createRouter({
     },
   ],
 })
+
+router.beforeEach((to, from, next) => {
+  if (to.meta.title) {
+    document.title = to.meta.title || "未命名";
+  }
+  next();
+});
 
 export default router

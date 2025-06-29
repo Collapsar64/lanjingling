@@ -96,7 +96,9 @@ export default {
           localStorage.setItem("xm-user", JSON.stringify({ token: res.data }));
           alert('登录成功');
           setTimeout(() => {
-            this.$router.push('/'); // 跳转到首页
+            let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
+            console.log("token=" + user.token)
+            location.href = '/front/home'// 跳转到首页
           }, 500);
         } else {
           alert(res.msg);

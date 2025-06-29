@@ -30,6 +30,7 @@ public class JobBriefInfoDTO {
 
     // account
     private String realName;
+    private String avatarUrl;
 
     // employer
     private Gender gender;
