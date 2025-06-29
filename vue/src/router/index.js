@@ -3,7 +3,7 @@ import HomeView from '../views/HomeView.vue'
 
 import HtmlTestView from "@/views/HtmlTestView.vue";
 import LoginView from "@/views/LoginView.vue";
-
+import ResumeView from "@/views/front/ResumeView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -45,6 +45,11 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: LoginView,
+    },
+    {
+      path: '/resume',
+      name: 'resume',
+      component: ResumeView,
     },
   ],
 })
