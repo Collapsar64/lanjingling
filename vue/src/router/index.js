@@ -10,7 +10,7 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/home' // 或者重定向到你想要的默认页面，比如 '/front/job'
+      redirect: '/front/home' // 或者重定向到你想要的默认页面，比如 '/front/job'
     },
     {
       path: '/home',
