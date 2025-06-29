@@ -1,7 +1,14 @@
 <template>
   <div class="login-container">
     <div class="login-box">
-      <h2 class="login-title">{{ isLogin ? '用户登录' : '用户注册' }}</h2>
+      <div class="header">
+        <h2 class="login-title">{{ isLogin ? (isRecruiter ? '招聘方登录' : '用户登录') : (isRecruiter ? '招聘方注册' : '用户注册') }}</h2>
+        <div class="switch-type">
+          <span @click="toggleType">
+            {{ isRecruiter ? '切换到用户登录/注册' : '切换到招聘方登录/注册' }}
+          </span>
+        </div>
+      </div>
 
       <form @submit.prevent="handleSubmit">
         <div class="form-group">
@@ -47,7 +54,6 @@
     </div>
   </div>
 </template>
-
 <script>
 import request from '@/utils/request';
 
@@ -56,6 +62,7 @@ export default {
   data() {
     return {
       isLogin: true, // 默认显示登录界面
+      isRecruiter: false, // 默认为求职者登录
       form: {
         username: '',
         password: '',
@@ -73,6 +80,9 @@ export default {
         confirmPassword: ''
       };
     },
+    toggleType() {
+      this.isRecruiter = !this.isRecruiter;
+    },
     handleSubmit() {
       if (this.isLogin) {
         this.handleLogin();
@@ -86,7 +96,7 @@ export default {
         params.append('loginId', this.form.username);
         params.append('password', this.form.password);
 
-        const res = await request.post('/seeker/login', params, {
+        const res = await request.post(this.isRecruiter ? '/employer/login' : '/seeker/login', params, {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
           }
@@ -96,7 +106,7 @@ export default {
           localStorage.setItem("xm-user", JSON.stringify({ token: res.data }));
           alert('登录成功');
           setTimeout(() => {
-            this.$router.push('/'); // 跳转到首页
+            this.$router.push(this.isRecruiter ? '/' : '/'); // 根据类型跳转不同路由
           }, 500);
         } else {
           alert(res.msg);
@@ -118,7 +128,7 @@ export default {
         params.append('loginId', this.form.username);
         params.append('password', this.form.password);
 
-        const res = await request.post('/seeker/register', params, {
+        const res = await request.post(this.isRecruiter ? '/employer/register' : '/seeker/register', params, {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
           }
@@ -140,7 +150,6 @@ export default {
   }
 }
 </script>
-
 <style scoped>
 .login-container {
   display: flex;
@@ -159,14 +168,36 @@ export default {
   border-radius: 12px; /* 增大圆角 */
   box-shadow: 0 0 30px rgba(0, 0, 0, 0.15); /* 增强阴影效果 */
   margin: 20px auto; /* 添加外边距 */
+  position: relative; /* 相对定位，用于子元素绝对定位 */
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px; /* 增大标题下边距 */
 }
 
 .login-title {
-  text-align: center;
-  margin-bottom: 40px; /* 增大标题下边距 */
   color: #233a8b; /* 使用主题色 */
   font-size: 28px; /* 增大字体 */
   font-weight: bold;
+}
+
+.switch-type {
+  text-align: right;
+}
+
+.switch-type span {
+  color: #233a8b;
+  cursor: pointer;
+  font-weight: 600; /* 加粗字体 */
+  transition: color 0.3s;
+}
+
+.switch-type span:hover {
+  color: #1c2e6e;
+  text-decoration: underline;
 }
 
 .form-group {
@@ -230,28 +261,4 @@ export default {
   color: #1c2e6e;
   text-decoration: underline;
 }
-
-/* 响应式调整 */
-@media (max-width: 600px) {
-  .login-box {
-    width: 95%;
-    padding: 30px 20px;
-  }
-
-  .login-title {
-    font-size: 24px;
-    margin-bottom: 30px;
-  }
-
-  .form-group input {
-    padding: 12px;
-  }
-
-  .submit-btn {
-    padding: 14px;
-  }
-}
 </style>
-
-
-
