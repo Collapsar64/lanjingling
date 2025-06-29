@@ -106,7 +106,7 @@ export default {
           localStorage.setItem("xm-user", JSON.stringify({ token: res.data }));
           alert('登录成功');
           setTimeout(() => {
-            this.$router.push(this.isRecruiter ? '/front/home' : '/'); // 根据类型跳转不同路由
+            this.$router.push(this.isRecruiter ? '/' : '/front/home'); // 根据类型跳转不同路由
           }, 500);
         } else {
           alert(res.msg);
