@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div>
     <div class="card">
       <header class="header">
         <h1>工作管理界面</h1>
@@ -30,15 +30,15 @@
           </tr>
           </thead>
           <tbody>
-          <tr v-for="job in paginatedJobs" :key="job.job_id">
-            <td>{{ job.job_id }}</td>
+          <tr v-for="job in paginatedJobs" :key="job.jobId">
+            <td>{{ job.jobId }}</td>
             <td>{{ job.title }}</td>
             <td>{{ job.position }}</td>
-            <td>{{ job.salary_min }} - {{ job.salary_max }}</td>
-            <td>{{ job.age_min }} - {{ job.age_max }}</td>
+            <td>{{ job.salaryMin }} - {{ job.salaryMax }}</td>
+            <td>{{ job.ageMin }} - {{ job.ageMax }}</td>
             <td>{{ job.province }}</td>
             <td>{{ job.city }}</td>
-            <td>{{ job.view_count }}</td>
+            <td>{{ job.viewCount }}</td>
             <td>{{ formatDate(job.deadline) }}</td>
             <td>
               <button class="btn view-btn" @click="openDetailModal(job)">详情</button>
@@ -80,18 +80,18 @@
           <div class="job-detail">
             <div class="detail-row">
               <div class="detail-column">
-                <p><strong>Job ID:</strong> {{ selectedJob.job_id }}</p>
+                <p><strong>Job ID:</strong> {{ selectedJob.jobId }}</p>
                 <p><strong>职位名称:</strong> {{ selectedJob.title }}</p>
                 <p><strong>工作类型:</strong> {{ selectedJob.position }}</p>
-                <p><strong>薪资范围:</strong> {{ selectedJob.salary_min }} - {{ selectedJob.salary_max }} 元</p>
-                <p><strong>年龄范围:</strong> {{ selectedJob.age_min }} - {{ selectedJob.age_max }} 岁</p>
+                <p><strong>薪资范围:</strong> {{ selectedJob.salaryMin }} - {{ selectedJob.salaryMax }} 元</p>
+                <p><strong>年龄范围:</strong> {{ selectedJob.ageMin }} - {{ selectedJob.ageMax }} 岁</p>
               </div>
               <div class="detail-column">
                 <p><strong>工作省份:</strong> {{ selectedJob.province }}</p>
                 <p><strong>工作城市:</strong> {{ selectedJob.city }}</p>
-                <p><strong>工作地址:</strong> {{ selectedJob.work_address }}</p>
-                <p><strong>工作经验要求:</strong> {{ selectedJob.work_experience_required }} 年</p>
-                <p><strong>试用期:</strong> {{ selectedJob.probation_period }} 个月</p>
+                <p><strong>工作地址:</strong> {{ selectedJob.workAddress }}</p>
+                <p><strong>工作经验要求:</strong> {{ selectedJob.workExperienceRequired }} 年</p>
+                <p><strong>试用期:</strong> {{ selectedJob.probationPeriod }} 个月</p>
               </div>
             </div>
             <div class="detail-row">
@@ -105,12 +105,12 @@
             </div>
             <div class="detail-row">
               <div class="detail-column">
-                <p><strong>创建时间:</strong> {{ formatDateTime(selectedJob.created_at) }}</p>
-                <p><strong>更新时间:</strong> {{ formatDateTime(selectedJob.updated_at) }}</p>
+                <p><strong>创建时间:</strong> {{ formatDateTime(selectedJob.createdAt) }}</p>
+                <p><strong>更新时间:</strong> {{ formatDateTime(selectedJob.updatedAt) }}</p>
               </div>
               <div class="detail-column">
                 <p><strong>截止时间:</strong> {{ formatDateTime(selectedJob.deadline) }}</p>
-                <p><strong>浏览量:</strong> {{ selectedJob.view_count }}</p>
+                <p><strong>浏览量:</strong> {{ selectedJob.viewCount }}</p>
               </div>
             </div>
           </div>
@@ -140,33 +140,33 @@
             <div class="form-row">
               <div class="form-group">
                 <label>最低薪资 (元):</label>
-                <input type="number" v-model.number="tempJob.salary_min" class="form-control" />
+                <input type="number" v-model.number="tempJob.salaryMin" class="form-control" />
               </div>
               <div class="form-group">
                 <label>最高薪资 (元):</label>
-                <input type="number" v-model.number="tempJob.salary_max" class="form-control" />
+                <input type="number" v-model.number="tempJob.salaryMax" class="form-control" />
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label>最低年龄:</label>
-                <input type="number" v-model.number="tempJob.age_min" class="form-control" />
+                <input type="number" v-model.number="tempJob.ageMin" class="form-control" />
               </div>
               <div class="form-group">
                 <label>最高年龄:</label>
-                <input type="number" v-model.number="tempJob.age_max" class="form-control" />
+                <input type="number" v-model.number="tempJob.ageMax" class="form-control" />
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label>工作经验要求 (年):</label>
-                <input type="number" v-model.number="tempJob.work_experience_required" class="form-control" />
+                <input type="number" v-model.number="tempJob.workExperienceRequired" class="form-control" />
               </div>
               <div class="form-group">
                 <label>试用期 (月):</label>
-                <input type="number" v-model.number="tempJob.probation_period" class="form-control" />
+                <input type="number" v-model.number="tempJob.probationPeriod" class="form-control" />
               </div>
             </div>
 
@@ -183,7 +183,7 @@
 
             <div class="form-group">
               <label>工作地址:</label>
-              <input type="text" v-model="tempJob.work_address" class="form-control" />
+              <input type="text" v-model="tempJob.workAddress" class="form-control" />
             </div>
 
             <div class="form-group">
@@ -204,7 +204,7 @@
             <div class="form-row">
               <div class="form-group">
                 <label>浏览量:</label>
-                <input type="number" v-model.number="tempJob.view_count" readonly class="form-control readonly-input"/>
+                <input type="number" v-model.number="tempJob.viewCount" readonly class="form-control readonly-input"/>
               </div>
               <div class="form-group">
                 <label>截止时间:</label>
@@ -223,81 +223,116 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue';
+import {ref, computed, watch, onMounted, getCurrentInstance} from 'vue';
 
 export default {
 
   setup() {
+    const { proxy } = getCurrentInstance();
     // mock数据库JSON数据
     const jobs = ref([
-      {
-        job_id: 2,
-        employer_id: 3,
-        title: "软件工程师",
-        requirement: "大专及以上学历，计算机相关专业；3年以上开发经验",
-        description: "负责公司产品的后端开发工作，与团队协作完成项目目标。",
-        province: "北京市",
-        city: "海淀区",
-        work_address: "高新技术开发区创新路 123 号",
-        work_experience_required: 3,
-        salary_min: 10000,
-        salary_max: 15000,
-        age_min: 22,
-        age_max: 35,
-        probation_period: 3,
-        position: "工程师",
-        created_at: "2025-06-28 09:35:07",
-        updated_at: "2025-06-29 10:22:39",
-        deadline: "2025-06-28 09:17:03",
-        view_count: 120,
-        tags: ["本科", "硕士"]
-      },
-      {
-        job_id: 3,
-        employer_id: 3,
-        title: "人力资源专员",
-        requirement: "本科及以上学历，人力资源管理专业；1年以上工作经验",
-        description: "协助完成招聘、员工关系维护等人力资源日常事务。",
-        province: "上海市",
-        city: "浦东新区",
-        work_address: "医药园区健康大道 456 号",
-        work_experience_required: 0,
-        salary_min: 8000,
-        salary_max: 12000,
-        age_min: 20,
-        age_max: 35,
-        probation_period: 2,
-        position: "专员",
-        created_at: "2025-06-28 09:35:07",
-        updated_at: "2025-06-29 10:25:23",
-        deadline: "2025-07-28 09:17:11",
-        view_count: 85,
-        tags: ["铁路"]
-      },
-      {
-        job_id: 4,
-        employer_id: 5,
-        title: "建筑设计师",
-        requirement: "本科及以上学历，建筑学相关专业；5年以上设计经验",
-        description: "负责建筑项目的方案设计、施工图设计等工作。",
-        province: "广东省",
-        city: "广州市",
-        work_address: "建筑大厦广场 789 号",
-        work_experience_required: 5,
-        salary_min: 20000,
-        salary_max: 32000,
-        age_min: 22,
-        age_max: 45,
-        probation_period: 5,
-        position: "设计师",
-        created_at: "2025-06-28 09:35:07",
-        updated_at: "2025-06-29 10:22:39",
-        deadline: "2025-09-05 09:25:19",
-        view_count: 65,
-        tags: ["建筑", "基建"]
-      },
+      // {
+      //   jobId: 2,
+      //   employerId: 3,
+      //   title: "软件工程师",
+      //   requirement: "大专及以上学历，计算机相关专业；3年以上开发经验",
+      //   description: "负责公司产品的后端开发工作，与团队协作完成项目目标。",
+      //   province: "北京市",
+      //   city: "海淀区",
+      //   workAddress: "高新技术开发区创新路 123 号",
+      //   workExperienceRequired: 3,
+      //   salaryMin: 10000,
+      //   salaryMax: 15000,
+      //   ageMin: 22,
+      //   ageMax: 35,
+      //   probationPeriod: 3,
+      //   position: "工程师",
+      //   createdAt: "2025-06-28 09:35:07",
+      //   updatedAt: "2025-06-29 10:22:39",
+      //   deadline: "2025-06-28 09:17:03",
+      //   viewCount: 120,
+      //   tags: ["本科", "硕士"]
+      // },
+      // {
+      //   job_id: 3,
+      //   employer_id: 3,
+      //   title: "人力资源专员",
+      //   requirement: "本科及以上学历，人力资源管理专业；1年以上工作经验",
+      //   description: "协助完成招聘、员工关系维护等人力资源日常事务。",
+      //   province: "上海市",
+      //   city: "浦东新区",
+      //   work_address: "医药园区健康道 456 号",
+      //   work_experience_required: 0,
+      //   salary_min: 8000,
+      //   salary_max: 12000,
+      //   age_min: 20,
+      //   age_max: 35,
+      //   probation_period: 2,
+      //   position: "专员",
+      //   created_at: "2025-06-28 09:35:07",
+      //   updated_at: "2025-06-29 10:25:23",
+      //   deadline: "2025-07-28 09:17:11",
+      //   view_count: 85,
+      //   tags: ["铁路"]
+      // },
+      // {
+      //   job_id: 4,
+      //   employer_id: 5,
+      //   title: "建筑设计师",
+      //   requirement: "本科及以上学历，建筑学相关专业；5年以上设计经验",
+      //   description: "负责建筑项目的方案设计、施工图设计等工作。",
+      //   province: "广东省",
+      //   city: "广州市",
+      //   work_address: "建筑大厦广场 789 号",
+      //   work_experience_required: 5,
+      //   salary_min: 20000,
+      //   salary_max: 32000,
+      //   age_min: 22,
+      //   age_max: 45,
+      //   probation_period: 5,
+      //   position: "设计师",
+      //   created_at: "2025-06-28 09:35:07",
+      //   updated_at: "2025-06-29 10:22:39",
+      //   deadline: "2025-09-05 09:25:19",
+      //   view_count: 65,
+      //   tags: ["建筑", "基建"]
+      // },
 
     ]);
+
+    // 获取数据
+    const isLoading = ref(false);
+    const errorMessage = ref('');
+
+    // 加载职位数据
+    const loadJobs = async () => {
+      isLoading.value = true;
+      errorMessage.value = '';
+      try {
+        const user = JSON.parse(localStorage.getItem("xm-user") || '{}');
+        if (!user.employerId) {
+          throw new Error('未获取到用户ID，请重新登录');
+        }
+
+        const res = await proxy.$request.get(`/job/listByEmployerId/${user.employerId}`);
+
+        if (res.code === '200') {
+          jobs.value = res.data || [];
+        } else {
+          throw new Error(res.msg || '加载数据失败');
+        }
+      } catch (error) {
+        errorMessage.value = error.message;
+        console.error('加载数据出错:', error);
+      } finally {
+        isLoading.value = false;
+      }
+    };
+
+    // 在组件挂载时加载数据
+    onMounted(() => {
+      loadJobs();
+    });
 
     // 搜索和排序状态
     const searchQuery = ref('');
@@ -337,9 +372,9 @@ export default {
     const sortedJobs = computed(() => {
       return [...filteredJobs.value].sort((a, b) => {
         if (sortOrder.value === 'asc') {
-          return a.view_count - b.view_count;
+          return a.viewCount - b.viewCount;
         } else {
-          return b.view_count - a.view_count;
+          return b.viewCount - a.viewCount;
         }
       });
     });
@@ -417,13 +452,13 @@ export default {
         };
 
         // 查找原始工作记录在数组中的索引
-        const index = jobs.value.findIndex(j => j.job_id === selectedJob.value.job_id);
+        const index = jobs.value.findIndex(j => j.jobId === selectedJob.value.jobId);
 
         if (index !== -1) {
-          // 保留原有的employer_id字段不修改
+          // 保留原有的employerId字段不修改
           jobs.value[index] = {
             ...updatedJob,
-            employer_id: selectedJob.value.employer_id
+            employerId: selectedJob.value.employerId
           };
         }
 

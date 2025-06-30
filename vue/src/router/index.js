@@ -55,7 +55,7 @@ const router = createRouter({
       component: EmployerView,
       redirect: '/employer/manageJob',
       children: [
-        { path: 'manageJob', name: 'ManageJob', meta: { name: '招聘职位管理' }, component: () => import('../views/employer/ManageJobView.vue') },
+        { path: 'manageJob', name: 'Manage', meta: { name: '招聘职位管理' }, component: () => import('../views/employer/ManageJobView.vue') },
         { path: 'manageApplication', name: 'ManageApplication', meta: { name: '申请管理' }, component: () => import('../views/employer/ManageApplicationView.vue') },
         { path: 'postJob', name: 'PostJob', meta: { name: '发出招聘' }, component: () => import('../views/employer/PostJobView.vue') },
         { path: 'person', name: 'Person', meta: { name: '个人信息' }, component: () => import('../views/employer/PersonView.vue') },
