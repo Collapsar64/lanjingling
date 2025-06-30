@@ -29,6 +29,7 @@ public class ResumeDTO extends Resume {
     private String selfIntroduction;
     private List<Education> educationList;
     private List<WorkExperience> workExperienceList;
+    private Integer age;
 
     public ResumeDTO(Seeker seeker){
         this.realName = seeker.getRealName();
@@ -37,10 +38,11 @@ public class ResumeDTO extends Resume {
         this.email = seeker.getEmail();
         this.gender = seeker.getGender();
         this.education = seeker.getEducation();
+        this.age = seeker.getAge();
         this.workExperience = seeker.getWorkExperience();
         this.CurrentCity = seeker.getCurrentCity();
         this.ExpectedCity = seeker.getExpectedCity();
-        this. expectedSalaryMin = seeker.getExpectedSalaryMin();
+        this.expectedSalaryMin = seeker.getExpectedSalaryMin();
         this.expectedSalaryMax = seeker.getExpectedSalaryMax();
         this.expectedIndustry = seeker.getExpectedIndustry();
         this.selfIntroduction = seeker.getSelfIntroduction();

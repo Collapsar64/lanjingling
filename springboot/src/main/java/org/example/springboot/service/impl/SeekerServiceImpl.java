@@ -8,10 +8,12 @@ import org.apache.ibatis.annotations.Mapper;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
 import org.example.springboot.entity.Account;
+import org.example.springboot.entity.Resume;
 import org.example.springboot.entity.Seeker;
 import org.example.springboot.exception.CustomException;
 import org.example.springboot.mapper.SeekerMapper;
 import org.example.springboot.service.AccountService;
+import org.example.springboot.service.ResumeService;
 import org.example.springboot.service.SeekerService;
 import org.example.springboot.utils.TokenUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,7 @@ public class SeekerServiceImpl implements SeekerService {
 
     @Resource
     private AccountService accountService;
+    private ResumeService resumeService;
     @Override
     public void add(Seeker seeker) {
         seekerMapper.insert(seeker);

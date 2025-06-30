@@ -23,6 +23,7 @@
         s.login_id,
         s.gender,
         s.education,
+        s.age,
         s.work_experience,
         s.current_city,
         s.expected_city,
