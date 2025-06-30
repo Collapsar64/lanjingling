@@ -4,7 +4,6 @@ import cn.hutool.core.util.ObjectUtil;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
-import org.apache.ibatis.annotations.Mapper;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
 import org.example.springboot.entity.Account;
@@ -18,6 +17,8 @@ import org.example.springboot.service.SeekerService;
 import org.example.springboot.utils.TokenUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 @Service
@@ -27,6 +28,8 @@ public class SeekerServiceImpl implements SeekerService {
 
     @Resource
     private AccountService accountService;
+
+    @Autowired
     private ResumeService resumeService;
     @Override
     public void add(Seeker seeker) {
@@ -68,8 +71,14 @@ public class SeekerServiceImpl implements SeekerService {
         seeker.setPhone(loginId);
         seeker.setPassword(password);
         seeker.setLoginId(loginId);
+        seeker.setRole(RoleEnum.SEEKER.name());
         accountService.add(seeker);
         this.add(seeker);
+
+        Resume resume = new Resume();
+        resume.setSeekerId(seeker.getSeekerId());
+        resumeService.add(resume);
+
     }
 
     @Override
@@ -88,6 +97,14 @@ public class SeekerServiceImpl implements SeekerService {
         List<Seeker> seekers = seekerMapper.selectByCondition(seeker);
         // PageInfo会封装数据列表、总记录数、总页数等信息
         return new PageInfo<>(seekers);
+    }
+
+    @Transactional
+    @Override
+    public void update(Seeker seeker) {
+        Account account = this.getBySeekerId(seeker.getSeekerId());
+        seeker.setAccountId(account.getAccountId());
+        seekerMapper.update(seeker);
     }
 
 

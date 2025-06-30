@@ -17,4 +17,5 @@ public interface SeekerMapper {
 
     List<Seeker> selectByCondition(Seeker seeker);
 
+    void update(Seeker seeker);
 }

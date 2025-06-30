@@ -1,6 +1,5 @@
 package org.example.springboot.controller;
 
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
@@ -58,5 +57,15 @@ public class SeekerController {
         } else {
             return Result.error(ResultCodeEnum.FORBIDDEN);
         }
+    }
+
+    @PutMapping("/update")
+    public Result update(@RequestBody Seeker seeker){
+        if(seeker == null || seeker.getSeekerId() == null)
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        seeker.setLoginId(null);
+        seeker.setPassword(null);
+        seekerService.update(seeker);
+        return Result.success();
     }
 }

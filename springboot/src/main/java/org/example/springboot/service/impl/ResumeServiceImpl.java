@@ -8,6 +8,7 @@ import org.example.springboot.entity.Seeker;
 import org.example.springboot.entity.WorkExperience;
 import org.example.springboot.exception.CustomException;
 import org.example.springboot.mapper.ResumeMapper;
+import org.example.springboot.mapper.SeekerMapper;
 import org.example.springboot.service.EducationService;
 import org.example.springboot.service.ResumeService;
 import org.example.springboot.service.SeekerService;
@@ -21,7 +22,7 @@ public class ResumeServiceImpl implements ResumeService {
     @Resource
     private ResumeMapper resumeMapper;
     @Resource
-    private SeekerService seekerService;
+    private SeekerMapper seekerMapper;
     @Resource
     private EducationService educationService;
     @Resource
@@ -55,7 +56,7 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public ResumeDTO getDetail(Integer seekerId) {
-        Seeker seeker = seekerService.getBySeekerId(seekerId);
+        Seeker seeker = seekerMapper.selectBySeekerId(seekerId);
         if(seeker == null)
             seeker = new Seeker();
         ResumeDTO resumeDTO = new ResumeDTO(seeker);
