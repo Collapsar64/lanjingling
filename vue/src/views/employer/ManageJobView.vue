@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="app-container">
     <div class="card">
       <header class="header">
         <h1>工作管理界面</h1>
@@ -43,6 +43,7 @@
             <td>
               <button class="btn view-btn" @click="openDetailModal(job)">详情</button>
               <button class="btn edit-btn" @click="openEditModal(job)">编辑</button>
+              <button class="btn delete-btn" @click="confirmDelete(job)">删除</button>
             </td>
           </tr>
           </tbody>
@@ -68,12 +69,13 @@
       </div>
     </div>
 
+    <!-- 详情模态框 -->
     <div v-if="detailModalOpen" class="modal-overlay" @click.self="closeModal">
       <div class="modal detail-modal">
         <div class="modal-header">
           <h3>{{ selectedJob.title }} 的详情</h3>
           <button @click="closeModal" class="close-btn">
-            <i class="fas fa-times"></i>
+            &times;
           </button>
         </div>
         <div class="modal-content">
@@ -118,12 +120,13 @@
       </div>
     </div>
 
+    <!-- 编辑模态框 -->
     <div v-if="editModalOpen" class="modal-overlay" @click.self="closeModal">
       <div class="modal edit-modal">
         <div class="modal-header">
           <h3>编辑 - {{ selectedJob.title }}</h3>
           <button @click="closeModal" class="close-btn">
-            <i class="fas fa-times"></i>
+            &times;
           </button>
         </div>
         <div class="modal-content">
@@ -219,86 +222,36 @@
         </div>
       </div>
     </div>
+
+    <!-- 删除确认模态框 -->
+    <div v-if="deleteConfirmationOpen" class="modal-overlay" @click.self="closeDeleteConfirmation">
+      <div class="modal delete-confirmation-modal">
+        <div class="modal-header">
+          <h3>确认删除</h3>
+          <button @click="closeDeleteConfirmation" class="close-btn">
+            &times;
+          </button>
+        </div>
+        <div class="modal-content">
+          <p>确定要删除职位 "{{ jobToDelete ? jobToDelete.title : '' }}" 吗？</p>
+        </div>
+        <div class="modal-footer">
+          <button @click="closeDeleteConfirmation" class="btn cancel-btn">取消</button>
+          <button @click="deleteJob" class="btn delete-btn">删除</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-import {ref, computed, watch, onMounted, getCurrentInstance} from 'vue';
+import {ref, computed, onMounted, watch, getCurrentInstance} from 'vue';
 
 export default {
-
   setup() {
-    const { proxy } = getCurrentInstance();
-    // mock数据库JSON数据
-    const jobs = ref([
-      // {
-      //   jobId: 2,
-      //   employerId: 3,
-      //   title: "软件工程师",
-      //   requirement: "大专及以上学历，计算机相关专业；3年以上开发经验",
-      //   description: "负责公司产品的后端开发工作，与团队协作完成项目目标。",
-      //   province: "北京市",
-      //   city: "海淀区",
-      //   workAddress: "高新技术开发区创新路 123 号",
-      //   workExperienceRequired: 3,
-      //   salaryMin: 10000,
-      //   salaryMax: 15000,
-      //   ageMin: 22,
-      //   ageMax: 35,
-      //   probationPeriod: 3,
-      //   position: "工程师",
-      //   createdAt: "2025-06-28 09:35:07",
-      //   updatedAt: "2025-06-29 10:22:39",
-      //   deadline: "2025-06-28 09:17:03",
-      //   viewCount: 120,
-      //   tags: ["本科", "硕士"]
-      // },
-      // {
-      //   job_id: 3,
-      //   employer_id: 3,
-      //   title: "人力资源专员",
-      //   requirement: "本科及以上学历，人力资源管理专业；1年以上工作经验",
-      //   description: "协助完成招聘、员工关系维护等人力资源日常事务。",
-      //   province: "上海市",
-      //   city: "浦东新区",
-      //   work_address: "医药园区健康道 456 号",
-      //   work_experience_required: 0,
-      //   salary_min: 8000,
-      //   salary_max: 12000,
-      //   age_min: 20,
-      //   age_max: 35,
-      //   probation_period: 2,
-      //   position: "专员",
-      //   created_at: "2025-06-28 09:35:07",
-      //   updated_at: "2025-06-29 10:25:23",
-      //   deadline: "2025-07-28 09:17:11",
-      //   view_count: 85,
-      //   tags: ["铁路"]
-      // },
-      // {
-      //   job_id: 4,
-      //   employer_id: 5,
-      //   title: "建筑设计师",
-      //   requirement: "本科及以上学历，建筑学相关专业；5年以上设计经验",
-      //   description: "负责建筑项目的方案设计、施工图设计等工作。",
-      //   province: "广东省",
-      //   city: "广州市",
-      //   work_address: "建筑大厦广场 789 号",
-      //   work_experience_required: 5,
-      //   salary_min: 20000,
-      //   salary_max: 32000,
-      //   age_min: 22,
-      //   age_max: 45,
-      //   probation_period: 5,
-      //   position: "设计师",
-      //   created_at: "2025-06-28 09:35:07",
-      //   updated_at: "2025-06-29 10:22:39",
-      //   deadline: "2025-09-05 09:25:19",
-      //   view_count: 65,
-      //   tags: ["建筑", "基建"]
-      // },
+    const {proxy} = getCurrentInstance();
 
-    ]);
+    const jobs = ref([]);
 
     // 获取数据
     const isLoading = ref(false);
@@ -441,7 +394,7 @@ export default {
     };
 
     // 保存更改
-    const saveChanges = () => {
+    const saveChanges = async () => {
       if (selectedJob.value && tempJob.value) {
         // 将tags字符串转换回数组
         const updatedJob = {
@@ -451,18 +404,60 @@ export default {
               []
         };
 
-        // 查找原始工作记录在数组中的索引
-        const index = jobs.value.findIndex(j => j.jobId === selectedJob.value.jobId);
 
-        if (index !== -1) {
-          // 保留原有的employerId字段不修改
-          jobs.value[index] = {
-            ...updatedJob,
-            employerId: selectedJob.value.employerId
-          };
+        try {
+          const res = await proxy.$request.put('/job/update', updatedJob);
+          if (res.code === '200') {
+            // 更新本地数据
+            const index = jobs.value.findIndex(j => j.jobId === selectedJob.value.jobId);
+            if (index !== -1) {
+              jobs.value[index] = updatedJob;
+            }
+          } else {
+            throw new Error(res.msg || '更新失败');
+          }
+        } catch (error) {
+          errorMessage.value = error.message;
+          console.error('更新数据出错:', error);
+        } finally {
+          closeModal();
         }
+      }
+    };
 
-        closeModal();
+    // 删除提示框状态
+    const deleteConfirmationOpen = ref(false);
+    const jobToDelete = ref(null);
+
+    // 打开删除确认提示框
+    const confirmDelete = (job) => {
+      jobToDelete.value = job;
+      deleteConfirmationOpen.value = true;
+    };
+
+    // 关闭删除确认提示框
+    const closeDeleteConfirmation = () => {
+      deleteConfirmationOpen.value = false;
+      jobToDelete.value = null;
+    };
+
+    // 确认删除
+    const deleteJob = async () => {
+      if (jobToDelete.value && jobToDelete.value.jobId) {
+        try {
+          const res = await proxy.$request.delete(`/job/delete?jobId=${jobToDelete.value.jobId}`);
+          if (res.code === '200') {
+            // 从 jobs 数组中移除已删除的工作
+            jobs.value = jobs.value.filter(job => job.jobId !== jobToDelete.value.jobId);
+          } else {
+            throw new Error(res.msg || '删除失败');
+          }
+        } catch (error) {
+          errorMessage.value = error.message;
+          console.error('删除数据出错:', error);
+        } finally {
+          closeDeleteConfirmation();
+        }
       }
     };
 
@@ -485,7 +480,12 @@ export default {
       prevPage,
       nextPage,
       formatDateTime,
-      formatDate
+      formatDate,
+      deleteConfirmationOpen,
+      jobToDelete,
+      confirmDelete,
+      closeDeleteConfirmation,
+      deleteJob
     };
   }
 };
@@ -506,8 +506,10 @@ export default {
 .card {
   background: #fff;
   border-radius: 10px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   overflow: hidden;
+  width: 90%;
+  max-width: 1200px;
 }
 
 .header {
@@ -565,7 +567,6 @@ th {
 tbody tr:hover {
   background: #f8fafc;
 }
-
 .btn {
   padding: 6px 12px;
   border-radius: 4px;
@@ -592,6 +593,15 @@ tbody tr:hover {
 
 .edit-btn:hover {
   background: #059669;
+}
+
+.delete-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #dc2626;
 }
 
 .pagination {
@@ -740,6 +750,11 @@ textarea.form-control {
   resize: vertical;
 }
 
+.readonly-input {
+  background-color: #f8fafc;
+  cursor: not-allowed;
+}
+
 .modal-footer {
   padding: 15px 20px;
   background: #f8fafc;
@@ -766,4 +781,13 @@ textarea.form-control {
 .save-btn:hover {
   background: #059669;
 }
+
+.delete-confirmation-modal .modal-content p {
+  margin: 0;
+  font-size: 16px;
+  color: #334155;
+}
 </style>
+
+
+
