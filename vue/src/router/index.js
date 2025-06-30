@@ -4,6 +4,8 @@ import HomeView from '../views/HomeView.vue'
 import HtmlTestView from "@/views/HtmlTestView.vue";
 import LoginView from "@/views/LoginView.vue";
 import ResumeView from "@/views/front/ResumeView.vue";
+import Employer from "@/views/EmployerView.vue";
+import EmployerView from "@/views/EmployerView.vue";
 
 import AppliedView from "@/views/front/AppliedView.vue";
 import ManageJobView from "@/views/ManageJobView.vue";
@@ -35,6 +37,29 @@ const router = createRouter({
           },
           component: () => import('../views/front/HomeView.vue')
         },
+        {
+          path: 'applied',
+          name: 'applied',
+          meta:{
+            name: '我的投递',
+            title: '我的投递',
+          },
+          component: AppliedView,
+        },
+
+      ]
+    },
+    {
+      path: '/employer',
+      name: 'employer',
+      component: EmployerView,
+      redirect: '/employer/manageJob',
+      children: [
+        { path: 'manageJob', name: 'ManageJob', meta: { name: '招聘职位管理' }, component: () => import('../views/employer/ManageJobView.vue') },
+        { path: 'manageApplication', name: 'ManageApplication', meta: { name: '申请管理' }, component: () => import('../views/employer/ManageApplicationView.vue') },
+        { path: 'postJob', name: 'PostJob', meta: { name: '发出招聘' }, component: () => import('../views/employer/PostJobView.vue') },
+        { path: 'person', name: 'Person', meta: { name: '个人信息' }, component: () => import('../views/employer/PersonView.vue') },
+
       ]
     },
     {
@@ -56,13 +81,9 @@ const router = createRouter({
       path: '/resume',
       name: 'resume',
       component: ResumeView,
+
     },
 
-    {
-      path: '/applied',
-      name: 'applied',
-      component: AppliedView,
-    },
 
   ],
 })

@@ -1,6 +1,9 @@
 package org.example.springboot.service;
 
 import org.example.springboot.common.enums.ApplicationStatus;
+import org.example.springboot.dto.ApplicationBriefDTO;
+import org.example.springboot.dto.ApplicationDTO;
+import org.example.springboot.dto.condition.ApplicationCondition;
 import org.example.springboot.entity.Application;
 
 import java.util.List;
@@ -79,4 +82,9 @@ public interface ApplicationService {
      */
     List<Application> listByJobIdPage(Integer jobId, Integer pageNum, Integer pageSize);
 
+    List<ApplicationBriefDTO> listBriefBySeekerId(Integer seekerId);
+
+    void cancelById(Integer applicationId);
+
+    List<ApplicationDTO> listByCondition(ApplicationDTO condition);
 }

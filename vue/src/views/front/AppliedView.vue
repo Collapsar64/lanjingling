@@ -1,9 +1,10 @@
 <template>
-  <div class="main-wrapper">
-    <!-- 顶部导航栏 - 修正居中问题 -->
+  <div v-if="loading">加载中...</div>
 
-    <!-- 状态筛选 -->
-    <div class="filter-tabs">
+  <div v-else class="main-wrapper" style="width: 100%">
+
+      <!-- 状态筛选 -->
+      <div class="filter-tabs" style="background-color: #f5f6f8" >
       <span
           v-for="(tab, index) in tabs"
           :key="index"
@@ -12,25 +13,55 @@
       >
         {{ tab }}
       </span>
-    </div>
+      </div>
 
-    <!-- 职位列表 -->
-    <div class="job-list">
-      <div v-for="(job, index) in filteredJobs" :key="index" class="job-item">
-        <div class="job-info">
-          <h3>{{ job.title }}【{{ job.location }}】{{ job.salary }}</h3>
-          <div class="job-meta">
-            <span>{{ job.experience }}</span>
-            <span>{{ job.requirement }}</span>
+      <!-- 职位列表 -->
+      <div class="job-list">
+        <div v-for="(job, index) in filteredJobs" :key="index" class="job-card" >
+          <div style="display: flex;" >
+            <div class="job-info" @click="viewJob(job)">
+              <div class="job-title-row">
+                <span class="job-title">{{ job.job.title }}</span>
+                <span class="job-title" style="color: black">[{{ job.job.province }}-{{ job.job.city }}]</span>
+                <span class="job-title" style="color: #e56c3c">{{ job.job.salaryMin }}-{{ job.job.salaryMax }}</span>
+                <!--                <span class="urgent" v-if="job.urgent">急聘</span>-->
+              </div>
+              <!--            <div class="job-meta">-->
+              <!--&lt;!&ndash;              <span>{{ job.job.workExperienceRequired }}</span>&ndash;&gt;-->
+              <!--              <span>{{ job.requirement }}</span>-->
+              <!--            </div>-->
+              <p class="job-company">
+                {{ job.job.firmName }} · {{ job.job.industry }}
+              </p>
+            </div>
+            <div class="job-status">
+              <div v-if="job.application.status === 'NOTVIEWED'" class="status-notviewed">
+                <span class="status-dot"></span>未查看
+              </div>
+              <div v-else-if="job.application.status === 'VIEWED'" class="status-viewed">
+                <span class="status-dot"></span>已查看
+              </div>
+              <div v-else-if="job.application.status === 'INTERESTING'" class="status-interesting">
+                <span class="status-dot"></span>感兴趣
+              </div>
+              <div v-else-if="job.application.status === 'REJECTED'" class="status-rejected">
+                <span class="status-dot"></span>已拒绝
+              </div>
+              <div v-else class="status-unknown">
+                <span class="status-dot"></span>未知
+              </div>
+              <el-button @click="cancel(job.application.applicationId)">取消</el-button>
+            </div>
           </div>
-          <p class="job-company">
-            {{ job.company }} · {{ job.industry }}
-          </p>
+          <div v-if="job.application.employerNotes != null && job.application.employerNotes !== ''"
+            style="margin-top: 20px">
+            <div>招聘方留言：{{job.application.employerNotes}}</div>
+          </div>
+
         </div>
-        <div class="job-status" :class="job.status">{{ job.statusText }}</div>
       </div>
     </div>
-  </div>
+
 </template>
 
 <script>
@@ -38,6 +69,7 @@ export default {
   name: 'AppliedView',
   data() {
     return {
+      loading: true,
       tabs: ['全部状态', '已投递', '已查看', '面试邀约', '不合适'],
       currentTab: 0,
       jobs: [
@@ -88,19 +120,52 @@ export default {
       ]
     }
   },
+  created() {
+    this.load()
+  },
+  methods: {
+    async load() {
+      this.loading = true;
+      let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
+      this.$request.get("http://localhost:9090/application/myApplications/" + user.seekerId, {}).then(res => {
+        if (res.code === '200') {
+          this.jobs = (res.data || []).filter(job => job.application.status !== 'CANCEL');
+          this.loading = false;
+        }
+      });
+    },
+
+    viewJob(job) {
+      // alert(`查看工作详情: ${job.title} - ${job.companyShort}`);
+      window.open(`/front/job?jobId=${job.job.jobId}`, '_blank');
+      // 在这里可以添加导航到详细页面的逻辑
+    },
+
+    cancel(applicationId) {
+      let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
+      this.$request.put("http://localhost:9090/application/cancel/" + applicationId, {
+        applicationId: this.applicationId
+      }).then(res => {
+        if(res.code === '200') {
+          alert("取消成功")
+          load()
+        }
+      });
+    },
+  },
   computed: {
     filteredJobs() {
       if (this.currentTab === 0) return this.jobs;
 
       const statusMap = {
-        1: 'sent',
-        2: 'viewed',
-        3: 'interview',
-        4: 'unsuitable'
+        1: 'NOTVIEWED',
+        2: 'VIEWED',
+        3: 'INTERESTING',
+        4: 'REJECTED'
       };
 
       return this.jobs.filter(job =>
-          job.status === statusMap[this.currentTab]
+          job.application.status === statusMap[this.currentTab]
       );
     }
   }
@@ -162,8 +227,7 @@ export default {
   width: 100%;
 }
 
-.job-item {
-  display: flex;
+.job-card {
   justify-content: space-between;
   padding: 20px;
   background-color: white;
@@ -171,8 +235,12 @@ export default {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   margin-bottom: 14px;
   border: 1px solid #f0f0f0;
+  transition: transform 0.3s, box-shadow 0.3s; /* 关键：定义过渡属性 */
 }
-
+.job-card:hover {
+  transform: translateY(-3px);  /* 向上移动3像素 */
+  box-shadow: 0 4px 12px #d0d0d8; /* 阴影扩大 */
+}
 .job-info {
   width: 85%;
 }
@@ -183,7 +251,18 @@ export default {
   margin-bottom: 12px;
   color: #1a2c3e;
 }
+.job-title-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
 
+.job-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #233a8b;
+  margin-right: 12px;
+}
 .job-meta {
   display: flex;
   color: #777;
@@ -217,6 +296,7 @@ export default {
 .job-status {
   padding: 4px 12px;
   border-radius: 4px;
+
   font-size: 13px;
   height: 26px;
   display: flex;
@@ -243,5 +323,67 @@ export default {
 .unsuitable {
   background-color: #fff2f0;
   color: #ff4d4f;
+}
+.job-status div {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.status-notviewed {
+  white-space: nowrap; /* 强制不换行 */
+  color: #666666;
+  background-color: #f5f5f5;
+}
+.status-notviewed .status-dot {
+  background-color: #999999;
+}
+
+.status-viewed {
+  white-space: nowrap; /* 强制不换行 */
+  color: #1765D1;
+  background-color: #E8F0FE;
+}
+.status-viewed .status-dot {
+  background-color: #1765D1;
+}
+
+.status-interesting {
+  white-space: nowrap; /* 强制不换行 */
+  color: #1A7F37;
+  background-color: #E6F4EA;
+}
+.status-interesting .status-dot {
+  background-color: #1A7F37;
+}
+
+.status-rejected {
+  white-space: nowrap; /* 强制不换行 */
+  color: #D32F2F;
+  background-color: #FCE8E8;
+}
+.status-rejected .status-dot {
+  background-color: #D32F2F;
+}
+
+.status-unknown {
+  white-space: nowrap; /* 强制不换行 */
+  color: #9C27B0;
+  background-color: #F3E5F5;
+}
+.status-unknown .status-dot {
+  background-color: #9C27B0;
 }
 </style>

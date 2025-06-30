@@ -96,21 +96,57 @@ export default {
         params.append('loginId', this.form.username);
         params.append('password', this.form.password);
 
-        const res = await request.post(this.isRecruiter ? '/employer/login' : '/seeker/login', params, {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-          }
-        });
+        // 1. 发送登录请求
+        const loginRes = await request.post(
+            this.isRecruiter ? '/employer/login' : '/seeker/login',
+            params,
+            {
+              headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+              }
+            }
+        );
 
-        if (res.code === '200') {
-          localStorage.setItem("xm-user", JSON.stringify({ token: res.data }));
-          alert('登录成功');
-          setTimeout(() => {
-            this.$router.push(this.isRecruiter ? '/' : '/front/home'); // 根据类型跳转不同路由
-          }, 500);
-        } else {
-          alert(res.msg);
+        if (loginRes.code !== '200') {
+
+          alert(loginRes.msg);
+          return;
         }
+        localStorage.setItem("xm-user", JSON.stringify({ token: loginRes.data }));
+        // 2. 登录成功后获取用户详细信息
+        let userInfoRes;
+        if (this.isRecruiter) {
+          userInfoRes = await request.get('/employer/get', {
+            headers: {
+              'Authorization': `Bearer ${loginRes.data}`
+            }
+          });
+        } else {
+          userInfoRes = await request.get('/seeker/get', {
+            headers: {
+              'Authorization': `Bearer ${loginRes.data}`
+            }
+          });
+        }
+
+        if (userInfoRes.code !== '200') {
+          alert('获取用户信息失败: ' + userInfoRes.msg);
+          return;
+        }
+
+        // 3. 扁平化存储用户数据（一级访问）
+        const userData = {
+          ...userInfoRes.data,  // 展开用户信息
+          token: loginRes.data,
+        };
+        localStorage.setItem("xm-user", JSON.stringify(userData));
+
+        // 4. 提示并跳转
+        alert('登录成功');
+        setTimeout(() => {
+          this.$router.push(this.isRecruiter ? '/employer' : '/front/home');
+        }, 500);
+
       } catch (error) {
         console.error('登录失败:', error);
         alert('请求异常: ' + (error.response?.data?.msg || error.message));

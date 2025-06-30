@@ -9,6 +9,7 @@ public class Seeker extends Account{
     Integer seekerId;
     String loginId;
     Gender gender;
+    Integer age;
     String education;
     Integer workExperience;
     String CurrentCity;

@@ -2,6 +2,9 @@ package org.example.springboot.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.example.springboot.common.enums.ApplicationStatus;
+import org.example.springboot.dto.ApplicationBriefDTO;
+import org.example.springboot.dto.ApplicationDTO;
+import org.example.springboot.dto.condition.ApplicationCondition;
 import org.example.springboot.entity.Application;
 
 import java.util.List;
@@ -30,5 +33,7 @@ public interface ApplicationMapper {
     List<Application> listByJobIdPage(Integer jobId, Integer offset, Integer pageSize);
 
 
+    List<ApplicationBriefDTO> selectBriefBySeekerId(Integer seekerId);
 
+    List<ApplicationDTO> selectInApplicationAndSeekerAndJob(ApplicationDTO condition);
 }

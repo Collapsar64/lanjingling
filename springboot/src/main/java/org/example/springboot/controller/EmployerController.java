@@ -5,9 +5,13 @@ import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ResultCodeEnum;
+import org.example.springboot.entity.Account;
 import org.example.springboot.entity.Employer;
+import org.example.springboot.entity.Seeker;
 import org.example.springboot.service.EducationService;
 import org.example.springboot.service.EmployerService;
+import org.example.springboot.utils.TokenUtils;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -35,12 +39,19 @@ public class EmployerController {
 
     @PostMapping("/page")
     public Result page(Employer employer, Integer pageNum, Integer pageSize) {
-        System.out.println("!!!firm id: " + employer.getFirmId());
-        System.out.println("pageNum: " + pageNum + ", pageSize: " + pageSize);
         if (pageNum == null || pageSize == null) {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         }
         PageInfo<Employer> pageInfo = employerService.pageByCondition(employer, pageNum, pageSize);
         return Result.success(pageInfo);
+    }
+    @GetMapping("/get")
+    public Result get(){
+        Account account = TokenUtils.getCurrentAccount();
+        if(account instanceof Employer) {
+            return Result.success(account);
+        } else {
+            return Result.error(ResultCodeEnum.FORBIDDEN);
+        }
     }
 }
