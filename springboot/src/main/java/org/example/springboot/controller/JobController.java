@@ -31,8 +31,8 @@ public class JobController {
             return Result.error("404", "资源不存在");
         return Result.success(job);
     }
-    @GetMapping("/listByEmployerId")
-    public Result listByEmployerId(Integer employerId){
+    @GetMapping("/listByEmployerId/{employerId}")
+    public Result listByEmployerId(@PathVariable Integer employerId){
          if(ObjectUtil.isEmpty(employerId))
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         return Result.success(jobService.listByEmployerId(employerId));

@@ -1,35 +1,34 @@
 package org.example.springboot.controller;
 
 import cn.hutool.core.util.ObjectUtil;
-import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
-import org.apache.ibatis.annotations.Delete;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
+import org.example.springboot.dto.ApplicationBriefDTO;
+import org.example.springboot.dto.ApplicationDTO;
+import org.example.springboot.dto.condition.ApplicationCondition;
 import org.example.springboot.entity.Application;
-import org.example.springboot.entity.Employer;
-import org.example.springboot.entity.Job;
 import org.example.springboot.service.ApplicationService;
-import org.example.springboot.service.EmployerService;
 import org.example.springboot.utils.TokenUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("/Application")
+@RequestMapping("/application")
 public class ApplicationController {
     @Resource
     private ApplicationService applicationService;
 
     @PostMapping("/add")
     public Result add(@RequestBody Application application){
-        if(ObjectUtil.isEmpty(application) || ObjectUtil.isEmpty(application.getResumeId())
+        if(ObjectUtil.isEmpty(application)
         || ObjectUtil.isEmpty(application.getJobId()) || ObjectUtil.isEmpty(application.getSeekerId())){
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         }
-        System.out.println(application);
         applicationService.add(application);
-        return Result.success();
+        return Result.success(application.getApplicationId());
     }
 
     @DeleteMapping("/delete")
@@ -42,6 +41,21 @@ public class ApplicationController {
             applicationService.deleteById(applicationId);
         } else if (role == RoleEnum.SEEKER){
             applicationService.deleteById(applicationId);
+        } else {
+            return Result.error(ResultCodeEnum.FORBIDDEN);
+        }
+        return Result.success();
+    }
+
+    @PutMapping("/cancel/{applicationId}")
+    public Result cancel(@PathVariable Integer applicationId){
+        if(ObjectUtil.isEmpty(applicationId))
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        RoleEnum role = TokenUtils.getCurrentRole();
+        if(role == RoleEnum.ADMIN){
+            applicationService.cancelById(applicationId);
+        } else if (role == RoleEnum.SEEKER){
+            applicationService.cancelById(applicationId);
         } else {
             return Result.error(ResultCodeEnum.FORBIDDEN);
         }
@@ -70,5 +84,21 @@ public class ApplicationController {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         }
         return Result.success(applicationService.listByJobIdPage(jobId, pageNum, pageSize));
+    }
+
+    @GetMapping("/myApplications/{seekerId}")
+    public Result myApplications(@PathVariable Integer seekerId) {
+        // 根据seekerId查询申请记录
+        List<ApplicationBriefDTO> applicationBriefDTOList = applicationService.listBriefBySeekerId(seekerId);
+        // 返回结果
+        return Result.success(applicationBriefDTOList);
+    }
+
+    @GetMapping("/condition")
+    public Result listByCondition(ApplicationDTO condition){
+        List<ApplicationDTO> list = applicationService.listByCondition(condition);
+        if (list == null || list.isEmpty())
+            return Result.error("404","资源不存在");
+        return Result.success(list);
     }
 }

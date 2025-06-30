@@ -30,7 +30,8 @@
           <div style="font-size: 20px; font-weight: bold">{{employer.realName}}</div>
           <div>{{employer.position}}</div>
         </div>
-        <el-button style="margin-left: 10px; margin-top: 20px">投简历</el-button>
+        <el-button v-if="applicationId === null" style="margin-left: 10px; margin-top: 20px" @click="apply()">投简历</el-button>
+        <el-button v-else style="margin-left: 10px; margin-top: 20px" @click="cancel()">取消投递</el-button>
       </div>
     </div>
     <div style="display: flex; grid-gap: 10px">
@@ -72,7 +73,7 @@ export default {
   name: "JobView",
   data() {
     return {
-
+      applicationId: null,
       job: {},
       employer: {},
       firm: {},
@@ -80,6 +81,7 @@ export default {
   },
   created() {
     const jobId = this.$route.query.jobId;
+    let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
     // localStorage.setItem("xm-user", JSON.stringify({ token: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxLVNFRUtFUiIsImV4cCI6MTc1MTEwODY1OH0.Z9UH94oX2zQFnpJnGt31UZmjiWkD32kdLtcDNK_mdGA' }));
     this.$request.get("http://localhost:9090/job/detail", {
       params: {
@@ -92,19 +94,61 @@ export default {
         this.firm = res.data.firm
       }
     });
-    console.log("job title" + this.job.title )
+    this.$request.get("http://localhost:9090/application/condition", {
+      params:{
+        jobId: jobId,
+        seekerId: user.seekerId
+      }
+    }).then(res => {
+      if(res.code === '200') {
+        this.applicationId = res.data[0].applicationId
+      } else {
+        this.applicationId = null
+      }
+    });
+
   },
   watch: {
-    'job.title'(newVal) {
-      document.title = `${newVal} - ${this.job.firmName}招聘信息`;
+    'job.title': {
+      immediate: true, // 初始化时立即执行
+      handler(newVal) {
+        if (newVal && this.firm?.firmName) {
+          document.title = `${newVal} - ${this.firm.firmName}招聘信息`;
+        }
+      }
     }
   },
   mounted() {
     // 初始化设置
-    document.title = `${this.job.title} - ${this.firm.firmName}招聘信息`;
+    // document.title = `${this.job.title} - ${this.job.firmName}招聘信息`;
   },
   methods: {
-
+    apply() {
+      let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
+      this.$request.post("http://localhost:9090/application/add", {
+        seekerId: user.seekerId,
+        jobId: this.job.jobId,
+      }).then(res => {
+        if(res.code === '200') {
+          this.applicationId = res.data
+          alert("投递简历成功")
+        }
+      });
+    },
+    cancel() {
+      if(this.applicationId === null)
+        return
+      alert("id" + this.applicationId )
+      let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
+      this.$request.put("http://localhost:9090/application/cancel/" + this.applicationId, {
+          applicationId: this.applicationId
+      }).then(res => {
+        if(res.code === '200') {
+          this.applicationId = null
+          alert("取消成功")
+        }
+      });
+    }
   }
 }
 </script>

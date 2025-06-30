@@ -14,7 +14,7 @@
       </nav>
     </header>
 
-    <div style="display: flex; justify-content: center">
+    <div style="display: flex; justify-content: center; background-color: #f5f6f8">
       <router-view ref="child"/>
     </div>
 

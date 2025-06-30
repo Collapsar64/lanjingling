@@ -7,7 +7,8 @@ public enum ApplicationStatus {
     VIEWED("viewed"),
     INTERESTING("interesting"),
     REJECTED("rejected"),
-    HIRED("hired");
+    HIRED("hired"),
+    CANCEL("cancel");
 
     @EnumValue // 标记数据库字段映射（移至字段上）
     private final String value;

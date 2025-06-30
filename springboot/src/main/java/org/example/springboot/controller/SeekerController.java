@@ -6,8 +6,10 @@ import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ResultCodeEnum;
+import org.example.springboot.entity.Account;
 import org.example.springboot.entity.Seeker;
 import org.example.springboot.service.SeekerService;
+import org.example.springboot.utils.TokenUtils;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -46,5 +48,15 @@ public class SeekerController {
         }
         PageInfo<Seeker> pageInfo = seekerService.pageByCondition(seeker, pageNum, pageSize);
         return Result.success(pageInfo);
+    }
+
+    @GetMapping("/get")
+    public Result get(){
+        Account account = TokenUtils.getCurrentAccount();
+        if(account instanceof Seeker) {
+            return Result.success(account);
+        } else {
+            return Result.error(ResultCodeEnum.FORBIDDEN);
+        }
     }
 }

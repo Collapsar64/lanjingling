@@ -86,4 +86,82 @@
     </select>
 
 
+    <resultMap id="ApplicationDTOResultMap" type="org.example.springboot.dto.ApplicationDTO">
+        <!-- Application 基类字段 -->
+        <id property="applicationId" column="application_id"/>
+        <result property="jobId" column="job_id"/>
+        <result property="seekerId" column="seeker_id"/>
+        <result property="resumeId" column="resume_id"/>
+        <result property="status" column="status"/>
+        <result property="employerNotes" column="employer_notes"/>
+        <result property="checkEmployer" column="check_employer"/>
+        <result property="checkSeeker" column="check_seeker"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+
+        <!-- DTO 扩展字段 -->
+        <result property="realName" column="real_name"/>
+        <result property="gender" column="gender"/>
+        <result property="education" column="education"/>
+        <result property="workExperience" column="work_experience"/>
+        <result property="age" column="age"/>
+        <result property="title" column="title"/>
+        <result property="position" column="position"/>
+        <result property="employerId" column="employer_id"/>
+    </resultMap>
+
+    <select id="selectInApplicationAndSeekerAndJob" resultMap="ApplicationDTOResultMap">
+        SELECT
+        a.application_id,
+        a.job_id,
+        a.seeker_id,
+        a.resume_id,
+        a.status,
+        a.employer_notes,
+        a.check_employer,
+        a.check_seeker,
+        a.created_at,
+        a.updated_at,
+        acc.real_name,
+        s.gender,
+        s.education,
+        s.work_experience,
+        s.age,
+        j.title,
+        j.position,
+        j.employer_id
+        FROM
+        application a
+        LEFT JOIN seeker s ON a.seeker_id = s.seeker_id
+        LEFT JOIN account acc ON s.account_id = acc.account_id
+        LEFT JOIN job j ON a.job_id = j.job_id
+        WHERE 1=1
+        <if test="applicationId != null">
+            AND a.application_id = #{applicationId}
+        </if>
+        <if test="jobId != null">
+            AND a.job_id = #{jobId}
+        </if>
+        <if test="seekerId != null">
+            AND a.seeker_id = #{seekerId}
+        </if>
+        <if test="status != null">
+            AND a.status = #{status}
+        </if>
+        <if test="title != null and title != ''">
+            AND j.title LIKE CONCAT('%', #{title}, '%')
+        </if>
+        <if test="realName != null and realName != ''">
+            AND acc.real_name LIKE CONCAT('%', #{realName}, '%')
+        </if>
+        <if test="position != null and position != ''">
+            AND j.position LIKE CONCAT('%', #{position}, '%')
+        </if>
+        <if test="employerId != null">
+            AND j.employer_id = #{employerId}
+        </if>
+        ORDER BY a.created_at DESC
+    </select>
+
+
 </mapper>
