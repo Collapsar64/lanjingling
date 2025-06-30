@@ -6,7 +6,7 @@ import LoginView from "@/views/LoginView.vue";
 import ResumeView from "@/views/front/ResumeView.vue";
 
 import AppliedView from "@/views/front/AppliedView.vue";
-
+import ManageJobView from "@/views/ManageJobView.vue";
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -37,7 +37,11 @@ const router = createRouter({
         },
       ]
     },
-
+    {
+      path: '/ManageJob',
+      name: 'ManageJob',
+      component: ManageJobView,
+    },
     {
       path: '/htmlTest',
       name: 'htmlTest',
