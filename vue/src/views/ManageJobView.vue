@@ -226,6 +226,7 @@
 import { ref, computed, watch } from 'vue';
 
 export default {
+
   setup() {
     // mock数据库JSON数据
     const jobs = ref([
@@ -295,50 +296,7 @@ export default {
         view_count: 65,
         tags: ["建筑", "基建"]
       },
-      {
-        job_id: 5,
-        employer_id: 6,
-        title: "金融分析师",
-        requirement: "硕士及以上学历，金融、经济相关专业；2年以上相关经验",
-        description: "对公司金融业务进行数据挖掘和分析，提供投资建议。",
-        province: "广东省",
-        city: "深圳市",
-        work_address: "金融中心大厦 101 号",
-        work_experience_required: 2,
-        salary_min: 8500,
-        salary_max: 13500,
-        age_min: 23,
-        age_max: 40,
-        probation_period: 4,
-        position: "分析师",
-        created_at: "2025-06-28 09:35:07",
-        updated_at: "2025-06-29 10:22:39",
-        deadline: "2025-06-28 09:17:34",
-        view_count: 48,
-        tags: ["建筑", "基建"]
-      },
-      {
-        job_id: 6,
-        employer_id: 7,
-        title: "课程顾问",
-        requirement: "大专及以上学历，教育学相关专业；1年以上工作经验",
-        description: "为学员提供课程咨询服务，帮助学员选择合适的课程。",
-        province: "四川省",
-        city: "成都市",
-        work_address: "教育园区知识路 234 号",
-        work_experience_required: 1,
-        salary_min: 3000,
-        salary_max: 6000,
-        age_min: 19,
-        age_max: 35,
-        probation_period: 2,
-        position: "顾问",
-        created_at: "2025-06-28 09:35:07",
-        updated_at: "2025-06-29 10:22:39",
-        deadline: "2025-06-23 09:17:30",
-        view_count: 99,
-        tags: ["建筑", "基建"]
-      }
+
     ]);
 
     // 搜索和排序状态
@@ -500,10 +458,14 @@ export default {
 
 <style scoped>
 .app-container {
-  max-width: 1200px;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f4f8 0%, #dfe9f3 100%);
   padding: 20px;
-  font-family: 'Arial', sans-serif;
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
 }
 
 .card {
