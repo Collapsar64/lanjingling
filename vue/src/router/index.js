@@ -6,6 +6,7 @@ import LoginView from "@/views/LoginView.vue";
 import ResumeView from "@/views/front/ResumeView.vue";
 
 import AppliedView from "@/views/front/AppliedView.vue";
+import ManageApplicationView from "@/views/ManageApplicationView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -59,6 +60,12 @@ const router = createRouter({
       name: 'applied',
       component: AppliedView,
     },
+
+    {
+      path: '/ManageApplication',
+      name: 'ManageApplication',
+      component: ManageApplicationView,
+    }
 
   ],
 })
