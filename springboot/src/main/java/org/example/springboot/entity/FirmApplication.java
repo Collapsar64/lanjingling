@@ -13,4 +13,5 @@ public class FirmApplication {
     private String backIdCard;
     private FirmApplicationStatus status;
     private Integer employerId;
+    private String code;
 }
