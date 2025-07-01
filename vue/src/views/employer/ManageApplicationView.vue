@@ -35,7 +35,6 @@
         <table>
           <thead>
           <tr>
-            <!--<th>APPID</th>-->
             <th>申请人名称</th>
             <th>性别</th>
             <th>年龄</th>
@@ -47,8 +46,7 @@
           </thead>
           <tbody>
           <tr v-for="item in paginatedData" :key="item.applicationId">
-            <!--<td>{{ item.applicationId }}</td>-->
-            <td>{{ item.name }}</td>
+            <td>{{ item.realName }}</td>
             <td>{{ item.gender }}</td>
             <td>{{ item.age }}</td>
             <td>{{ item.position }}</td>
@@ -62,6 +60,7 @@
                   v-model="item.status"
                   :class="getStatusClass(item.status)"
                   class="status-select"
+                  @change="updateStatus(item)"
               >
                 <option v-for="status in statusOptions" :value="status" :key="status">
                   {{ status }}
@@ -117,45 +116,93 @@
     <div v-if="resumeModalOpen" class="modal-overlay" @click.self="closeModal">
       <div class="modal">
         <div class="modal-header">
-          <h3>{{ selectedItem.name }}的简历</h3>
+          <h3>{{ resumeData?.realName || '未知' }}的简历 - {{ resumeData?.title }}</h3>
           <button @click="closeModal" class="close-btn">
             <i class="fas fa-times"></i>
           </button>
         </div>
         <div class="modal-content">
-          <div class="resume-content">
+          <div class="resume-content" v-if="resumeData">
+            <!-- 个人信息部分 -->
             <h4>个人信息</h4>
-            <p><strong>姓名：</strong>{{ selectedItem.name }}</p>
-            <p><strong>性别：</strong>{{ selectedItem.gender }}</p>
-            <p><strong>年龄：</strong>{{ selectedItem.age }}岁</p>
-            <p><strong>联系电话：</strong>{{ selectedItem.phone || '13800138000' }}</p>
-            <p><strong>电子邮件：</strong>{{ selectedItem.email || `${selectedItem.name.toLowerCase()}@example.com` }}</p>
+            <p><strong>姓名：</strong>{{ resumeData.realName }}</p>
+            <p><strong>性别：</strong>{{ resumeData.gender === 'MALE' ? '男' : (resumeData.gender === 'FEMALE' ? '女' : '未知') }}</p>
+            <p><strong>年龄：</strong>{{ resumeData.age }}</p>
+            <p><strong>联系电话：</strong>{{ resumeData.phone }}</p>
+            <p><strong>电子邮件：</strong>{{ resumeData.email }}</p>
+
+            <!-- 城市信息 -->
+            <p><strong>当前城市：</strong>{{ resumeData.currentCity }}</p>
+            <p><strong>期望城市：</strong>{{ resumeData.expectedCity }}</p>
+
+            <!-- 薪资期望 -->
+            <p><strong>期望薪资：</strong>
+              <span v-if="resumeData.expectedSalaryMin > 0 && resumeData.expectedSalaryMax > 0">
+              {{ resumeData.expectedSalaryMin }}-{{ resumeData.expectedSalaryMax }}
+                </span>
+              <span v-else>
+                面议
+              </span>
+            </p>
+            <p><strong>期望行业：</strong>{{ resumeData.expectedIndustry }}</p>
 
             <h4>申请职位</h4>
             <p>{{ selectedItem.position }}</p>
 
+            <!-- 工作经验 -->
             <h4>工作经验</h4>
             <div class="resume-section">
-              <p v-for="(exp, index) in selectedItem.workExperience" :key="index">{{ exp }}</p>
+              <div v-for="(exp, index) in resumeData.workExperienceList" :key="index">
+                <p><strong>{{ exp.firmName }}</strong> - {{ exp.position }} ({{ exp.startDate }} 至 {{ exp.endDate || '至今' }})</p>
+                <p>{{ exp.description }}</p>
+              </div>
+              <p v-if="!resumeData.workExperienceList || resumeData.workExperienceList.length === 0">
+                无工作经验信息
+              </p>
             </div>
 
+            <!-- 教育背景 -->
             <h4>教育背景</h4>
             <div class="resume-section">
-              <p v-for="(edu, index) in selectedItem.education" :key="index">{{ edu }}</p>
+              <div v-for="(edu, index) in resumeData.educationList" :key="index">
+                <p><strong>{{ edu.schoolName }}</strong> - {{ edu.degree }} ({{ edu.major }})</p>
+                <p>{{ edu.startDate }} 至 {{ edu.endDate }}</p>
+              </div>
+              <p v-if="!resumeData.educationList || resumeData.educationList.length === 0">
+                无教育背景信息
+              </p>
             </div>
 
+            <!-- 自我评价 -->
             <h4>自我评价</h4>
-            <p>{{ selectedItem.selfIntroduction }}</p>
+            <p>{{ resumeData.selfIntroduction || '无自我评价' }}</p>
+
+
+            <!-- 附件简历 -->
+            <div v-if="resumeData.fileUrl">
+              <h4>附件简历</h4>
+              <p>
+                <a
+                    :href="resumeData.fileUrl"
+                    :download="getFileName(resumeData.fileUrl)"
+                    class="btn download-btn"
+                >
+                  <i class="fas fa-download"></i> 下载附件简历
+                </a>
+              </p>
+            </div>
+          </div>
+          <div v-else>
+            <p>正在加载简历信息...</p>
           </div>
         </div>
       </div>
     </div>
-
     <!-- 留言编辑模态框 -->
     <div v-if="commentModalOpen" class="modal-overlay" @click.self="closeModal">
       <div class="modal">
         <div class="modal-header">
-          <h3>编辑留言 - {{ selectedItem.name }}</h3>
+          <h3>编辑留言 - {{ selectedItem.realName }}</h3>
           <button @click="closeModal" class="close-btn">
             <i class="fas fa-times"></i>
           </button>
@@ -173,110 +220,148 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, getCurrentInstance, onMounted } from 'vue';
 
 export default {
   setup() {
-    // 申请数据
-    const applications = ref([
-      {
-        applicationId: 'APP-2023-1001',
-        name: '张三',
-        gender: '男',
-        age: 28,
-        position: '前端开发工程师',
-        status: '待处理',
-        comment: '',
-        workExperience: [
-          '2019-2023 | ABC科技有限公司 | 高级前端工程师',
-          '2016-2019 | XYZ互联网公司 | 前端开发'
-        ],
-        education: [
-          '2012-2016 | 北京大学 | 计算机科学与技术 | 本科'
-        ],
-        selfIntroduction: '五年以上前端开发经验，精通现代前端框架，对用户体验有深入理解。',
-        email: 'zhangsan@example.com',
-        phone: '13800138000'
-      },
-      {
-        applicationId: 'APP-2023-1002',
-        name: '李四',
-        gender: '女',
-        age: 32,
-        position: 'UI设计师',
-        status: '已查看',
-        comment: '',
-        workExperience: [
-          '2020-2023 | 创新设计公司 | 高级UI设计师',
-          '2017-2020 | 数字创意工作室 | UI设计师'
-        ],
-        education: [
-          '2013-2017 | 中央美术学院 | 视觉传达设计 | 本科'
-        ],
-        selfIntroduction: '拥有8年UI设计经验，善于创造美观且实用的用户界面。'
-      },
-      {
-        applicationId: 'APP-2023-1003',
-        name: '王五',
-        gender: '男',
-        age: 26,
-        position: 'Java开发工程师',
-        status: '待处理',
-        comment: '',
-        workExperience: [
-          '2020-2023 | 软件技术公司 | Java开发工程师'
-        ],
-        education: [
-          '2016-2020 | 上海交通大学 | 软件工程 | 本科'
-        ],
+    const applications = ref([]);
+    const resumeData = ref(null);
+    const { proxy } = getCurrentInstance();
 
-        selfIntroduction: '热爱技术，注重代码质量，善于解决复杂技术问题。'
-      },
-      {
-        applicationId: 'APP-2023-1004',
-        name: '赵六',
-        gender: '女',
-        age: 30,
-        position: '产品经理',
-        status: '已录用',
-        comment: '有丰富的医疗行业经验',
-        workExperience: [
-          '2018-2023 | 健康科技公司 | 产品经理',
-          '2015-2018 | 互联网创业公司 | 产品助理'
-        ],
-        education: [
-          '2011-2015 | 南京大学 | 信息管理 | 本科'
-        ],
 
-        selfIntroduction: '善于将市场需求转化为产品功能，平衡业务和技术需求。'
-      },
-      {
-        applicationId: 'APP-2023-1005',
-        name: '钱七',
-        gender: '男',
-        age: 29,
-        position: '数据科学家',
-        status: '已拒绝',
-        comment: '技术能力优秀，但缺乏行业经验',
-        workExperience: [
-          '2020-2023 | AI研究实验室 | 数据科学家'
-        ],
-        education: [
-          '2018-2020 | 清华大学 | 计算机科学 | 硕士',
-          '2014-2018 | 浙江大学 | 应用数学 | 本科'
-        ],
-        selfIntroduction: '对数据充满好奇，擅长从数据中发现洞察并解决实际问题。'
+    // 获取申请数据
+    const loadApplications = async () => {
+      try {
+        const user = JSON.parse(localStorage.getItem("xm-user") || '{}');
+        if (!user.employerId) {
+          throw new Error('未获取到用户ID，请重新登录');
+        }
+
+        // 构建查询条件对象
+        const condition = {
+          employerId: user.employerId, // 添加employerId作为查询条件
+          status: filters.value.status? reverseStatusMap[filters.value.status] : '', // 添加状态筛选条件
+          position: filters.value.position // 添加职位名称筛选条件
+        };
+
+        // 调用条件查询API
+        const res = await proxy.$request.get('/application/condition', {
+          params: condition // 将条件对象作为查询参数
+        });
+
+        if (res.code === '200') {
+          applications.value = res.data.map(app => ({
+            ...app,
+            realName: app.realName || '未知姓名',
+            gender: app.gender === 'male' ? '男' : (app.gender === 'female' ? '女' : '未知'),
+            age: app.age || '未知',
+            position: app.position || '未知职位',
+            status: statusMap[app.status]  || '待处理',
+            seekerId: app.seekerId, // 确保有seekerId用于获取简历
+            comment: app.employerNotes
+          }));
+        } else {
+          throw new Error(res.msg || '加载数据失败');
+        }
+      } catch (error) {
+        console.error('加载数据出错:', error);
       }
-    ]);
+    };
 
-    // 状态选项
-    const statusOptions = ref(['待处理', '已查看', '已录用', '已拒绝']);
+    // 在组件挂载时加载数据
+    onMounted(() => {
+      loadApplications();
+    });
+
 
     // 筛选条件
     const filters = ref({
       status: '',
       position: ''
     });
+
+    // 当筛选条件变化时，重新加载数据
+    watch(filters.value, () => {
+      currentPage.value = 1; // 重置到第一页
+      loadApplications(); // 重新加载数据
+    }, { deep: true });
+
+    // 状态映射 - 根据数据库枚举值
+    const statusMap = {
+      'NOTVIEWED': '待处理',
+      'VIEWED': '已查看',
+      'INTERESTING': '感兴趣',
+      'REJECTED': '已拒绝',
+      'HIRED': '已录用',
+      'CANCEL': '已取消'
+    };
+
+    // 状态反向映射
+    const reverseStatusMap = {
+      '待处理': 'NOTVIEWED',
+      '已查看': 'VIEWED',
+      '感兴趣': 'INTERESTING',
+      '已拒绝': 'REJECTED',
+      '已录用': 'HIRED',
+      '已取消': 'CANCEL'
+    };
+
+    // 状态选项 - 根据数据库枚举值定义
+    const statusOptions = ref(['待处理','已查看','感兴趣','已拒绝','已录用','已取消']);
+
+
+    // 更新申请状态（使用setStatus接口）
+    const updateStatus = async (item) => {
+      try {
+        // 保存原始状态以便回滚
+        const originalStatus = item.status;
+
+        // 将前端显示的状态映射回数据库状态值
+        const dbStatus = reverseStatusMap[item.status];
+
+        if (!dbStatus) {
+          throw new Error('无效的状态值');
+        }
+
+        // 调用后端专用状态更新接口
+        const res = await proxy.$request.post('/application/setStatus', null, {
+          params: {
+            applicationId: item.applicationId,
+            status: dbStatus
+          }
+        });
+
+        if (res.code !== '200') {
+          // 恢复原始状态
+          item.status = originalStatus;
+          throw new Error(res.msg || '状态更新失败');
+        }
+
+        // 显示成功提示
+        proxy.$message.success('状态更新成功');
+      } catch (error) {
+        console.error('更新状态失败:', error);
+        proxy.$message.error('状态更新失败：' + error.message);
+      }
+    };
+
+    // 新增方法：提取文件名
+    const getFileName = (url) => {
+      if (!url) return 'resume';
+      try {
+        // 从完整URL中提取文件名部分（如：1697438073596-avatar.png）
+        const parts = url.split('/');
+        const fullName = parts[parts.length - 1];
+
+        // 提取原始文件名（去掉时间戳前缀）
+        const nameParts = fullName.split('-');
+        return nameParts.slice(1).join('-') || fullName;
+      } catch (e) {
+        return 'resume';
+      }
+    };
+
+
 
     // 分页相关状态
     const pageSize = ref(4);
@@ -356,10 +441,52 @@ export default {
     const selectedItem = ref(null);
     const tempComment = ref('');
 
-    // 打开简历模态框
-    const openResumeModal = (item) => {
+
+// 打开简历模态框（修正版本）
+    const openResumeModal = async (item) => {
       selectedItem.value = item;
+      resumeData.value = null;
       resumeModalOpen.value = true;
+
+      try {
+        // 1. 直接调用detail接口使用seekerId
+        const detailRes = await proxy.$request.get('resume/detail', {
+          params: { seekerId: item.seekerId } // 正确使用seekerId参数
+        });
+
+        console.log('简历详情响应:', detailRes);
+
+        if (detailRes.code === '200') {
+          // 使用响应数据中的data属性
+          const resumeDetail = detailRes.data;
+
+          // 使用DTO中的字段名进行赋值
+          resumeData.value = {
+            realName: resumeDetail.realName || '未提供',
+            gender: resumeDetail.gender,
+            age: resumeDetail.age || '未提供',
+            phone: resumeDetail.phone || '未提供',
+            email: resumeDetail.email || '未提供',
+            currentCity: resumeDetail.currentCity || '未提供',
+            expectedCity: resumeDetail.expectedCity || '未提供',
+            expectedSalaryMin: resumeDetail.expectedSalaryMin ,
+            expectedSalaryMax: resumeDetail.expectedSalaryMax ,
+            expectedIndustry: resumeDetail.expectedIndustry || '未提供',
+            workExperienceList: resumeDetail.workExperienceList || [],
+            educationList: resumeDetail.educationList || [],
+            selfIntroduction: resumeDetail.selfIntroduction || '无自我评价',
+            // 简历特有字段
+            title: resumeDetail.title || '未命名简历',
+            fileUrl: resumeDetail.fileUrl || '',
+            resumeId: resumeDetail.resumeId // 添加resumeId
+          };
+        } else {
+          throw new Error(detailRes.msg || '加载简历失败');
+        }
+      } catch (error) {
+        console.error('加载简历出错:', error);
+        proxy.$message.error('加载简历失败: ' + error.message);
+      }
     };
 
     // 打开留言模态框
@@ -374,13 +501,34 @@ export default {
       resumeModalOpen.value = false;
       commentModalOpen.value = false;
       selectedItem.value = null;
+      resumeData.value = null;
     };
 
+
     // 保存留言
-    const saveComment = () => {
+    const saveComment = async () => {
       if (selectedItem.value) {
-        selectedItem.value.comment = tempComment.value;
-        closeModal();
+        try {
+          // 构造更新对象
+          const updateData = {
+            applicationId: selectedItem.value.applicationId,
+            employerNotes: tempComment.value // 使用数据库字段名
+          };
+          // 调用后端更新接口
+          const res = await proxy.$request.put('/application/update', updateData);
+
+          if (res.code === '200') {
+            // 更新本地数据
+            selectedItem.value.comment = tempComment.value;
+            proxy.$message.success('留言保存成功');
+            closeModal();
+          } else {
+            throw new Error(res.msg || '保存留言失败');
+          }
+        } catch (error) {
+          console.error('保存留言出错:', error);
+          proxy.$message.error('保存留言失败: ' + error.message);
+        }
       }
     };
 
@@ -388,6 +536,7 @@ export default {
     const getStatusClass = (status) => {
       if (status === '待处理') return 'status-pending';
       if (status === '已查看') return 'status-reviewed';
+      if (status === '感兴趣') return 'status-interesting';
       if (status === '已录用') return 'status-hired';
       if (status === '已拒绝') return 'status-rejected';
       return '';
@@ -395,6 +544,7 @@ export default {
 
     return {
       applications,
+      resumeData,
       statusOptions,
       filters,
       filteredApplications,
@@ -407,6 +557,8 @@ export default {
       totalPages,
       pageSize,
       visiblePages,
+      updateStatus,
+      getFileName,
       openResumeModal,
       openCommentModal,
       closeModal,
@@ -494,7 +646,7 @@ export default {
   background-color: white;
   font-size: 14px;
   min-width: 180px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   transition: border-color 0.3s;
 }
 
@@ -569,7 +721,7 @@ td {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .view-btn {
@@ -598,7 +750,7 @@ td {
   font-size: 13px;
   min-width: 120px;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   transition: all 0.3s;
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -628,6 +780,11 @@ td {
   background-color: #dbeafe;
   color: #1d4ed8;
 }
+.status-interesting {
+  background-color: #ff00ff;
+  color: #7c3aed;
+}
+
 
 .status-rejected {
   background-color: #fee2e2;
@@ -717,8 +874,14 @@ td {
 }
 
 @keyframes modalFade {
-  from { opacity: 0; transform: translateY(-20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .modal-header {
@@ -764,7 +927,7 @@ td {
   resize: vertical;
   font-family: inherit;
   font-size: 14px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .comment-textarea:focus {
@@ -773,23 +936,30 @@ td {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
 
-.resume-content {
-  line-height: 1.7;
-  background-color: #f8fafc;
-  padding: 20px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-}
-
-.resume-content h4 {
+.resume-content > h4:first-child {
+  margin-top: 5px;
   color: #1e3a8a;
-  margin-bottom: 15px;
   padding-bottom: 8px;
   border-bottom: 1px solid #dbeafe;
 }
 
+.resume-content > p:first-of-type {
+  margin-top: 8px;
+}
+
+.resume-content h4:not(:first-child) {
+  color: #1e3a8a;
+  margin: 24px 0 15px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #dbeafe;
+}
+
+.resume-content h4:has(+ p) {
+  margin-top: 35px;
+}
+
 .resume-section {
-  margin-bottom: 20px;
+  margin-bottom: 30px;
 }
 
 .resume-section:last-child {
