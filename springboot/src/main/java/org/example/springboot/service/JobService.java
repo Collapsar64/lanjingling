@@ -73,4 +73,6 @@ public interface JobService {
      * @return JobDetailDTO
      */
     JobDetailDTO getJobDetail(Integer jobId);
+
+    List<JobBriefInfoDTO> selectByIds(List<Integer> ids);
 }

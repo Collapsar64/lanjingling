@@ -1,10 +1,14 @@
 package org.example.springboot.service.impl;
 
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.example.springboot.common.enums.ActionType;
+import org.example.springboot.dto.JobBriefInfoDTO;
 import org.example.springboot.entity.Job;
 import org.example.springboot.entity.Seeker;
 import org.example.springboot.entity.SeekerAction;
 import org.example.springboot.entity.SimilarSeeker;
+import org.example.springboot.mapper.JobMapper;
 import org.example.springboot.mapper.SeekerActionMapper;
 import org.example.springboot.service.JobRecommendationService;
 import org.example.springboot.service.JobService;
@@ -131,5 +135,16 @@ public class JobRecommendationServiceImpl implements JobRecommendationService {
             double score2 = jobScores.getOrDefault(j2.getJobId(), 0.0);
             return Double.compare(score2, score1); // 降序
         });
+    }
+
+    @Override
+    public PageInfo<JobBriefInfoDTO> pageJobBriefInfoRecommend(Integer seekerId, int topN,Integer pageNum, Integer pageSize) {
+        PageHelper.startPage(pageNum, pageSize);
+        List<Job> recommendList = this.recommendJobs(seekerId, topN);
+        List<Integer> ids = recommendList.stream()
+                .map(Job::getJobId)
+                .collect(Collectors.toList());
+        List<JobBriefInfoDTO> list = jobService.selectByIds(ids);
+        return PageInfo.of(list);
     }
 }

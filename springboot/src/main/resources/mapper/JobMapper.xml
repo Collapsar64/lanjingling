@@ -218,4 +218,46 @@
         ORDER BY j.created_at DESC
     </select>
 
+    <select id="selectJobBriefByIds" resultMap="JobBriefInfoDTO">
+        SELECT
+        j.job_id,
+        j.title,
+        j.description,
+        j.province,
+        j.city,
+        j.work_experience_required,
+        j.salary_min,
+        j.salary_max,
+        j.age_min,
+        j.age_max,
+        j.probation_period,
+        j.deadline,
+        j.tags,
+
+        f.firm_name,
+        f.logo_url,
+        f.type,
+        f.industry,
+
+        a.real_name,
+        a.avatar_url,
+
+        e.gender,
+        e.position
+        FROM
+        job j
+        LEFT JOIN employer e ON j.employer_id = e.employer_id
+        LEFT JOIN account a ON e.account_id = a.account_id
+        LEFT JOIN firm f ON e.firm_id = f.firm_id
+        WHERE j.job_id IN
+        <foreach item="jobId" collection="list" open="(" separator="," close=")">
+            #{jobId}
+        </foreach>
+        ORDER BY FIELD(j.job_id,
+        <foreach item="jobId" collection="list" separator=",">
+            #{jobId}
+        </foreach>
+        )
+    </select>
+
 </mapper>

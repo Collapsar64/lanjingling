@@ -22,25 +22,20 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: '/test',
-      name: 'test',
-      component: TestDialog,
-    },
-
-    {
       path: '/front',
       name: 'Front',
       component: () => import('../views/FrontView.vue'),
       children: [
-          { path: 'job', name: 'FHome', meta: { name: '系统首页' }, component: () => import('../views/front/JobView.vue') },
+        { path: 'home', meta: {name: '首页', title: '首页'}, component: () => import('../views/front/HomeView.vue')},
+        { path: 'job', name: 'JobDetail', meta: { name: '工作详情' }, component: () => import('../views/front/JobView.vue') },
         {
-          path: 'home',
-          name: 'frontHome',
+          path: 'selectView',
+          name: 'SelectView',
           meta:{
-            name: '求职者首页',
-            title: '求职者首页',
+            name: '筛选页',
+            title: '筛选',
           },
-          component: () => import('../views/front/HomeView.vue')
+          component: () => import('../views/front/SelectView.vue')
         },
         {
           path: 'applied',
@@ -97,19 +92,7 @@ const router = createRouter({
       name: 'ManageApplication',
       component: ManageApplicationView,
     },
-    {
-      path: '/employer',
-      name: 'employer',
-      component: EmployerView,
-      redirect: '/employer/manageJob',
-      children: [
-        { path: 'manageJob', name: 'Manage', meta: { name: '招聘职位管理' }, component: () => import('../views/employer/ManageJobView.vue') },
-        { path: 'manageApplication', name: 'ManageApplication', meta: { name: '申请管理' }, component: () => import('../views/employer/ManageApplicationView.vue') },
-        { path: 'postJob', name: 'PostJob', meta: { name: '发出招聘' }, component: () => import('../views/employer/PostJobView.vue') },
-        { path: 'person', name: 'Person', meta: { name: '个人信息' }, component: () => import('../views/employer/PersonView.vue') },
 
-      ]
-    },
 
   ],
 })

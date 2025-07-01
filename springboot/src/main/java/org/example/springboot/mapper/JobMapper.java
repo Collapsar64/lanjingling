@@ -28,4 +28,6 @@ public interface JobMapper {
     void addViewCount(Integer jobId);
 
     List<JobBriefInfoDTO> selectJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO);
+
+    List<JobBriefInfoDTO> selectJobBriefByIds(List<Integer> jobIds);
 }

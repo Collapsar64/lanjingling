@@ -9,11 +9,8 @@ import org.example.springboot.dto.JobDetailDTO;
 import org.example.springboot.entity.*;
 import org.example.springboot.exception.CustomException;
 import org.example.springboot.mapper.JobMapper;
-import org.example.springboot.service.EmployerService;
-import org.example.springboot.service.FirmService;
-import org.example.springboot.service.JobService;
+import org.example.springboot.service.*;
 import jakarta.annotation.Resource;
-import org.example.springboot.service.SeekerActionService;
 import org.example.springboot.utils.TokenUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,6 +31,7 @@ public class JobServiceImpl implements JobService {
 
     @Autowired
     private SeekerActionService seekerActionService;
+
 
     @Override
     public void add(Job job){jobMapper.add(job);}
@@ -97,6 +95,10 @@ public class JobServiceImpl implements JobService {
         return jobDetailDTO;
     }
 
+    @Override
+    public List<JobBriefInfoDTO> selectByIds(List<Integer> ids) {
+        return jobMapper.selectJobBriefByIds(ids);
+    }
 
 
 }

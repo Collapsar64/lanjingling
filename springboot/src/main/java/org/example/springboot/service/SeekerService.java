@@ -48,4 +48,6 @@ public interface SeekerService {
     PageInfo<Seeker> pageByCondition(Seeker seeker, Integer pageNum, Integer pageSize);
 
     void update(Seeker seeker);
+
+
 }

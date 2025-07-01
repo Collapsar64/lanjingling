@@ -7,11 +7,36 @@
         <span class="brand">蓝精领</span>
       </div>
       <nav class="nav-menu">
-        <span class="nav-item active">首页</span>
-        <span class="nav-item">职位搜索</span>
-        <span class="nav-item">企业服务</span>
-        <span class="nav-item">求职指南</span>
+        <router-link
+            to="/front/home"
+            class="nav-item"
+            :class="{ active: $route.path === '/front/home' }"
+        >首页</router-link>
+
+        <router-link
+            to="/front/selectView"
+            class="nav-item"
+            :class="{ active: $route.path === '/front/selectView' }"
+        >职位搜索</router-link>
+
+        <router-link
+            to="/front/applied"
+            class="nav-item"
+            :class="{ active: $route.path === '/front/applied' }"
+        >我的投递</router-link>
+
+        <router-link
+            to="/front/resume"
+            class="nav-item"
+            :class="{ active: $route.path === '/front/resume' }"
+        >我的简历</router-link>
       </nav>
+<!--      <nav class="nav-menu">-->
+<!--        <span class="nav-item active">首页</span>-->
+<!--        <span class="nav-item">职位搜索</span>-->
+<!--        <span class="nav-item">我的投递</span>-->
+<!--        <span class="nav-item">我的简历</span>-->
+<!--      </nav>-->
     </header>
 
     <div style="display: flex; justify-content: center; background-color: #f5f6f8">
@@ -60,6 +85,11 @@
 
 
 <style scoped>
+/* 确保 router-link 样式正确 */
+.nav-menu a {
+  text-decoration: none;
+  color: inherit;
+}
 .main-wrapper {
   min-height: 100vh;
   display: flex;

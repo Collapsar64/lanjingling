@@ -6,6 +6,7 @@ import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
+import org.example.springboot.dto.JobBriefInfoDTO;
 import org.example.springboot.entity.Account;
 import org.example.springboot.entity.Resume;
 import org.example.springboot.entity.Seeker;
@@ -106,6 +107,8 @@ public class SeekerServiceImpl implements SeekerService {
         seeker.setAccountId(account.getAccountId());
         seekerMapper.update(seeker);
     }
+
+
 
 
 }

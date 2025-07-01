@@ -94,6 +94,17 @@ public class JobController {
         return Result.success(page);
     }
 
+    @GetMapping("/briefInfo/recommend/page")
+    public Result allJobBriefInfoRecommend(@RequestParam Integer seekerId,
+                                           @RequestParam(defaultValue = "1") Integer pageNum,
+                                           @RequestParam(defaultValue = "10") Integer pageSize,
+                                           @RequestParam(defaultValue = "10") int topN){
+        PageInfo<JobBriefInfoDTO> page = jobRecommendationService.pageJobBriefInfoRecommend(seekerId, topN, pageNum, pageSize);
+        if(!page.hasContent())
+            return Result.error("404", "资源不存在");
+        return Result.success(page);
+    }
+
     @GetMapping("/detail")
     public Result getDetail(Integer jobId){
         if(jobId == null)
@@ -111,7 +122,7 @@ public class JobController {
         return Result.success(recommendedJobs);
     }
 
-    @PutMapping("addViewCount/{jobId}")
+    @PutMapping("/addViewCount/{jobId}")
     public Result addViewCount(@PathVariable Integer jobId) {
         jobService.addViewCount(jobId);
         return Result.success();
