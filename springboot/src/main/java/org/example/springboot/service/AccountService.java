@@ -8,4 +8,5 @@ public interface AccountService {
     void add(Account seeker);
 
    void updatePassword(Integer accountId, String password);
+
 }

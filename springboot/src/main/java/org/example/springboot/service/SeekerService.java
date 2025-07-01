@@ -1,7 +1,6 @@
 package org.example.springboot.service;
 
 import com.github.pagehelper.PageInfo;
-import org.example.springboot.entity.Account;
 import org.example.springboot.entity.Seeker;
 
 import java.util.List;
@@ -47,4 +46,6 @@ public interface SeekerService {
      * @return 分页对象 PageInfo
      */
     PageInfo<Seeker> pageByCondition(Seeker seeker, Integer pageNum, Integer pageSize);
+
+    void update(Seeker seeker);
 }

@@ -3,6 +3,7 @@ package org.example.springboot.controller;
 import cn.hutool.core.util.ObjectUtil;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
+import org.example.springboot.common.enums.ApplicationStatus;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
 import org.example.springboot.dto.ApplicationBriefDTO;
@@ -100,5 +101,13 @@ public class ApplicationController {
         if (list == null || list.isEmpty())
             return Result.error("404","资源不存在");
         return Result.success(list);
+    }
+
+    @PostMapping("/setStatus")
+    public Result setStatus(Integer applicationId, ApplicationStatus status){
+        if(applicationId == null || status == null)
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        applicationService.setStatus(applicationId, status);
+        return Result.success();
     }
 }
