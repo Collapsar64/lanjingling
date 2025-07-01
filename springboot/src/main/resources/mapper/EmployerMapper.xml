@@ -157,6 +157,7 @@
         <!-- 更新Seeker表 -->
         UPDATE employer
         <set>
+            <if test="employerId != null">employer_id = #{employerId},</if>
             <if test="gender != null">gender = #{gender},</if>
             <if test="position != null">position = #{position},</if>
         </set>
@@ -165,6 +166,7 @@
         <!-- 更新关联的Account表 -->
         UPDATE account
         <set>
+            <if test="accountId != null">account_id = #{accountId},</if>
             <if test="realName != null">real_name = #{realName},</if>
             <if test="avatarUrl != null">avatar_url = #{avatarUrl},</if>
             <if test="phone != null">phone = #{phone},</if>
