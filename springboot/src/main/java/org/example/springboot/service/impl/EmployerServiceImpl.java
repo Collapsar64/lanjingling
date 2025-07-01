@@ -6,6 +6,7 @@ import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
+import org.example.springboot.entity.Account;
 import org.example.springboot.entity.Employer;
 import org.example.springboot.exception.CustomException;
 import org.example.springboot.mapper.EmployerMapper;
@@ -13,6 +14,7 @@ import org.example.springboot.service.AccountService;
 import org.example.springboot.service.EmployerService;
 import org.example.springboot.utils.TokenUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 @Service
@@ -72,5 +74,13 @@ public class EmployerServiceImpl implements EmployerService {
         PageHelper.startPage(pageNum, pageSize);
         List<Employer> list = employerMapper.selectByCondition(employer);
         return PageInfo.of(list);
+    }
+
+    @Transactional
+    @Override
+    public void update(Employer employer) {
+        Account account = this.getByEmployerId(employer.getEmployerId());
+        employer.setAccountId(account.getAccountId());
+        employerMapper.update(employer);
     }
 }

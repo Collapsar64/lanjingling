@@ -17,4 +17,6 @@ public interface EmployerMapper {
     List<Employer> selectAll();
 
     List<Employer> selectByCondition(Employer employer);
+
+    void update(Employer employer);
 }

@@ -35,20 +35,47 @@
       <!-- 筛选条件 -->
       <div class="filters">
         <div class="filter-row">
-          <span class="filter-label">行业</span>
-          <select class="filter-select" v-model="selectedIndustry">
-            <option value="">选择一个行业</option>
-            <option>建筑装修</option>
-            <option>餐饮服务</option>
-            <option>物流运输</option>
-            <option>生产制造</option>
-          </select>
+          <span class="filter-label">职位</span>
+          <span
+              class="filter-tag"
+              :class="{ active: selectedPosition === '' }"
+              @click="selectPosition('')"
+          >
+          所有
+          </span>
+          <span
+              class="filter-tag"
+              :class="{ active: selectedPosition === position }"
+              v-for="position in displayedPositions"
+              :key="position"
+              @click="selectPosition(position)"
+          >
+          {{ position }}
+          </span>
+          <span
+              class="filter-tag other-position"
+              :class="{ active: isOtherPositionSelected }"
+              @click="openPositionSelector"
+          >
+      其他
+      <span v-if="customPosition" class="selected-position">{{ customPosition }}</span>
+    </span>
+
+          <!-- 职位选择器组件 -->
+          <GenericSelector
+              ref="positionSelector"
+              title="选择职位"
+              :data="positionData"
+              v-model="selectedPositionObj"
+              @confirm="handlePositionConfirm"
+          />
         </div>
+
         <div class="filter-row">
           <span class="filter-label">月薪</span>
-          <input class="filter-input short" v-model.number="minSalary"/>
+          <input class="filter-input large" v-model.number="minSalary"/>
           <span class="filter-label">k -</span>
-          <input class="filter-input short" v-model.number="maxSalary"/>
+          <input class="filter-input large" v-model.number="maxSalary"/>
           <span class="filter-label">k</span>
         </div>
         <div class="filter-row">
@@ -58,17 +85,34 @@
               :class="{ active: selectedCity === '' }"
               @click="selectCity('')"
           >
-            所有
+          所有
           </span>
           <span
               class="filter-tag"
               :class="{ active: selectedCity === city }"
-              v-for="city in cities"
+              v-for="city in displayedCities"
               :key="city"
               @click="selectCity(city)"
           >
-            {{ city }}
-          </span>
+      {{ city }}
+    </span>
+          <span
+              class="filter-tag other-city"
+              :class="{ active: isOtherCitySelected }"
+              @click="openCitySelector"
+          >
+      其他
+      <span v-if="customCity" class="selected-city">{{ customCity }}</span>
+    </span>
+
+          <!-- 城市选择器组件 -->
+          <GenericSelector
+              ref="citySelector"
+              title="选择城市"
+              :data="cityData"
+              v-model="selectedCityObj"
+              @confirm="handleCityConfirm"
+          />
         </div>
         <div class="filter-row">
           <span class="filter-label">学历</span>
@@ -91,22 +135,8 @@
         </div>
         <div class="filter-row">
           <span class="filter-label">经验</span>
-          <span
-              class="filter-tag"
-              :class="{ active: selectedExperience === '' }"
-              @click="selectExperience('')"
-          >
-            不限
-          </span>
-          <span
-              class="filter-tag"
-              :class="{ active: selectedExperience === experience }"
-              v-for="experience in experiences"
-              :key="experience"
-              @click="selectExperience(experience)"
-          >
-            {{ experience }}
-          </span>
+          <input class="filter-input short" v-model.number="selectedExperience"/>
+          <span class="filter-label">年以上</span>
         </div>
         <div class="filter-row">
           <span class="filter-label">年龄</span>
@@ -119,17 +149,17 @@
           <span class="filter-label">企业性质</span>
           <span
               class="filter-tag"
-              :class="{ active: selectedCompanyNature === '' }"
-              @click="selectCompanyNature('')"
+              :class="{ active: selectedCompanyType === '' }"
+              @click="selectCompanyType('')"
           >
             所有
           </span>
           <span
               class="filter-tag"
-              :class="{ active: selectedCompanyNature === nature }"
-              v-for="nature in companyNatures"
+              :class="{ active: selectedCompanyType === nature }"
+              v-for="nature in companyTypes"
               :key="nature"
-              @click="selectCompanyNature(nature)"
+              @click="selectCompanyType(nature)"
           >
             {{ nature }}
           </span>
@@ -141,7 +171,7 @@
         <div class="job-list">
           <div
               class="job-card"
-              v-for="job in jobs"
+              v-for="job in filteredJobs"
               :key="index"
               @click="viewJob(job)"
           >
@@ -168,7 +198,7 @@
                 <el-tag>{{ job.ageMin }} - {{ job.ageMax }}岁</el-tag>
               </span>
 
-              <div class="job-tags">{{ (job.tags || []).join('/') }}</div>
+              <div class="job-tags">{{ (job.tags || []).join('/') }}-{{job.type}}</div>
             </div>
             <div class="job-card-right">
               <!--              <div class="boss-img-box">{{ job.bossName.charAt(0) }}</div>-->
@@ -215,8 +245,13 @@
 </template>
 
 <script>
+import GenericSelector from "@/components/GenericSelector.vue";
+
 export default {
   name: 'HomeView',
+  components: {
+    GenericSelector
+  },
   data() {
     return {
       loading: true,
@@ -287,24 +322,66 @@ export default {
         }
       ],
       searchQuery: '',
-      selectedIndustry: '',
       minSalary: null,
       maxSalary: null,
       selectedCity: '',
+      customCity: '',
+      selectedCityObj: {},
+      presetCities: ['北京', '上海', '广州', '深圳', '杭州', '成都'],
+      cityData: {
+        "华北": ["北京", "天津", "石家庄", "太原"],
+        "华东": ["上海", "南京", "杭州", "合肥"],
+        "华南": ["广州", "深圳", "东莞", "佛山"],
+        // 其他地区...
+      },
+      selectedPosition: '',
+      customPosition: '',
+      selectedPositionObj: {},
+      presetPositions: ['软件工程师', '建筑师', '安全员', '销售'],
+      positionData: {
+        "IT行业": ["前端开发", "后端开发", "测试工程师", "运维工程师"],
+        "建筑行业": ["建筑师", "结构工程师", "施工员", "安全员"],
+        "其他行业": ["销售", "客服", "行政", "财务"]
+      },
       selectedEducation: '',
       selectedExperience: '',
       minAge: null,
       maxAge: null,
-      selectedCompanyNature: '',
+      selectedCompanyType: '',
       itemsPerPage: 5,
       currentPage: 1,
       gotoPageInput: 1,
       isModalOpen: false // 新增属性
     };
   },
-
+  watch: {
+    minSalary(newVal) {
+      if (newVal === '') this.minSalary = null;
+    },
+    maxSalary(newVal) {
+      if (newVal === '') this.maxSalary = null;
+    },
+    minAge(newVal) {
+      if (newVal === '') this.minAge = null;
+    },
+    maxAge(newVal) {
+      if (newVal === '') this.maxAge = null;
+    }
+  },
 
   computed: {
+    displayedCities() {
+      const cities = [...this.presetCities];
+      if (this.customCity && !this.presetCities.includes(this.customCity)) {
+        cities.unshift(this.customCity);
+      }
+      return cities;
+    },
+    isOtherCitySelected() {
+      return this.selectedCity &&
+          !this.presetCities.includes(this.selectedCity) &&
+          this.selectedCity !== '';
+    },
     filteredJobs() {
       let filtered = this.jobs;
 
@@ -315,13 +392,19 @@ export default {
             job.companyShort.toLowerCase().includes(query)
         );
       }
-
-      if (this.selectedIndustry) {
-        filtered = filtered.filter(job => job.industry === this.selectedIndustry);
+      // 标记处
+      if (this.selectedPosition) {
+        filtered = filtered.filter(job =>
+            job.title.toLowerCase().includes(this.selectedPosition.toLowerCase())
+        );
       }
 
-      if (this.minSalary !== null && this.maxSalary !== null) {
-        filtered = filtered.filter(job => job.salary >= this.minSalary && job.salary <= this.maxSalary);
+      if (this.minSalary !== null || this.maxSalary !== null ) {
+        filtered = filtered.filter(job => {
+          const passMin = this.minSalary === null || job.salaryMin >= this.minSalary;
+          const passMax = this.maxSalary === null || job.salaryMax <= this.maxSalary;
+          return passMin && passMax;
+        });
       }
 
       if (this.selectedCity) {
@@ -329,19 +412,28 @@ export default {
       }
 
       if (this.selectedEducation) {
-        filtered = filtered.filter(job => job.education === this.selectedEducation);
+        const education = this.selectedEducation.toLowerCase();
+        filtered = filtered.filter(job =>
+                job.tags && job.tags.some(tag =>
+                    tag.toLowerCase().includes(education)
+                )
+        );
       }
 
       if (this.selectedExperience) {
-        filtered = filtered.filter(job => job.experience === this.selectedExperience);
+        filtered = filtered.filter(job => job.workExperienceRequired <= this.selectedExperience);
       }
 
-      if (this.minAge !== null && this.maxAge !== null) {
-        filtered = filtered.filter(job => job.age.includes(`${this.minAge}`) && job.age.includes(`${this.maxAge}`));
+      if (this.minAge !== null || this.maxAge !== null ) {
+        filtered = filtered.filter(job => {
+          const passMin = this.minAge === null || job.ageMin >= this.minSalary;
+          const passMax = this.maxAge === null || job.ageMax <= this.maxSalary;
+          return passMin && passMax;
+        });
       }
 
-      if (this.selectedCompanyNature) {
-        filtered = filtered.filter(job => job.companyNature === this.selectedCompanyNature);
+      if (this.selectedCompanyType) {
+        filtered = filtered.filter(job => job.type === this.selectedCompanyType);
       }
 
       return filtered;
@@ -357,17 +449,26 @@ export default {
       const end = start + this.itemsPerPage;
       return this.filteredJobs.slice(start, end);
     },
-    cities() {
-      return [...new Set(this.jobs.map(job => job.city))];
-    },
     educations() {
-      return [...new Set(this.jobs.map(job => job.education))];
+      return ['初中及以下', '高中', '中专/中技', '大专', '本科', '硕士', '博士'];
     },
     experiences() {
       return [...new Set(this.jobs.map(job => job.experience))];
     },
-    companyNatures() {
-      return [...new Set(this.jobs.map(job => job.companyNature))];
+    companyTypes() {
+      return ['外商独资', '中外合资', '私营/民营企业', '国有企业', '国内上市公司', '政府机关', '事业单位', '其他'];
+    },
+    displayedPositions() {
+      const positions = [...this.presetPositions];
+      if (this.customPosition && !this.presetPositions.includes(this.customPosition)) {
+        positions.unshift(this.customPosition);
+      }
+      return positions;
+    },
+    isOtherPositionSelected() {
+      return this.selectedPosition &&
+          !this.presetPositions.includes(this.selectedPosition) &&
+          this.selectedPosition !== '';
     }
   },
 
@@ -389,14 +490,49 @@ export default {
           this.loading = false;
         }
       });
+
+      this.$request.get("http://localhost:9090/province/categoryMap", {}).then(res => {
+        if (res.code === '200') {
+          this.presetCities = res.data?.list || []
+          this.loading = false;
+        }
+      });
+
+      this.$request.get("http://localhost:9090/industry/categoryMap", {}).then(res => {
+        if (res.code === '200') {
+          this.presetPositions = res.data?.list || []
+          this.loading = false;
+        }
+      });
+    },
+    openPositionSelector() {
+      this.$refs.positionSelector.open();
+    },
+    handlePositionConfirm(position) {
+      this.customPosition = position.secondary;
+      this.selectedPosition = position.secondary;
+    },
+    selectPosition(position) {
+      this.selectedPosition = position;
+      if (this.presetPositions.includes(position)) {
+        this.customPosition = '';
+        this.currentPage = 1;
+      }
     },
 
-    filterJobs() {
-      this.currentPage = 1;
+    openCitySelector() {
+      this.$refs.citySelector.open();
+    },
+    handleCityConfirm(city) {
+      this.customCity = city.secondary;
+      this.selectedCity = city.secondary;
     },
     selectCity(city) {
       this.selectedCity = city;
       this.currentPage = 1;
+      if (this.presetCities.includes(city)) {
+        this.customCity = '';
+      }
     },
     selectEducation(education) {
       this.selectedEducation = education;
@@ -406,8 +542,8 @@ export default {
       this.selectedExperience = experience;
       this.currentPage = 1;
     },
-    selectCompanyNature(nature) {
-      this.selectedCompanyNature = nature;
+    selectCompanyType(nature) {
+      this.selectedCompanyType = nature;
       this.currentPage = 1;
     },
     viewJob(job) {
@@ -601,6 +737,10 @@ export default {
 
 .filter-input.short {
   width: 36px;
+}
+
+.filter-input.large {
+  width: 66px;
 }
 
 .filter-tag {

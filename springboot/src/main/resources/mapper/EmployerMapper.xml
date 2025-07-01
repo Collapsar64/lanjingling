@@ -152,4 +152,25 @@
         <result property="createdAt"  column="created_at"/>
         <result property="updatedAt"  column="updated_at"/>
     </resultMap>
+
+    <update id="update" parameterType="org.example.springboot.entity.Employer">
+        <!-- 更新Seeker表 -->
+        UPDATE employer
+        <set>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="position != null">position = #{position},</if>
+        </set>
+        WHERE employer_id = #{employerId};
+
+        <!-- 更新关联的Account表 -->
+        UPDATE account
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="avatarUrl != null">avatar_url = #{avatarUrl},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            updated_at = NOW()
+        </set>
+        WHERE account_id = #{accountId};
+    </update>
 </mapper>

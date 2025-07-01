@@ -45,6 +45,7 @@
             <el-menu-item index="/employer/postJob">发出招聘</el-menu-item>
             <el-menu-item index="/employer/manageJob">招聘管理</el-menu-item>
             <el-menu-item index="/employer/manageApplication">申请管理</el-menu-item>
+            <el-menu-item index="/employer/manageFirm">公司管理</el-menu-item>
             <el-menu-item index="/employer/person">个人信息</el-menu-item>
           </el-submenu>
 

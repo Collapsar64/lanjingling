@@ -10,6 +10,7 @@ import EmployerView from "@/views/EmployerView.vue";
 import AppliedView from "@/views/front/AppliedView.vue";
 import ManageJobView from "@/views/ManageJobView.vue";
 import ManageApplicationView from "@/views/employer/ManageApplicationView.vue";
+import TestDialog from "@/views/test/TestDialog.vue";
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -21,6 +22,11 @@ const router = createRouter({
       path: '/home',
       name: 'home',
       component: HomeView,
+    },
+    {
+      path: '/test',
+      name: 'test',
+      component: TestDialog,
     },
 
     {
@@ -59,6 +65,7 @@ const router = createRouter({
         { path: 'manageJob', name: 'Manage', meta: { name: '招聘职位管理' }, component: () => import('../views/employer/ManageJobView.vue') },
         { path: 'manageApplication', name: 'ManageApplication', meta: { name: '申请管理' }, component: () => import('../views/employer/ManageApplicationView.vue') },
         { path: 'postJob', name: 'PostJob', meta: { name: '发出招聘' }, component: () => import('../views/employer/PostJobView.vue') },
+        { path: 'manageFirm', name: 'ManageFirm', meta: { name: '管理公司信息' }, component: () => import('../views/employer/ManageFirmView.vue') },
         { path: 'person', name: 'Person', meta: { name: '个人信息' }, component: () => import('../views/employer/PersonView.vue') },
 
       ]

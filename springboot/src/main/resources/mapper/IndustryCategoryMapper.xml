@@ -5,17 +5,19 @@
 
 <mapper namespace="org.example.springboot.mapper.IndustryCategoryMapper">
 
-    <resultMap id="IndustryCategoryResultMap" type="org.example.springboot.entity.IndustryCategory">
-        <id column="industry_id" property="industryId"/>
-        <result column="name" property="industryName"/>
+    <!-- 专门为 IndustryPosition DTO 定义的 resultMap -->
+    <resultMap id="IndustryPositionResultMap" type="org.example.springboot.dto.IndustryPosition">
+        <result column="industry_name" property="industry"/>
+        <result column="position_name" property="position"/>
     </resultMap>
 
-    <select id="getIndustryPositionMap" resultMap="IndustryCategoryResultMap">
-        select
-            p.name,c.name
+    <select id="getIndustryPositionMap" resultMap="IndustryPositionResultMap">
+        SELECT
+            p.name AS industry_name,
+            c.name AS position_name
         FROM industry_category p
-        LEFT JOIN position_category c ON p.industry_id = c.industry_id
-        ORDER BY p.industry_id,c.position_id
+                 LEFT JOIN position_category c ON p.industry_id = c.industry_id
+        ORDER BY p.industry_id, c.position_id
     </select>
 
 </mapper>

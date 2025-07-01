@@ -46,4 +46,5 @@ public interface EmployerService {
      */
     PageInfo<Employer> pageByCondition(Employer employer, int pageNum, int pageSize);
 
+    void update(Employer employer);
 }

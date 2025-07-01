@@ -11,10 +11,7 @@ import org.example.springboot.entity.Seeker;
 import org.example.springboot.service.EducationService;
 import org.example.springboot.service.EmployerService;
 import org.example.springboot.utils.TokenUtils;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/employer")
@@ -53,5 +50,15 @@ public class EmployerController {
         } else {
             return Result.error(ResultCodeEnum.FORBIDDEN);
         }
+    }
+
+    @PutMapping("/update")
+    public Result update(@RequestBody Employer employer){
+        if(employer == null || employer.getEmployerId() == null)
+            return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
+        employer.setLoginId(null);
+        employer.setPassword(null);
+        employerService.update(employer);
+        return Result.success();
     }
 }
