@@ -3,17 +3,22 @@ package org.example.springboot.service.impl;
 
 import cn.hutool.core.util.EnumUtil;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
+import org.example.springboot.common.enums.ActionType;
 import org.example.springboot.common.enums.ApplicationStatus;
 import org.example.springboot.dto.ApplicationBriefDTO;
 import org.example.springboot.dto.ApplicationDTO;
 import org.example.springboot.dto.JobBriefInfoDTO;
 import org.example.springboot.dto.condition.ApplicationCondition;
-import org.example.springboot.entity.Application;
+import org.example.springboot.entity.*;
 import org.example.springboot.mapper.ApplicationMapper;
 import org.example.springboot.service.ApplicationService;
 import jakarta.annotation.Resource;
 import org.example.springboot.service.JobService;
+import org.example.springboot.service.SeekerActionService;
+import org.example.springboot.utils.TokenUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
@@ -26,6 +31,23 @@ public class ApplicationServiceImpl implements ApplicationService{
 
     @Resource
     private JobService jobService;
+
+    @Autowired
+    private SeekerActionService seekerActionService;
+
+    @Override
+    @Transactional
+    public void addWithRecordAction(Application application){
+        Account account =  TokenUtils.getCurrentAccount();
+        if(account instanceof Admin || account instanceof Employer)
+            return;
+        this.add(application);
+        SeekerAction seekerAction = new SeekerAction();
+        seekerAction.setJobId(application.getJobId());
+        seekerAction.setSeekerId(((Seeker) account).getSeekerId());
+        seekerAction.setActionType(ActionType.APPLY);
+        seekerActionService.add(seekerAction);
+    }
 
     @Override
     public void add(Application application){

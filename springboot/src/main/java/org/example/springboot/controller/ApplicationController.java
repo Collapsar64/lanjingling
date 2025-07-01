@@ -28,7 +28,7 @@ public class ApplicationController {
         || ObjectUtil.isEmpty(application.getJobId()) || ObjectUtil.isEmpty(application.getSeekerId())){
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         }
-        applicationService.add(application);
+        applicationService.addWithRecordAction(application);
         return Result.success(application.getApplicationId());
     }
 

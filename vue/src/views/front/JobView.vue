@@ -94,6 +94,7 @@ export default {
         this.firm = res.data.firm
       }
     });
+
     this.$request.get("http://localhost:9090/application/condition", {
       params:{
         jobId: jobId,
@@ -105,6 +106,11 @@ export default {
       } else {
         this.applicationId = null
       }
+    });
+
+    this.$request.put("http://localhost:9090/job/addViewCount/" + jobId, {
+    }).then(res => {
+
     });
 
   },

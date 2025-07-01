@@ -11,7 +11,5 @@ public class SeekerAction {
     private Integer seekerId;
     private Integer jobId;
     private ActionType actionType;
-    private LocalDate actionDate;
-
-
+    private LocalDateTime actionTime;
 }

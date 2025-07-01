@@ -87,4 +87,6 @@ public interface ApplicationService {
     void cancelById(Integer applicationId);
 
     List<ApplicationDTO> listByCondition(ApplicationDTO condition);
+
+    void addWithRecordAction(Application application);
 }

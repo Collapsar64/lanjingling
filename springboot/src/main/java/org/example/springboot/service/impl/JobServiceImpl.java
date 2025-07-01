@@ -2,19 +2,22 @@ package org.example.springboot.service.impl;
 
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import org.example.springboot.common.enums.ActionType;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.dto.JobBriefInfoDTO;
 import org.example.springboot.dto.JobDetailDTO;
-import org.example.springboot.entity.Employer;
-import org.example.springboot.entity.Firm;
-import org.example.springboot.entity.Job;
+import org.example.springboot.entity.*;
 import org.example.springboot.exception.CustomException;
 import org.example.springboot.mapper.JobMapper;
 import org.example.springboot.service.EmployerService;
 import org.example.springboot.service.FirmService;
 import org.example.springboot.service.JobService;
 import jakarta.annotation.Resource;
+import org.example.springboot.service.SeekerActionService;
+import org.example.springboot.utils.TokenUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 @Service
@@ -28,6 +31,9 @@ public class JobServiceImpl implements JobService {
 
     @Resource
     private FirmService firmService;
+
+    @Autowired
+    private SeekerActionService seekerActionService;
 
     @Override
     public void add(Job job){jobMapper.add(job);}
@@ -50,8 +56,19 @@ public class JobServiceImpl implements JobService {
     @Override
     public void update(Job job){jobMapper.update(job);}
 
+    @Transactional
     @Override
-    public void addViewCount(Integer jobId) {jobMapper.addViewCount(jobId);}
+    public void addViewCount(Integer jobId) {
+        Account account =  TokenUtils.getCurrentAccount();
+        if(account instanceof Admin || account instanceof Employer)
+            return;
+        jobMapper.addViewCount(jobId);
+        SeekerAction seekerAction = new SeekerAction();
+        seekerAction.setJobId(jobId);
+        seekerAction.setSeekerId(((Seeker) account).getSeekerId());
+        seekerAction.setActionType(ActionType.CLICK);
+        seekerActionService.add(seekerAction);
+    }
 
     @Override
     public List<JobBriefInfoDTO> listJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO) {
@@ -79,6 +96,7 @@ public class JobServiceImpl implements JobService {
 
         return jobDetailDTO;
     }
+
 
 
 }

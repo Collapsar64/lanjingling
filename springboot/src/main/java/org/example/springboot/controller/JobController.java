@@ -13,15 +13,22 @@ import org.example.springboot.entity.Firm;
 import org.example.springboot.entity.Job;
 import org.example.springboot.entity.Seeker;
 import org.example.springboot.service.EmployerService;
+import org.example.springboot.service.JobRecommendationService;
 import org.example.springboot.service.JobService;
 import org.example.springboot.utils.TokenUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/job")
 public class JobController {
     @Resource
     private JobService jobService;
+
+    @Autowired
+    private JobRecommendationService jobRecommendationService;
     @GetMapping("/get")
     public Result getByJobId(Integer jobId){
         if(ObjectUtil.isEmpty(jobId))
@@ -95,5 +102,18 @@ public class JobController {
         if(jobDetailDTO == null)
             return Result.error("404", "资源不存在");
         return Result.success(jobDetailDTO);
+    }
+
+    @GetMapping("/recommend/{seekerId}")
+    public Result recommend(@PathVariable Integer seekerId, @RequestParam(defaultValue = "10") int topN){
+        List<Job> recommendedJobs = jobRecommendationService.recommendJobs(seekerId, topN);
+
+        return Result.success(recommendedJobs);
+    }
+
+    @PutMapping("addViewCount/{jobId}")
+    public Result addViewCount(@PathVariable Integer jobId) {
+        jobService.addViewCount(jobId);
+        return Result.success();
     }
 }
