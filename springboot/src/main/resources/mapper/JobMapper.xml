@@ -31,10 +31,10 @@
     <insert id="add" useGeneratedKeys="true" keyProperty="jobId">
         INSERT INTO job (employer_id, title, requirement, description, province, city, work_address,
                          work_experience_required, salary_min, salary_max, age_min, age_max,
-                         probation_period, position, created_at, updated_at, deadline, view_count, tags)
+                         probation_period, position,deadline, tags)
         VALUES (#{employerId}, #{title}, #{requirement}, #{description}, #{province}, #{city}, #{workAddress},
                 #{workExperienceRequired}, #{salaryMin}, #{salaryMax}, #{ageMin}, #{ageMax},
-                #{probationPeriod}, #{position}, #{createdAt}, #{updatedAt}, #{deadline}, #{viewCount},
+                #{probationPeriod}, #{position},#{deadline},
                 #{tags, typeHandler=org.example.springboot.handler.JsonListTypeHandler})
     </insert>
 
