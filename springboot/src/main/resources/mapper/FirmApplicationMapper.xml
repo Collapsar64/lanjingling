@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.springboot.mapper.FirmApplicationMapper">
+
+    <!-- 基础字段映射（驼峰自动转换生效时可省略resultMap） -->
+    <sql id="Base_Column_List">
+        id, firm_name, industry, business_license,
+        front_id_card, back_id_card, status, employer_id, code
+    </sql>
+
+    <!-- 查询所有（直接使用实体类接收） -->
+    <select id="selectAll" resultType="org.example.springboot.entity.FirmApplication">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM firm_application
+    </select>
+
+    <!-- 插入（自动主键回填） -->
+    <insert id="insert" parameterType="org.example.springboot.entity.FirmApplication"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO firm_application
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="firmName != null">firm_name,</if>
+            <if test="industry != null">industry,</if>
+            <if test="businessLicense != null">business_license,</if>
+            <if test="frontIdCard != null">front_id_card,</if>
+            <if test="backIdCard != null">back_id_card,</if>
+            <if test="status != null">status,</if>
+            <if test="employerId != null">employer_id,</if>
+            <if test="code != null">code,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="firmName != null">#{firmName},</if>
+            <if test="industry != null">#{industry},</if>
+            <if test="businessLicense != null">#{businessLicense},</if>
+            <if test="frontIdCard != null">#{frontIdCard},</if>
+            <if test="backIdCard != null">#{backIdCard},</if>
+            <if test="status != null">#{status},</if>
+            <if test="employerId != null">#{employerId},</if>
+            <if test="code != null">#{code},</if>
+        </trim>
+    </insert>
+
+    <!-- 按ID查询 -->
+    <select id="selectById" resultType="org.example.springboot.entity.FirmApplication">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM firm_application
+        WHERE id = #{id}
+    </select>
+
+    <!-- 动态更新 -->
+    <update id="update" parameterType="org.example.springboot.entity.FirmApplication">
+        UPDATE firm_application
+        <set>
+            <if test="firmName != null">firm_name = #{firmName},</if>
+            <if test="industry != null">industry = #{industry},</if>
+            <if test="businessLicense != null">business_license = #{businessLicense},</if>
+            <if test="frontIdCard != null">front_id_card = #{frontIdCard},</if>
+            <if test="backIdCard != null">back_id_card = #{backIdCard},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="employerId != null">employer_id = #{employerId},</if>
+            <if test="code != null">code = #{code},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="delete">
+        DELETE FROM firm_application WHERE id = #{id}
+    </delete>
+
+</mapper>
