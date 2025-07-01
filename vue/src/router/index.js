@@ -3,8 +3,6 @@ import HomeView from '../views/HomeView.vue'
 
 import HtmlTestView from "@/views/HtmlTestView.vue";
 import LoginView from "@/views/LoginView.vue";
-import ResumeView from "@/views/front/ResumeView.vue";
-import Employer from "@/views/EmployerView.vue";
 import EmployerView from "@/views/EmployerView.vue";
 
 import AppliedView from "@/views/front/AppliedView.vue";
@@ -53,6 +51,15 @@ const router = createRouter({
           },
           component: AppliedView,
         },
+        {
+          path: 'resume',
+          name: 'Resume',
+          meta:{
+            name: '我的简历',
+            title: '我的简历',
+          },
+          component: () => import('../views/front/ResumeView.vue')
+        },
 
       ]
     },
@@ -84,12 +91,6 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: LoginView,
-    },
-    {
-      path: '/resume',
-      name: 'resume',
-      component: ResumeView,
-
     },
     {
       path: '/ManageApplication',

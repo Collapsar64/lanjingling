@@ -1,36 +1,75 @@
 <template>
-  <div class="resume-page">
-    <!-- 顶部导航栏 -->
-    <header class="navbar">
-      <div class="left-group">
-        <div class="logo-title">
-          <div class="logo">蓝</div>
-          <span class="brand">蓝精领</span>
-        </div>
-        <nav class="nav-menu">
-          <span class="nav-item">首页</span>
-          <span class="nav-item active">我的简历</span>
-          <span class="nav-item">已投简历</span>
-        </nav>
-      </div>
-      <div class="user-info">
-        <span>{{ userName }}</span>
-        <img class="avatar" src="https://via.placeholder.com/30" alt="头像">
-      </div>
-    </header>
-    <div class="content-container">
-      <div class="content">
+    <div class="content-container" style="width: 80%">
+      <div class="content" >
         <!-- 基础信息 -->
         <section class="section">
           <div class="section-title">基础信息</div>
           <div class="basic-info">
-            <img class="photo" src="https://via.placeholder.com/80" alt="个人照片">
-            <div class="info">
-              <div>{{ baseInfo.name }}，{{ baseInfo.gender }}，{{ baseInfo.age }}岁</div>
-              <div>{{ baseInfo.industry }}，{{ baseInfo.experience }}，{{ baseInfo.area }}，{{ baseInfo.education }}</div>
-              <div>{{ baseInfo.phone }}，{{ baseInfo.email }}，{{ baseInfo.wechat }}</div>
+            <div class="avatar-container" @mouseenter="hoverAvatar = true" @mouseleave="hoverAvatar = false">
+              <img
+                  class="photo"
+                  :src="seekerInfo.avatarUrl || 'https://via.placeholder.com/80'"
+                  alt="个人照片"
+                  :style="{ filter: hoverAvatar ? 'blur(2px)' : 'none' }"
+              />
+              <button v-if="hoverAvatar" class="upload-avatar-btn" @click="triggerAvatarUpload">修改头像</button>
+              <input type="file" ref="avatarInput" style="display:none" accept="image/png" @change="handleAvatarUpload" />
             </div>
-            <button class="edit-btn">编辑</button>
+            <div class="info">
+              <div class="name" style="font-size: 25px">
+                <template v-if="isDescriptionEditing">
+                  姓名：<input v-model="seekerInfo.realName" />
+                </template>
+                <template v-else>
+                  {{ seekerInfo.realName }}
+                </template>
+              </div>
+
+              <div class="details">
+                <template v-if="isDescriptionEditing">
+                  性别：<input v-model="seekerInfo.gender" style="width: 60px" />
+                  年龄：<input v-model.number="seekerInfo.age" style="width: 60px; margin-left: 20px" />
+                </template>
+                <template v-else>
+                  <span>性别：{{ seekerInfo.gender }}</span>
+                  <span style="margin-left: 20px">年龄：{{ seekerInfo.age }}岁</span>
+                </template>
+              </div>
+
+              <div class="details">
+                <template v-if="isDescriptionEditing">
+                  所在地：<input v-model="seekerInfo.currentCity" style="width: 100px" />
+                  工作经验：<input v-model.number="seekerInfo.workExperience" style="width: 60px; margin-left: 20px" />
+                  学历：<input v-model="seekerInfo.education" style="width: 80px; margin-left: 20px" />
+                </template>
+                <template v-else>
+                  <span>所在地：{{ seekerInfo.currentCity }}</span>
+                  <span style="margin-left: 20px">工作经验：{{ seekerInfo.workExperience }}年</span>
+                  <span style="margin-left: 20px">学历：{{ seekerInfo.education }}</span>
+                </template>
+              </div>
+
+              <div class="contact">
+                <template v-if="isDescriptionEditing">
+                  联系电话：<input v-model="seekerInfo.phone" style="width: 180px" />
+                  邮箱：<input v-model="seekerInfo.email" style="width: 220px; margin-top: 5px" />
+                </template>
+                <template v-else>
+                  <div>联系电话：{{ seekerInfo.phone }}</div>
+                  <div>邮箱：{{ seekerInfo.email }}</div>
+                </template>
+              </div>
+            </div>
+
+            <div class="actions">
+              <template v-if="!isDescriptionEditing">
+                <button class="edit-btn" @click="startDescriptionEdit()">编辑</button>
+              </template>
+              <template v-else>
+                <el-button type="success" plain class="save-btn" @click="saveBaseEdit">保存</el-button>
+                <el-button type="danger" plain class="cancel-btn" @click="cancelDescriptionEdit()">取消</el-button>
+              </template>
+            </div>
           </div>
         </section>
 
@@ -40,8 +79,22 @@
             <div class="section-title">优势介绍</div>
           </div>
           <div class="line-with-edit">
-            <div class="textarea-box">{{ advantageText }}</div>
-            <button class="edit-btn">编辑</button>
+            <template v-if="isIntroductionEditing">
+              <textarea v-model="introduction" rows="3" style="width: 100%;"></textarea>
+            </template>
+            <template v-else>
+              <div class="textarea-box">{{ introduction }}</div>
+            </template>
+            <div>
+              <template v-if="!isIntroductionEditing">
+                <button class="edit-btn" @click="startIntroductionEdit">编辑</button>
+              </template>
+
+            </div>
+          </div>
+          <div v-if="isIntroductionEditing" style="display: flex; gap: 10px; margin-top: 10px">
+            <el-button type="success" plain class="save-btn" @click="saveIntroductionEdit">保存</el-button>
+            <el-button type="danger" plain class="cancel-btn" @click="cancelIntroductionEdit">取消</el-button>
           </div>
         </section>
 
@@ -54,19 +107,43 @@
             <div class="line-wrap">
               <div class="line">
                 <label>行业：</label>
-                <div class="textarea-box">{{ expectation.industry }}</div>
+                <template v-if="isExpectationEditing">
+                  <input v-model="expectedInfo.industry" />
+                </template>
+                <template v-else>
+                  <div class="textarea-box">{{ expectedInfo.industry }}</div>
+                </template>
               </div>
               <div class="line">
                 <label>地区：</label>
-                <div class="textarea-box">{{ expectation.area }}</div>
+                <template v-if="isExpectationEditing">
+                  <input v-model="expectedInfo.city" />
+                </template>
+                <template v-else>
+                  <div class="textarea-box">{{ expectedInfo.city }}</div>
+                </template>
               </div>
               <div class="line">
                 <label>月薪：</label>
-                <div class="textarea-box">{{ expectation.minSalary }}</div>千元/月 ~
-                <div class="textarea-box">{{ expectation.maxSalary }}</div>千元/月
+                <template v-if="isExpectationEditing">
+                  <input v-model.number="expectedInfo.salaryMin" style="width: 80px;" /> 千元/月 ~
+                  <input v-model.number="expectedInfo.salaryMax" style="width: 80px;" /> 千元/月
+                </template>
+                <template v-else>
+                  <div class="textarea-box">{{ expectedInfo.salaryMin }}</div>千元/月 ~
+                  <div class="textarea-box">{{ expectedInfo.salaryMax }}</div>千元/月
+                </template>
               </div>
             </div>
-            <button class="edit-btn">编辑</button>
+            <div>
+              <template v-if="!isExpectationEditing">
+                <button class="edit-btn" @click="startExpectationEdit">编辑</button>
+              </template>
+              <template v-else>
+                <el-button type="success" plain class="save-btn" @click="saveExpectedEdit">保存</el-button>
+                <el-button type="danger" plain class="cancel-btn" @click="cancelExpectationEdit">取消</el-button>
+              </template>
+            </div>
           </div>
         </section>
 
@@ -74,115 +151,640 @@
         <!-- 工作经历 -->
         <section class="section">
           <div class="section-title">工作经历</div>
-          <div v-for="(exp, index) in workExperiences" :key="index" class="experience exp-box">
-            <div class="exp-header exp-header-dark">
-              <div class="exp-title">{{ exp.title }}</div>
-              <div class="actions">
-                <button class="edit-btn">编辑</button>
-                <button class="del-btn" @click="removeWorkExp(index)">×</button>
+
+          <div v-if="workInfoList.length">
+            <div
+                v-for="(exp, index) in workInfoList"
+                :key="exp.experienceId"
+                class="experience exp-box"
+            >
+              <div class="exp-header exp-header-dark" style="background: #2c3e90">
+                <div class="exp-title">
+                  <template v-if="editingWorkIndex === index">
+                    <el-input v-model="exp.firmName" placeholder="公司名称" style="width: 120px" />
+                    -
+                    <el-input v-model="exp.position" placeholder="职位" style="width: 100px" />
+                  </template>
+                  <template v-else>
+                    {{ exp.firmName }} - {{ exp.position }}
+                  </template>
+                </div>
+                <div class="actions">
+                  <template v-if="editingWorkIndex === index">
+                    <el-button type="success" plain class="save-btn" @click="saveEditWork(index)">保存</el-button>
+                    <el-button type="danger" plain class="cancel-btn" @click="cancelEditWork">取消</el-button>
+                  </template>
+                  <template v-else>
+                    <button class="edit-btn" @click="startEditWork(index)">编辑</button>
+                    <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteWork(index)" style="background: #ff1e00">×</el-button>
+                  </template>
+                </div>
+              </div>
+              <div class="exp-content-light">
+                <div class="exp-content-text">
+                  <template v-if="editingWorkIndex === index">
+                    描述:
+                    <textarea v-model="exp.description" rows="2" style="width: 100%"></textarea><br/>
+                    时间:
+                    <input v-model="exp.startDate" type="date" />
+                    -
+                    <input v-model="exp.endDate" type="date" />
+                  </template>
+                  <template v-else>
+                    描述: {{ exp.description || '无' }}<br/>
+                    时间: {{ exp.startDate || '未填写' }} - {{ exp.endDate || '未填写' }}
+                  </template>
+                </div>
               </div>
             </div>
-            <div class="exp-content-light">
-              <div class="exp-content-text">{{ exp.content }}</div>
-            </div>
           </div>
-          <button class="add-btn" @click="addWorkExp">+</button>
+          <div v-else>暂无工作经历</div>
+
+          <button class="add-btn" style="margin-top: 10px" @click="addWorkExp">+</button>
         </section>
 
         <!-- 教育经历 -->
         <section class="section">
           <div class="section-title">教育经历</div>
-          <div v-for="(edu, index) in educations" :key="index" class="education edu-box">
-            <div class="edu-header edu-header-light">
-              <div class="edu-title">{{ edu }}</div>
-              <div class="actions">
-                <button class="edit-btn">编辑</button>
-                <button class="del-btn" @click="removeEdu(index)">×</button>
+          <div v-if="eduInfoList.length">
+            <div v-for="(edu, index) in eduInfoList" :key="edu.educationId" class="education edu-box">
+              <div class="edu-header edu-header-light" style="background: #2c3e90">
+                <div class="edu-title">
+                  <template v-if="editingEduIndex === index">
+                    <select v-model="edu.degree" style="margin-right: 20px">
+                      <option value="小学">小学</option>
+                      <option value="初级中学">初级中学</option>
+                      <option value="高级中学">高级中学</option>
+                      <option value="大学专科">大学专科</option>
+                      <option value="大学本科">大学本科</option>
+                      <option value="硕士研究生">硕士研究生</option>
+                      <option value="博士研究生">博士研究生</option>
+                      <option value="其他">其他</option>
+                    </select>
+                    <input v-model="edu.schoolName" placeholder="学校" style="width: 120px" />
+                    <template v-if="showMajor(edu.degree)">
+                      -
+                      <input v-model="edu.major" placeholder="专业" style="width: 100px" />
+                    </template>
+                  </template>
+                  <template v-else>
+                    <span style="margin-right: 20px">{{ edu.degree }}</span>{{ edu.schoolName }}
+                    <template v-if="showMajor(edu.degree)"> - {{ edu.major }}</template>
+                  </template>
+                </div>
+                <div class="actions">
+                  <template v-if="editingEduIndex === index">
+                    <el-button type="success" plain class="save-btn" @click="saveEditEdu(index)">保存</el-button>
+                    <el-button type="danger" plain class="cancel-btn" @click="cancelEditEdu" >取消</el-button>
+                  </template>
+                  <template v-else>
+                    <button class="edit-btn" @click="startEditEdu(index)">编辑</button>
+                    <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteEdu(index)" style="background: #ff1e00">×</el-button>
+                  </template>
+                </div>
+              </div>
+              <div class="exp-content-light">
+                <div class="exp-content-text">
+                  <template v-if="editingEduIndex === index">
+                    时间:
+                    <input v-model="edu.startDate" type="date" />
+                    -
+                    <input v-model="edu.endDate" type="date" />
+                  </template>
+                  <template v-else>
+                    时间: {{ edu.startDate || '未填写' }} - {{ edu.endDate || '未填写' }}
+                  </template>
+                </div>
               </div>
             </div>
           </div>
+          <div v-else>暂无教育经历</div>
+
           <button class="add-btn" @click="addEdu">+</button>
         </section>
 
         <!-- 其他附件 -->
         <section class="section">
-          <div class="section-title">其他附件</div>
           <div class="attachment">
-            <div v-if="attachment" class="attachment-item">
-              <img v-if="isPdf" src="https://cdn-icons-png.flaticon.com/512/337/337946.png" alt="PDF" class="file-icon" />
-              <img v-else-if="isWord" src="https://cdn-icons-png.flaticon.com/512/337/337932.png" alt="Word" class="file-icon" />
-              <span class="file-name">{{ attachment }}</span>
-              <button class="del-btn" @click="removeAttachment">×</button>
+            <div v-if="fileUrl" class="attachment-item">
+              <img :src="fileUrl.endsWith('.pdf')
+                ? 'https://cdn-icons-png.flaticon.com/512/337/337946.png'
+                : 'https://cdn-icons-png.flaticon.com/512/337/337932.png'"
+                   class="file-icon" />
+              <span class="file-name">{{ fileUrl.split('/').pop() }}</span>
+              <el-button type="danger" :icon="Delete" circle class="del-btn" @click="confirmDeleteAttachment">×</el-button>
             </div>
-            <button v-else class="add-btn" @click="uploadAttachment">+</button>
+            <button v-else class="add-btn" @click="triggerFileSelect">+</button>
+            <input type="file" ref="fileInput" style="display:none" @change="handleFileUpload" />
           </div>
         </section>
       </div>
     </div>
-  </div>
 </template>
 
-<script setup>
-import { ref, computed } from 'vue'
 
-const userName = ref('李刚')
-const baseInfo = ref({
-  name: '李刚',
-  gender: '男',
-  age: 44,
-  industry: '建筑行业',
-  experience: '从业23年',
-  area: '北京-西城区',
-  education: '专科',
-  phone: '151****3321',
-  email: '16****18@163.com',
-  wechat: 'wx****22'
-})
-const advantageText = ref('我熟悉施工、拆除流程与细节...注重安全高质量完成。')
+<script>
+import { ref } from 'vue'
+import {
+  Check,
+  Delete,
+  Edit,
+  Message,
+  Search,
+  Star,
+} from '@element-plus/icons-vue'
 
-const expectation = ref({
-  industry: '建筑行业',
-  area: '北京',
-  minSalary: 8,
-  maxSalary: 12
-})
+const input = ref('')
+export default {
+  name: "ResumeView",
 
-const workExperiences = ref([
-  { title: '2000年3月-2004年7月 北京 中铁七局 工人', content: '在工地上搬砖、和水泥、抗钢筋。' },
-  { title: '2004年9月-2012年12月 北京 中建五局 挖掘车司机', content: '开挖掘机做拆除。' },
-  { title: '2013年1月-2023年5月 北京 丽家装饰有限公司 叉车司机', content: '开挖掘机和叉车做拆除。' }
-])
+  data() {
+    return {
+      resumeId:{},
+      seekerId:{},
+      seekerInfo: {
+        avatarUrl: '',
+        realName: '',
+        gender: '',
+        age: '',
+        education: '',
+        currentCity: '',
+        phone: '',
+        email: '',
+        workExperience:''
+      },
+      expectedInfo: {
+        city: '',
+        salaryMin: '',
+        salaryMax: '',
+        industry: '',
+      },
+      introduction: '',
+      workInfoList: [], // 注意：多条
+      eduInfoList: [],  // 注意：多条
+      fileUrl: '',
+      isDescriptionEditing: false,
+      isIntroductionEditing: false,
+      isExpectationEditing: false,
+      editingWorkIndex: null,
+      editingEduIndex: null,
+      hoverAvatar: false,
 
-const educations = ref([
-  '大专 李树林乡高等技术学院 1997.9~1999.6'
-])
+    };
+  },
+  created() {
+      this.loadData();
+  },
+  methods:{
+    showMajor(degree) {
+      return ["大学专科", "大学本科", "硕士研究生", "博士研究生"].includes(degree);
+    },
+    loadData() {
+      let user = JSON.parse(localStorage.getItem("xm-user") || '{}')
+      this.$request.get("http://localhost:9090/resume/detail", {
+        params:{
+          seekerId:user.seekerId,
+        }
+      }).then(res => {
+        console.log("接口返回：", res)
+        if(res.code === '200') {
+          this.resumeId = res.data.resumeId
+          this.seekerId = res.data.seekerId
+          this.seekerInfo.avatarUrl = res.data.avatarUrl
+          this.seekerInfo.realName = res.data.realName
+          this.seekerInfo.gender = res.data.gender === 'MALE' ? '男' : (res.data.gender === 'FEMALE' ? '女' : '')
+          this.seekerInfo.age = res.data.age
+          this.seekerInfo.education = res.data.education
+          this.seekerInfo.currentCity = res.data.currentCity
+          this.seekerInfo.phone = res.data.phone
+          this.seekerInfo.email = res.data.email
+          this.seekerInfo.workExperience = res.data.workExperience
 
-const attachment = ref('resume.docx')
-const isWord = computed(() => attachment.value && attachment.value.endsWith('.docx'))
-const isPdf = computed(() => attachment.value && attachment.value.endsWith('.pdf'))
+          this.expectedInfo.city = res.data.expectedCity
+          this.expectedInfo.salaryMin = res.data.expectedSalaryMin
+          this.expectedInfo.salaryMax = res.data.expectedSalaryMax
+          this.expectedInfo.industry = res.data.expectedIndustry
 
-function addWorkExp() {
-  workExperiences.value.push({ title: '新工作经历', content: '详细内容...' })
-}
-function removeWorkExp(index) {
-  workExperiences.value.splice(index, 1)
-}
+          this.introduction = res.data.selfIntroduction
+          this.workInfoList = res.data.workExperienceList
+          this.eduInfoList = res.data.educationList
+          this.fileUrl = res.data.fileUrl
+        }
+      });
+    },
+    checkEditStatus() {
+      if (this.isDescriptionEditing || this.isIntroductionEditing || this.isExpectationEditing
+          || this.editingWorkIndex !== null || this.editingEduIndex !== null) {
+        this.$message.warning("请先保存或取消当前修改");
+        return false;
+      }
+      return true;
+    },
+    startDescriptionEdit() {
+      if (!this.checkEditStatus()) return;
+      this.isDescriptionEditing = true;
+    },
+    cancelDescriptionEdit() {
+      this.isDescriptionEditing = false;
+      this.loadData();
+    },
+    startEditWork(index) {
+      if (!this.checkEditStatus()) return;
+      this.editingWorkIndex = index;
+    },
+    cancelEditWork() {
+      this.editingWorkIndex = null;
+      this.loadData();
+    },
+    async saveEditWork(index) {
+      try {
+        const exp = this.workInfoList[index];
+        const payload = {
+          resumeId: this.resumeId,
+          firmName: exp.firmName,
+          position: exp.position,
+          description: exp.description,
+          startDate: exp.startDate,
+          endDate: exp.endDate,
+        };
 
-function addEdu() {
-  educations.value.push('新教育经历')
-}
-function removeEdu(index) {
-  educations.value.splice(index, 1)
-}
+        // 判断是新增还是修改
+        if (exp.experienceId) {
+          // 有id，走修改
+          const res = await this.$request.put("http://localhost:9090/workExperience/update", {
+            experienceId: exp.experienceId,
+            ...payload
+          });
+          if (res.code === '200') {
+            this.editingWorkIndex = null;
+            this.loadData();
+            this.$message.success("保存成功");
+          } else {
+            this.$message.error(res.message || "保存失败");
+          }
+        } else {
+          // 无id，走新增
+          console.log('哈姆',payload);
+          const res = await this.$request.post("http://localhost:9090/workExperience/add", payload);
+          if (res.code === '200') {
+            this.editingWorkIndex = null;
+            this.loadData();
+            this.$message.success("添加成功");
+          } else {
+            this.$message.error(res.message || "添加失败");
+          }
+        }
+      } catch (e) {
+        console.error("保存失败：", e);
+        this.$message.error("保存失败");
+      }
+    },
+    deleteWork(index) {
+      if (!this.checkEditStatus()) return;
+      this.$confirm('确定要删除这条工作经历吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          const experienceId = this.workInfoList[index].experienceId;
+          const res = await this.$request.delete("http://localhost:9090/workExperience/delete", {
+            params: {
+              workExperienceId: experienceId
+            }
+          });
+          if (res.code === '200') {
+            this.workInfoList.splice(index, 1); // 前端从列表中移除
+            this.$message.success("删除成功");
+          } else {
+            this.$message.error(res.message || "删除失败");
+          }
+        } catch (e) {
+          console.error("删除失败：", e);
+          this.$message.error("删除失败");
+        }
+      }).catch(() => {});
+    },
+    addWorkExp() {
+      if (!this.checkEditStatus()) return;
+      this.workInfoList.push({
+        firmName: '',
+        position: '',
+        description: '',
+        startDate: '',
+        endDate: ''
+      });
+      this.editingWorkIndex = this.workInfoList.length - 1;
+    },
+    // 教育经历
+    addEdu() {
+      if (!this.checkEditStatus()) return;
+      this.eduInfoList.push({
+        schoolName: '',
+        major: '',
+        degree: '',
+        startDate: '',
+        endDate: ''
+      });
+      this.editingEduIndex = this.eduInfoList.length - 1;
+    },
 
-function uploadAttachment() {
-  alert('模拟上传文件')
-  attachment.value = 'resume.pdf'
-}
-function removeAttachment() {
-  attachment.value = ''
+    startEditEdu(index) {
+      if (!this.checkEditStatus()) return;
+      this.editingEduIndex = index;
+    },
+
+    cancelEditEdu() {
+      this.editingEduIndex = null;
+      this.loadData();
+    },
+
+    async saveEditEdu(index) {
+      try {
+        const edu = this.eduInfoList[index];
+        const payload = {
+          resumeId: this.resumeId,
+          schoolName: edu.schoolName,
+          major: edu.major,
+          degree: edu.degree,
+          startDate: edu.startDate,
+          endDate: edu.endDate,
+        };
+
+        if (edu.educationId) {
+          // 修改
+          const res = await this.$request.put("http://localhost:9090/education/update", {
+            educationId: edu.educationId,
+            ...payload
+          });
+          if (res.code === '200') {
+            this.editingEduIndex = null;
+            this.loadData();
+            this.$message.success("保存成功");
+          } else {
+            this.$message.error(res.message || "保存失败");
+          }
+        } else {
+          // 新增
+          const res = await this.$request.post("http://localhost:9090/education/add", payload);
+          if (res.code === '200') {
+            this.editingEduIndex = null;
+            this.loadData();
+            this.$message.success("添加成功");
+          } else {
+            this.$message.error(res.message || "添加失败");
+          }
+        }
+      } catch (e) {
+        console.error("保存失败：", e);
+        this.$message.error("保存失败");
+      }
+    },
+
+    deleteEdu(index) {
+      if (!this.checkEditStatus()) return;
+      this.$confirm('确定要删除这条教育经历吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          const educationId = this.eduInfoList[index].educationId;
+          const res = await this.$request.delete("http://localhost:9090/education/delete", {
+            params: { educationId }
+          });
+          if (res.code === '200') {
+            this.eduInfoList.splice(index, 1);
+            this.$message.success("删除成功");
+          } else {
+            this.$message.error(res.message || "删除失败");
+          }
+        } catch (e) {
+          console.error("删除失败：", e);
+          this.$message.error("删除失败");
+        }
+      }).catch(() => {});
+    },
+    async saveDescriptionEdit() {
+      try {
+        console.log("111",this.seekerId)
+        // 构造要提交的对象
+        const payload = {
+          seekerId: this.seekerId,
+          accountId: this.seekerInfo.accountId,
+          realName: this.seekerInfo.realName,
+          avatarUrl: this.seekerInfo.avatarUrl,
+          gender: this.seekerInfo.gender === '男' ? 'MALE' : (this.seekerInfo.gender === '女' ? 'FEMALE' : null),
+          age: this.seekerInfo.age,
+          education: this.seekerInfo.education,
+          currentCity: this.seekerInfo.currentCity,
+          workExperience: this.seekerInfo.workExperience,
+          phone: this.seekerInfo.phone,
+          email: this.seekerInfo.email,
+          expectedCity: this.expectedInfo.city,
+          expectedSalaryMin: this.expectedInfo.salaryMin,
+          expectedSalaryMax: this.expectedInfo.salaryMax,
+          expectedIndustry: this.expectedInfo.industry,
+          selfIntroduction: this.introduction
+        };
+
+        console.log("???",payload);
+
+        // 校验必须参数
+        if (!payload.seekerId) {
+          this.$message.error("缺少seekerId，无法保存");
+          return;
+        }
+
+        // 调用接口
+        const res = await this.$request.put("http://localhost:9090/seeker/update", payload);
+
+        if (res.code === '200') {
+          this.isDescriptionEditing = false;
+          this.loadData(); // 重新加载数据
+          this.$message.success("保存成功");
+        } else {
+          this.$message.error(res.message || "保存失败");
+        }
+
+      } catch (error) {
+        console.error("保存基础信息失败：", error);
+        this.$message.error("保存失败，请稍后重试");
+      }
+    },
+    startIntroductionEdit() {
+      if (!this.checkEditStatus()) return;
+      this.isIntroductionEditing = true;
+    },
+    cancelIntroductionEdit() {
+      this.isIntroductionEditing = false;
+      this.loadData();
+    },
+
+    startExpectationEdit() {
+      if (!this.checkEditStatus()) return;
+      this.isExpectationEditing = true;
+    },
+    cancelExpectationEdit() {
+      this.isExpectationEditing = false;
+      this.loadData();
+    },
+    async saveBaseEdit() {
+      try {
+        await this.saveDescriptionEdit(); // 调用原来的
+        this.isDescriptionEditing = false;
+        this.loadData();
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    async saveIntroductionEdit() {
+      try {
+        await this.saveDescriptionEdit(); // 调用原来的
+        this.isIntroductionEditing = false;
+        this.loadData();
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    async saveExpectedEdit() {
+      try {
+        await this.saveDescriptionEdit(); // 调用原来的
+        this.isExpectationEditing = false;
+        this.loadData();
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    triggerFileSelect() {
+      this.$refs.fileInput.click();
+    },
+
+    async handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        // 1. 上传文件
+        const uploadRes = await this.$request.post("http://localhost:9090/files/upload", formData, {
+          headers: { "Content-Type": "multipart/form-data" }
+        });
+
+        if (uploadRes.code === '200') {
+          const fileUrl = uploadRes.data;
+          this.$message.success("文件上传成功");
+
+          // 2. 更新简历表
+          const updateRes = await this.$request.put("http://localhost:9090/resume/update", {
+            resumeId: this.resumeId,
+            fileUrl: fileUrl
+          });
+
+          if (updateRes.code === '200') {
+            this.fileUrl = fileUrl;
+            this.$message.success("文件链接已保存到简历");
+            this.loadData();
+          } else {
+            this.$message.error(updateRes.message || "保存文件链接失败");
+          }
+        } else {
+          this.$message.error(uploadRes.message || "文件上传失败");
+        }
+      } catch (e) {
+        console.error("文件上传异常：", e);
+        this.$message.error("文件上传失败");
+      }
+    },
+
+    async saveAttachmentUrl() {
+      try {
+        const payload = {
+          seekerId: this.seekerId,
+          fileUrl: this.fileUrl
+        };
+        console.log("???",payload);
+        const res = await this.$request.put("http://localhost:9090/seeker/update", payload);
+        if (res.code === '200') {
+          this.$message.success("文件链接已保存到简历");
+          this.loadData();
+        } else {
+          this.$message.error(res.message || "文件链接保存失败");
+        }
+      } catch (e) {
+        console.error("保存附件链接异常：", e);
+        this.$message.error("文件链接保存失败");
+      }
+    },
+    confirmDeleteAttachment() {
+      this.$confirm('是否确认删除附件？', '提示', {
+        confirmButtonText: '确认',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        this.deleteAttachment();
+      }).catch(() => {
+        // 取消删除，无操作
+      });
+    },
+
+    async deleteAttachment() {
+      try {
+        // 只保留文件名部分，如：1697438073596-avatar.png
+        const fileName = this.fileUrl.split('/').pop();
+
+        const res = await this.$request.delete(`http://localhost:9090/files/${fileName}`);
+        if (res.code === '200' || !res.code) { // 删除接口可能无code返回，适当调整
+          this.fileUrl = '';
+          this.$message.success('附件删除成功');
+          // 可调用loadData刷新或清理其它状态
+        } else {
+          this.$message.error(res.message || '附件删除失败');
+        }
+      } catch (e) {
+        console.error('删除附件异常', e);
+        this.$message.error('附件删除失败');
+      }
+    },
+    triggerAvatarUpload() {
+      this.$refs.avatarInput.click();
+    },
+    async handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.includes('png')) {
+        this.$message.error("请上传 PNG 格式图片");
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const uploadRes = await this.$request.post("http://localhost:9090/files/upload", formData, {
+          headers: { "Content-Type": "multipart/form-data" }
+        });
+
+        if (uploadRes.code === '200') {
+          this.seekerInfo.avatarUrl = uploadRes.data; // 更新头像链接
+          await this.saveDescriptionEdit(); // 调用你的保存方法
+          this.$message.success("头像已更新");
+          this.loadData();
+        } else {
+          this.$message.error(uploadRes.message || "头像上传失败");
+        }
+      } catch (e) {
+        console.error("头像上传异常：", e);
+        this.$message.error("头像上传失败");
+      }
+    }
+
+
+  }
+
 }
 </script>
+
 
 <style scoped>
 .navbar {
@@ -418,7 +1020,8 @@ function removeAttachment() {
 }
 .edu-header-light {
   width: 100%;
-  background: #f5f5f5;
+  background: rgba(51, 51, 51, 0.74);
+  color: #fff;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -426,25 +1029,38 @@ function removeAttachment() {
   font-weight: bold;
   font-size: 16px;
 }
-.edu-title {
-  flex: 1;
-  word-break: break-all;
-}
-.edu-header-light .actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .edu-header-light .edit-btn {
-  color: #2c3e90;
-  background: none;
-  border: none;
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 2px 10px;
   font-size: 14px;
 }
 .edu-header-light .del-btn {
-  color: #2c3e90;
-  background: none;
+  color: #fff;
+  background: transparent;
   font-size: 20px;
   border: none;
+  margin-left: 8px;
 }
+.avatar-container {
+  position: relative;
+  display: inline-block;
+}
+.upload-avatar-btn {
+  position: absolute;
+  top: 25px;
+  left: 10px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.upload-avatar-btn:hover {
+  background: rgba(0,0,0,0.8);
+}
+
 </style>
