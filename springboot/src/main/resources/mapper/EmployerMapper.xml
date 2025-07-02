@@ -89,6 +89,13 @@
             <if test="position != null and position != ''">
                 AND e.position LIKE CONCAT('%', #{position}, '%')
             </if>
+            <if test="level != null and position != ''">
+                AND e.level = #{level}
+            </if>
+            <if test="status != null">
+                AND e.status = #{status}
+            </if>
+
 
             <!-- Account表条件 -->
             <if test="realName != null and realName != ''">
@@ -106,6 +113,7 @@
             <if test="createdAt != null">
                 AND a.created_at >= #{createdAt}
             </if>
+
         </where>
         ORDER BY e.employer_id DESC
     </select>
