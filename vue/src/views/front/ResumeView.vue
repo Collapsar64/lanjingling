@@ -17,8 +17,8 @@
             </div>
             <div class="info">
               <div class="name" style="font-size: 25px">
-                <template v-if="isDescriptionEditing">
-                  姓名：<input v-model="seekerInfo.realName" />
+                <template v-if="isDescriptionEditing" >
+                  姓名：<el-input  v-model="seekerInfo.realName" style="width: 200px"/>
                 </template>
                 <template v-else>
                   {{ seekerInfo.realName }}
@@ -27,8 +27,8 @@
 
               <div class="details">
                 <template v-if="isDescriptionEditing">
-                  性别：<input v-model="seekerInfo.gender" style="width: 60px" />
-                  年龄：<input v-model.number="seekerInfo.age" style="width: 60px; margin-left: 20px" />
+                  性别：<el-input v-model="seekerInfo.gender" style="width: 60px" />
+                  年龄：<el-input v-model.number="seekerInfo.age" style="width: 60px; margin-left: 20px" />
                 </template>
                 <template v-else>
                   <span>性别：{{ seekerInfo.gender }}</span>
@@ -38,9 +38,9 @@
 
               <div class="details">
                 <template v-if="isDescriptionEditing">
-                  所在地：<input v-model="seekerInfo.currentCity" style="width: 100px" />
-                  工作经验：<input v-model.number="seekerInfo.workExperience" style="width: 60px; margin-left: 20px" />
-                  学历：<input v-model="seekerInfo.education" style="width: 80px; margin-left: 20px" />
+                  所在地：<el-input v-model="seekerInfo.currentCity" style="width: 100px" />
+                  工作经验：<el-input v-model.number="seekerInfo.workExperience" style="width: 60px; margin-left: 20px" />
+                  学历：<el-input v-model="seekerInfo.education" style="width: 80px; margin-left: 20px" />
                 </template>
                 <template v-else>
                   <span>所在地：{{ seekerInfo.currentCity }}</span>
@@ -51,8 +51,8 @@
 
               <div class="contact">
                 <template v-if="isDescriptionEditing">
-                  联系电话：<input v-model="seekerInfo.phone" style="width: 180px" />
-                  邮箱：<input v-model="seekerInfo.email" style="width: 220px; margin-top: 5px" />
+                  <div>联系电话：<el-input v-model="seekerInfo.phone" style="width: 180px" /></div>
+                  <div>邮箱：<el-input v-model="seekerInfo.email" style="width: 220px; margin-top: 5px" /></div>
                 </template>
                 <template v-else>
                   <div>联系电话：{{ seekerInfo.phone }}</div>
@@ -80,7 +80,12 @@
           </div>
           <div class="line-with-edit">
             <template v-if="isIntroductionEditing">
-              <textarea v-model="introduction" rows="3" style="width: 100%;"></textarea>
+              <el-input
+                  type="textarea"
+                  :rows="2"
+                  placeholder="请输入内容"
+                  v-model="introductio">
+              </el-input>
             </template>
             <template v-else>
               <div class="textarea-box">{{ introduction }}</div>
@@ -108,7 +113,7 @@
               <div class="line">
                 <label>行业：</label>
                 <template v-if="isExpectationEditing">
-                  <input v-model="expectedInfo.industry" />
+                  <el-input v-model="expectedInfo.industry" />
                 </template>
                 <template v-else>
                   <div class="textarea-box">{{ expectedInfo.industry }}</div>
@@ -117,7 +122,7 @@
               <div class="line">
                 <label>地区：</label>
                 <template v-if="isExpectationEditing">
-                  <input v-model="expectedInfo.city" />
+                  <el-input v-model="expectedInfo.city" />
                 </template>
                 <template v-else>
                   <div class="textarea-box">{{ expectedInfo.city }}</div>
@@ -126,8 +131,8 @@
               <div class="line">
                 <label>月薪：</label>
                 <template v-if="isExpectationEditing">
-                  <input v-model.number="expectedInfo.salaryMin" style="width: 80px;" /> 千元/月 ~
-                  <input v-model.number="expectedInfo.salaryMax" style="width: 80px;" /> 千元/月
+                  <el-input v-model.number="expectedInfo.salaryMin" style="width: 80px;" /> 千元/月 ~
+                  <el-input v-model.number="expectedInfo.salaryMax" style="width: 80px;" /> 千元/月
                 </template>
                 <template v-else>
                   <div class="textarea-box">{{ expectedInfo.salaryMin }}</div>千元/月 ~
@@ -184,11 +189,16 @@
                 <div class="exp-content-text">
                   <template v-if="editingWorkIndex === index">
                     描述:
-                    <textarea v-model="exp.description" rows="2" style="width: 100%"></textarea><br/>
+                    <el-input
+                        type="textarea"
+                        :rows="2"
+                        placeholder="请输入内容"
+                        v-model="exp.description">
+                    </el-input>
                     时间:
-                    <input v-model="exp.startDate" type="date" />
+                    <el-input v-model="exp.startDate" type="date" />
                     -
-                    <input v-model="exp.endDate" type="date" />
+                    <el-input v-model="exp.endDate" type="date" />
                   </template>
                   <template v-else>
                     描述: {{ exp.description || '无' }}<br/>
@@ -200,7 +210,7 @@
           </div>
           <div v-else>暂无工作经历</div>
 
-          <button class="add-btn" style="margin-top: 10px" @click="addWorkExp">+</button>
+          <el-button type="primary" plain class="add-btn" style="margin-top: 10px" @click="addWorkExp">+</el-button>
         </section>
 
         <!-- 教育经历 -->
@@ -221,10 +231,10 @@
                       <option value="博士研究生">博士研究生</option>
                       <option value="其他">其他</option>
                     </select>
-                    <input v-model="edu.schoolName" placeholder="学校" style="width: 120px" />
+                    <el-input v-model="edu.schoolName" placeholder="学校" style="width: 120px" />
                     <template v-if="showMajor(edu.degree)">
                       -
-                      <input v-model="edu.major" placeholder="专业" style="width: 100px" />
+                      <el-input v-model="edu.major" placeholder="专业" style="width: 100px" />
                     </template>
                   </template>
                   <template v-else>
@@ -247,9 +257,9 @@
                 <div class="exp-content-text">
                   <template v-if="editingEduIndex === index">
                     时间:
-                    <input v-model="edu.startDate" type="date" />
+                    <el-input v-model="edu.startDate" type="date" />
                     -
-                    <input v-model="edu.endDate" type="date" />
+                    <el-input v-model="edu.endDate" type="date" />
                   </template>
                   <template v-else>
                     时间: {{ edu.startDate || '未填写' }} - {{ edu.endDate || '未填写' }}
@@ -260,11 +270,12 @@
           </div>
           <div v-else>暂无教育经历</div>
 
-          <button class="add-btn" @click="addEdu">+</button>
+          <el-button type="primary" plain class="add-btn" @click="addEdu">+</el-button>
         </section>
 
         <!-- 其他附件 -->
         <section class="section">
+          <div class="section-title">其他附件</div>
           <div class="attachment">
             <div v-if="fileUrl" class="attachment-item">
               <img :src="fileUrl.endsWith('.pdf')
@@ -275,7 +286,7 @@
               <el-button type="danger" :icon="Delete" circle class="del-btn" @click="confirmDeleteAttachment"></el-button>
               <el-button type="primary" :icon="Download" circle @click="downloadAttachment"/>
             </div>
-            <button v-else class="add-btn" @click="triggerFileSelect">+</button>
+            <el-button type="primary" plain v-else class="add-btn" @click="triggerFileSelect">+</el-button>
             <input type="file" ref="fileInput" style="display:none" @change="handleFileUpload" />
           </div>
         </section>
@@ -849,54 +860,7 @@ export default {
 
 
 <style scoped>
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: #2c3e90;
-  padding: 10px 20px;
-  color: #fff;
-}
-.logo-title {
-  display: flex;
-  align-items: center;
-}
-.logo {
-  width: 30px;
-  height: 30px;
-  background-color: #fff;
-  color: #2c3e90;
-  font-weight: bold;
-  text-align: center;
-  line-height: 30px;
-  border-radius: 50%;
-  margin-right: 8px;
-}
-.brand {
-  font-size: 18px;
-}
-.nav-menu {
-  display: flex;
-  gap: 20px;
-  margin-left: 30px;
-}.nav-item {
-   margin: 0 10px;
-   cursor: pointer;
- }
-.nav-menu .active {
-  font-weight: bold;
-  border-bottom: 2px solid #fff;
-}
-.user-info {
-  display: flex;
-  align-items: center;
-}
-.avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  margin-left: 8px;
-}
+
 .content {
   padding: 20px;
 }
@@ -976,6 +940,7 @@ export default {
   color: #2c3e90; /* 蓝色 */
   font-size: 14px;
 }
+
 .line-with-edit {
   display: flex;
   align-items: center;
@@ -999,7 +964,10 @@ export default {
 }
 
 .expectation .line label {
+  width: 50px;
   font-weight: 600;
+  text-align: right;
+  flex-shrink: 0;
 }
 .expectation .line-wrap {
   display: flex;
