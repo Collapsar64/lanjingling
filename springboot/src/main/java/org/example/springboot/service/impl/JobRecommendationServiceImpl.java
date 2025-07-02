@@ -167,11 +167,11 @@ public class JobRecommendationServiceImpl implements JobRecommendationService {
 
     @Override
     public PageInfo<JobBriefInfoDTO> pageJobBriefInfoRecommend(Integer seekerId, int topN,Integer pageNum, Integer pageSize) {
-        PageHelper.startPage(pageNum, pageSize);
         List<Job> recommendList = this.recommendJobs(seekerId, topN);
         List<Integer> ids = recommendList.stream()
                 .map(Job::getJobId)
                 .collect(Collectors.toList());
+        PageHelper.startPage(pageNum, pageSize);
         List<JobBriefInfoDTO> list = jobService.selectByIds(ids);
         return PageInfo.of(list);
     }

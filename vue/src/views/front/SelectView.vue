@@ -497,7 +497,7 @@ export default {
         if (res.code === '200') {
           this.cityData = res.data
           this.loading = false;
-          console.log("citys:", this.cityData)
+          console.log("city:", this.cityData)
         }
       });
 
