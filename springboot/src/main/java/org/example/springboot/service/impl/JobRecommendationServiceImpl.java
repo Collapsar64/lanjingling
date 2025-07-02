@@ -34,28 +34,56 @@ public class JobRecommendationServiceImpl implements JobRecommendationService {
 
     @Override
     public List<Job> recommendJobs(Integer seekerId, int topN) {
-        // 1. 获取所有用户(实际项目中应该分页或抽样)
+        // 1. 获取推荐职位
+        List<Job> recommendedJobs = getRecommendedJobs(seekerId, topN);
+
+        // 2. 获取其他职位作为补充
+        List<Job> otherJobs = getOtherJobs(seekerId, recommendedJobs);
+
+        // 3. 合并结果
+        List<Job> result = new ArrayList<>();
+        result.addAll(recommendedJobs);
+        result.addAll(otherJobs);
+
+        return result;
+    }
+
+    private List<Job> getRecommendedJobs(Integer seekerId, int topN) {
+        // 原有推荐逻辑
         List<Seeker> allSeekers = seekerService.listAll();
-
-        // 2. 计算与当前用户最相似的K个用户
         List<SimilarSeeker> similarSeekers = findSimilarSeekers(seekerId, allSeekers, 10);
-
-        // 3. 获取这些相似用户喜欢但当前用户未接触过的工作
         Set<Integer> recommendedJobIds = findRecommendedJobs(seekerId, similarSeekers);
 
-
-        // 4. 获取工作详情并排序
-        //List<Job> recommendedJobs = jobService.(recommendedJobIds);
         List<Job> recommendedJobs = new ArrayList<>();
-
-        for(Integer id : recommendedJobIds){
+        for(Integer id : recommendedJobIds) {
             recommendedJobs.add(jobService.getById(id));
         }
 
         sortJobsByRecommendationScore(recommendedJobs, similarSeekers);
-
-        // 返回TopN结果
         return recommendedJobs.stream().limit(topN).collect(Collectors.toList());
+    }
+
+    private List<Job> getOtherJobs(Integer seekerId, List<Job> recommendedJobs) {
+        // 获取所有职位ID
+        Set<Integer> recommendedIds = recommendedJobs.stream()
+                .map(Job::getJobId)
+                .collect(Collectors.toSet());
+
+        // 获取用户已接触的职位ID
+        Set<Integer> interactedIds = seekerActionMapper.selectBySeekerId(seekerId).stream()
+                .map(SeekerAction::getJobId)
+                .collect(Collectors.toSet());
+
+        // 查询其他职位(排除已推荐和已接触的)
+        List<Job> otherJobs = jobService.listAll().stream()
+                .filter(job -> !recommendedIds.contains(job.getJobId()))
+                .filter(job -> !interactedIds.contains(job.getJobId()))
+                .toList();
+
+        // 可以按发布时间或其他规则排序
+        recommendedJobs.sort(Comparator.comparing(Job::getCreatedAt).reversed());
+
+        return recommendedJobs;
     }
 
     @Override
