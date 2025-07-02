@@ -6,7 +6,7 @@
 
     <!-- 通用字段抽取 -->
     <sql id="Account_Fields">
-        a.account_id,
+        a.account_id AS a_account_id,
         a.real_name,
         a.avatar_url,
         a.password,
@@ -19,7 +19,7 @@
 
     <sql id="Employer_Fields">
         e.employer_id,
-        e.account_id,
+        e.account_id AS e_account_id,
         e.login_id,
         e.gender,
         e.firm_id,
@@ -89,7 +89,7 @@
             <if test="position != null and position != ''">
                 AND e.position LIKE CONCAT('%', #{position}, '%')
             </if>
-            <if test="level != null and position != ''">
+            <if test="level != null">
                 AND e.level = #{level}
             </if>
             <if test="status != null">

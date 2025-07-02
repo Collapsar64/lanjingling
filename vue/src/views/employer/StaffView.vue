@@ -15,29 +15,29 @@
     <div class="table">
       <el-table :data="tableData" strip @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center"></el-table-column>
-        <el-table-column prop="id" label="序号" width="70" align="center" sortable></el-table-column>
-        <el-table-column prop="username" label="账号"></el-table-column>
-        <el-table-column prop="name" label="姓名"></el-table-column>
+        <el-table-column prop="employerId" label="序号" width="70" align="center" sortable></el-table-column>
+        <el-table-column prop="realName" label="姓名"></el-table-column>
+        <el-table-column prop="gender" label="性别"></el-table-column>
         <el-table-column prop="phone" label="电话"></el-table-column>
         <el-table-column prop="email" label="邮箱"></el-table-column>
         <el-table-column label="头像">
           <template v-slot="scope">
             <div style="display: flex; align-items: center">
-              <el-image style="width: 40px; height: 40px; border-radius: 50%" v-if="scope.row.avatar"
-                        :src="scope.row.avatar" :preview-src-list="[scope.row.avatar]"></el-image>
+              <el-image style="width: 40px; height: 40px; border-radius: 50%" v-if="scope.row.avatarUrl"
+                        :src="scope.row.avatarUrl" :preview-src-list="[scope.row.avatarUrl]"></el-image>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="role" label="角色"></el-table-column>
-        <el-table-column prop="sex" label="性别"></el-table-column>
-        <el-table-column prop="info" label="个人简介" show-overflow-tooltip></el-table-column>
-        <el-table-column prop="birth" label="生日"></el-table-column>
-        <el-table-column label="操作" align="center" width="180">
-          <template v-slot="scope">
-            <el-button size="mini" type="primary" plain @click="handleEdit(scope.row)">编辑</el-button>
-            <!--            <el-button size="mini" type="danger" plain @click="del(scope.row.id)">删除</el-button>-->
-          </template>
-        </el-table-column>
+<!--        <el-table-column prop="role" label="角色"></el-table-column>-->
+<!--        <el-table-column prop="sex" label="性别"></el-table-column>-->
+<!--        <el-table-column prop="info" label="个人简介" show-overflow-tooltip></el-table-column>-->
+<!--        <el-table-column prop="birth" label="生日"></el-table-column>-->
+<!--        <el-table-column label="操作" align="center" width="180">-->
+<!--          <template v-slot="scope">-->
+<!--            <el-button size="mini" type="primary" plain @click="handleEdit(scope.row)">编辑</el-button>-->
+<!--            &lt;!&ndash;            <el-button size="mini" type="danger" plain @click="del(scope.row.id)">删除</el-button>&ndash;&gt;-->
+<!--          </template>-->
+<!--        </el-table-column>-->
       </el-table>
 
       <div class="pagination">
@@ -147,8 +147,9 @@ export default {
         params: {
           pageNum: this.pageNum,
           pageSize: this.pageSize,
-
-          name: this.name,
+          firmId: this.user.firmId,
+          level: 1,
+          status: "TREATED",
         }
       }).then(res => {
         this.tableData = res.data?.list
