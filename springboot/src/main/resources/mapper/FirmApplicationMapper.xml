@@ -7,7 +7,8 @@
     <!-- 基础字段映射（驼峰自动转换生效时可省略resultMap） -->
     <sql id="Base_Column_List">
         id, firm_name, industry, business_license,
-        front_id_card, back_id_card, status, employer_id, code
+        front_id_card, back_id_card, status, employer_id, code,
+        created_at, updated_at
     </sql>
 
     <!-- 查询所有（直接使用实体类接收） -->

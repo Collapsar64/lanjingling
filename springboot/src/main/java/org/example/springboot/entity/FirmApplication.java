@@ -3,6 +3,8 @@ package org.example.springboot.entity;
 import lombok.Data;
 import org.example.springboot.common.enums.FirmApplicationStatus;
 
+import java.time.LocalDateTime;
+
 @Data
 public class FirmApplication {
     private Integer id;
@@ -14,4 +16,8 @@ public class FirmApplication {
     private FirmApplicationStatus status;
     private Integer employerId;
     private String code;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 }

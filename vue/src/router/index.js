@@ -70,6 +70,7 @@ const router = createRouter({
         { path: 'manageFirm', name: 'ManageFirm', meta: { name: '管理公司信息' }, component: () => import('../views/employer/ManageFirmView.vue') },
         { path: 'person', name: 'Person', meta: { name: '个人信息' }, component: () => import('../views/employer/PersonView.vue') },
         { path: 'staff', name: 'Staff', meta: { name: '员工管理' }, component: () => import('../views/employer/StaffView.vue') },
+        { path: 'staff/application', name: 'StaffApplication', meta: { name: '员工申请' }, component: () => import('../views/employer/StaffApplicationView.vue') },
 
       ]
     },
