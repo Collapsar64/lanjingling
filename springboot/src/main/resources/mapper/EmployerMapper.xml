@@ -23,7 +23,9 @@
         e.login_id,
         e.gender,
         e.firm_id,
-        e.position
+        e.position,
+        e.level,
+        e.status
     </sql>
 
     <!-- 根据 employer_id 查询雇主信息 -->
@@ -160,6 +162,8 @@
             <if test="employerId != null">employer_id = #{employerId},</if>
             <if test="gender != null">gender = #{gender},</if>
             <if test="position != null">position = #{position},</if>
+            <if test="level != null"> level = #{level}, </if>
+            <if test="status != null"> status = #{status}, </if>
         </set>
         WHERE employer_id = #{employerId};
 
