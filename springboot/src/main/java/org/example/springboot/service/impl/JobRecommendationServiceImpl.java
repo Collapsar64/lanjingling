@@ -75,15 +75,15 @@ public class JobRecommendationServiceImpl implements JobRecommendationService {
                 .collect(Collectors.toSet());
 
         // 查询其他职位(排除已推荐和已接触的)
-        List<Job> otherJobs = jobService.listAll().stream()
+        List<Job> otherJobs = new ArrayList<>(jobService.listAll().stream()
                 .filter(job -> !recommendedIds.contains(job.getJobId()))
                 .filter(job -> !interactedIds.contains(job.getJobId()))
-                .toList();
+                .toList());
 
         // 可以按发布时间或其他规则排序
-        recommendedJobs.sort(Comparator.comparing(Job::getCreatedAt).reversed());
+        otherJobs.sort(Comparator.comparing(Job::getCreatedAt).reversed());
 
-        return recommendedJobs;
+        return otherJobs;
     }
 
     @Override
