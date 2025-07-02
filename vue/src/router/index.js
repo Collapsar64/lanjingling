@@ -6,7 +6,7 @@ import LoginView from "@/views/LoginView.vue";
 import EmployerView from "@/views/EmployerView.vue";
 
 import AppliedView from "@/views/front/AppliedView.vue";
-import ManageJobView from "@/views/ManageJobView.vue";
+
 import ManageApplicationView from "@/views/employer/ManageApplicationView.vue";
 import TestDialog from "@/views/test/TestDialog.vue";
 const router = createRouter({
@@ -72,11 +72,7 @@ const router = createRouter({
 
       ]
     },
-    {
-      path: '/ManageJob',
-      name: 'ManageJob',
-      component: ManageJobView,
-    },
+
     {
       path: '/htmlTest',
       name: 'htmlTest',
