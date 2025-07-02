@@ -8,7 +8,6 @@
           <h1>申请管理</h1>
         </div>
       </header>
-
       <!-- 筛选区域 -->
       <div class="filters">
         <div class="filter-group">
@@ -182,13 +181,14 @@
             <div v-if="resumeData.fileUrl">
               <h4>附件简历</h4>
               <p>
-                <a
-                    :href="resumeData.fileUrl"
-                    :download="getFileName(resumeData.fileUrl)"
-                    class="btn download-btn"
-                >
-                  <i class="fas fa-download"></i> 下载附件简历
-                </a>
+                <el-button type="primary" style="margin: 5px" size="small" :icon="Download" circle @click="downloadAttachment(resumeData.fileUrl)"/>
+<!--                <a-->
+<!--                    :href="resumeData.fileUrl"-->
+<!--                    :download="getFileName(resumeData.fileUrl)"-->
+<!--                    class="btn download-btn"-->
+<!--                >-->
+<!--                  <i class="fas fa-download"></i> 下载附件简历-->
+<!--                </a>-->
               </p>
             </div>
           </div>
@@ -221,8 +221,14 @@
 
 <script>
 import { ref, computed, watch, getCurrentInstance, onMounted } from 'vue';
+import {Download} from "@element-plus/icons-vue";
 
 export default {
+  computed: {
+    Download() {
+      return Download
+    }
+  },
   setup() {
     const applications = ref([]);
     const resumeData = ref(null);
@@ -489,6 +495,52 @@ export default {
       }
     };
 
+    // 下载附件方法
+    const downloadAttachment = async (fileUrl) => {
+      // 如果没有传入fileUrl，则尝试从selectedItem获取
+      const url = fileUrl || selectedItem.value?.fileUrl;
+
+      if (!url) {
+        proxy.$message.warning('没有可下载的附件');
+        return;
+      }
+
+      try {
+        // 获取文件名
+        const fileName = url.split('/').pop();
+
+        // 使用fetch获取文件
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error('文件下载失败');
+        }
+
+        // 创建Blob对象
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+
+        // 创建下载链接并触发点击
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName || 'attachment';
+        document.body.appendChild(link);
+        link.click();
+
+        // 清理
+        setTimeout(() => {
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(blobUrl);
+        }, 100);
+
+        proxy.$message.success('文件下载开始');
+      } catch (error) {
+        console.error('下载失败:', error);
+        proxy.$message.error('文件下载失败');
+      }
+    };
+
+
     // 打开留言模态框
     const openCommentModal = (item) => {
       selectedItem.value = item;
@@ -566,7 +618,8 @@ export default {
       getStatusClass,
       nextPage,
       prevPage,
-      goToPage
+      goToPage,
+      downloadAttachment
     };
   }
 };

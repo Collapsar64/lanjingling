@@ -34,7 +34,7 @@ public class EmployerController {
         return Result.success();
     }
 
-    @PostMapping("/page")
+    @GetMapping("/page")
     public Result page(Employer employer, Integer pageNum, Integer pageSize) {
         if (pageNum == null || pageSize == null) {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);

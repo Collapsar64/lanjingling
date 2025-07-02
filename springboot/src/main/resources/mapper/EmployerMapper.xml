@@ -6,7 +6,7 @@
 
     <!-- 通用字段抽取 -->
     <sql id="Account_Fields">
-        a.account_id,
+        a.account_id AS a_account_id,
         a.real_name,
         a.avatar_url,
         a.password,
@@ -19,11 +19,13 @@
 
     <sql id="Employer_Fields">
         e.employer_id,
-        e.account_id,
+        e.account_id AS e_account_id,
         e.login_id,
         e.gender,
         e.firm_id,
-        e.position
+        e.position,
+        e.level,
+        e.status
     </sql>
 
     <!-- 根据 employer_id 查询雇主信息 -->
@@ -87,6 +89,13 @@
             <if test="position != null and position != ''">
                 AND e.position LIKE CONCAT('%', #{position}, '%')
             </if>
+            <if test="level != null">
+                AND e.level = #{level}
+            </if>
+            <if test="status != null">
+                AND e.status = #{status}
+            </if>
+
 
             <!-- Account表条件 -->
             <if test="realName != null and realName != ''">
@@ -104,6 +113,7 @@
             <if test="createdAt != null">
                 AND a.created_at >= #{createdAt}
             </if>
+
         </where>
         ORDER BY e.employer_id DESC
     </select>
@@ -160,6 +170,8 @@
             <if test="employerId != null">employer_id = #{employerId},</if>
             <if test="gender != null">gender = #{gender},</if>
             <if test="position != null">position = #{position},</if>
+            <if test="level != null"> level = #{level}, </if>
+            <if test="status != null"> status = #{status}, </if>
         </set>
         WHERE employer_id = #{employerId};
 

@@ -272,7 +272,8 @@
                 : 'https://cdn-icons-png.flaticon.com/512/337/337932.png'"
                    class="file-icon" />
               <span class="file-name">{{ fileUrl.split('/').pop() }}</span>
-              <el-button type="danger" :icon="Delete" circle class="del-btn" @click="confirmDeleteAttachment">×</el-button>
+              <el-button type="danger" :icon="Delete" circle class="del-btn" @click="confirmDeleteAttachment"></el-button>
+              <el-button type="primary" :icon="Download" circle @click="downloadAttachment"/>
             </div>
             <button v-else class="add-btn" @click="triggerFileSelect">+</button>
             <input type="file" ref="fileInput" style="display:none" @change="handleFileUpload" />
@@ -287,7 +288,7 @@
 import { ref } from 'vue'
 import {
   Check,
-  Delete,
+  Delete, Download,
   Edit,
   Message,
   Search,
@@ -297,6 +298,14 @@ import {
 const input = ref('')
 export default {
   name: "ResumeView",
+  computed: {
+    Download() {
+      return Download
+    },
+    Delete() {
+      return Delete
+    }
+  },
 
   data() {
     return {
@@ -737,6 +746,18 @@ export default {
         const res = await this.$request.delete(`http://localhost:9090/files/${fileName}`);
         if (res.code === '200' || !res.code) { // 删除接口可能无code返回，适当调整
           this.fileUrl = '';
+          // this.$message.success('附件删除成功');
+          // 可调用loadData刷新或清理其它状态
+        } else {
+          this.$message.error(res.message || '附件删除失败');
+        }
+
+
+        const res2 = await this.$request.put('http://localhost:9090/resume/update', {
+          resumeId: this.resumeId,
+          fileUrl: ""
+        });
+        if (res2.code === '200' || !res.code) { // 删除接口可能无code返回，适当调整
           this.$message.success('附件删除成功');
           // 可调用loadData刷新或清理其它状态
         } else {
@@ -747,6 +768,48 @@ export default {
         this.$message.error('附件删除失败');
       }
     },
+
+    async downloadAttachment() {
+      if (!this.fileUrl) {
+        this.$message.warning('没有可下载的附件');
+        return;
+      }
+
+      try {
+        // 获取文件名
+        const fileName = this.fileUrl.split('/').pop();
+
+        // 使用fetch获取文件
+        const response = await fetch(this.fileUrl);
+
+        if (!response.ok) {
+          throw new Error('文件下载失败');
+        }
+
+        // 创建Blob对象
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+
+        // 创建下载链接并触发点击
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName || 'attachment';
+        document.body.appendChild(link);
+        link.click();
+
+        // 清理
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(blobUrl);
+
+        this.$message.success('文件下载开始');
+      } catch (error) {
+        console.error('下载失败:', error);
+        this.$message.error('文件下载失败');
+      }
+    },
+
+
+
     triggerAvatarUpload() {
       this.$refs.avatarInput.click();
     },

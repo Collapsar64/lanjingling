@@ -48,6 +48,10 @@
             <el-menu-item index="/employer/manageFirm">公司管理</el-menu-item>
             <el-menu-item index="/employer/person">个人信息</el-menu-item>
           </el-submenu>
+          <el-submenu index="user">
+            <el-menu-item index="/employer/staff">员工管理</el-menu-item>
+            <el-menu-item index="/employer/staff">入职申请</el-menu-item>
+          </el-submenu>
 
 <!--          <el-submenu index="user">-->
 <!--            <template slot="title">-->
