@@ -37,7 +37,8 @@
           </div>
           <div class="info-item">
             <label>申请状态:</label>
-            <span :class="'status status-' + application.status">
+            <!-- 应用状态样式 -->
+            <span :class="['status', statusClass]">
               {{ getStatusText(application.status) || '无' }}
             </span>
           </div>
@@ -65,11 +66,15 @@
             </div>
             <div class="upload-box" @click="triggerFileInput('businessLicense')">
               <div v-if="application.businessLicense" class="file-preview">
-                <i class="fas fa-file-pdf"></i>
-                <p>{{ getFileName(application.businessLicense) }}</p>
-                <button class="btn btn-view" @click.stop="previewFile(application.businessLicense)">
-                  查看
-                </button>
+                <img
+                    v-if="isImage(application.businessLicense)"
+                    :src="application.businessLicense"
+                    class="file-thumbnail"
+                    alt="营业执照"
+                >
+                <div class="file-info">
+                  <p>{{ getFileName(application.businessLicense) }}</p>
+                </div>
               </div>
               <div v-else class="upload-prompt">
                 <i class="fas fa-cloud-upload-alt"></i>
@@ -86,11 +91,15 @@
             </div>
             <div class="upload-box" @click="triggerFileInput('frontIdCard')">
               <div v-if="application.frontIdCard" class="file-preview">
-                <i class="fas fa-id-card"></i>
-                <p>{{ getFileName(application.frontIdCard) }}</p>
-                <button class="btn btn-view" @click.stop="previewFile(application.frontIdCard)">
-                  查看
-                </button>
+                <img
+                    v-if="isImage(application.frontIdCard)"
+                    :src="application.frontIdCard"
+                    class="file-thumbnail"
+                    alt="身份证正面"
+                >
+                <div class="file-info">
+                  <p>{{ getFileName(application.frontIdCard) }}</p>
+                </div>
               </div>
               <div v-else class="upload-prompt">
                 <i class="fas fa-cloud-upload-alt"></i>
@@ -107,11 +116,15 @@
             </div>
             <div class="upload-box" @click="triggerFileInput('backIdCard')">
               <div v-if="application.backIdCard" class="file-preview">
-                <i class="fas fa-id-card"></i>
-                <p>{{ getFileName(application.backIdCard) }}</p>
-                <button class="btn btn-view" @click.stop="previewFile(application.backIdCard)">
-                  查看
-                </button>
+                <img
+                    v-if="isImage(application.backIdCard)"
+                    :src="application.backIdCard"
+                    class="file-thumbnail"
+                    alt="身份证背面"
+                >
+                <div class="file-info">
+                  <p>{{ getFileName(application.backIdCard) }}</p>
+                </div>
               </div>
               <div v-else class="upload-prompt">
                 <i class="fas fa-cloud-upload-alt"></i>
@@ -149,11 +162,8 @@
 
             <div class="form-group">
               <label>申请状态</label>
-              <select v-model="editingApplication.status" disabled>
-                <option value="sent">已提交</option>
-                <option value="passed">已通过</option>
-                <option value="rejected">已拒绝</option>
-              </select>
+              <!-- 修复状态显示问题 -->
+              <input type="text" :value="getStatusText(editingApplication.status)" disabled>
             </div>
 
             <div class="form-group">
@@ -173,271 +183,302 @@
           </div>
         </div>
       </div>
-
-      <!-- 文件预览模态框 -->
-      <div v-if="showFilePreview" class="file-preview-modal">
-        <div class="preview-content">
-          <button class="close-btn" @click="closeFilePreview">&times;</button>
-          <div v-if="isImage(currentPreviewFile)" class="image-preview">
-
-          </div>
-          <div v-else class="file-info">
-            <i class="fas fa-file-alt"></i>
-            <p>文件类型不支持预览</p>
-            <a :href="currentPreviewFile" download class="btn btn-download">
-              <i class="fas fa-download"></i> 下载文件
-            </a>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </template>
 
 <script>
-  import { ref, onMounted, getCurrentInstance } from 'vue';
+import { ref, onMounted, getCurrentInstance, computed } from 'vue';
 
-  export default {
+export default {
   name: 'manage',
   setup() {
-  const { proxy } = getCurrentInstance();
+    const { proxy } = getCurrentInstance();
 
-  const application = ref({});
-  const showEditModal = ref(false);
-  const editingApplication = ref({});
-  const showFilePreview = ref(false);
-  const currentPreviewFile = ref('');
-  const currentUser = ref({});
-  const isLoading = ref(false);
+    const application = ref({});
+    const showEditModal = ref(false);
+    const editingApplication = ref({});
+    const currentUser = ref({});
+    const isLoading = ref(false);
+    const errorMessage = ref('');
 
-  // 获取当前登录用户信息
-  const fetchCurrentUser = () => {
-  try {
-  const user = JSON.parse(localStorage.getItem("xm-user") || '{}');
+    // 计算状态样式类
+    const statusClass = computed(() => {
+      if (!application.value.status) return '';
 
-  if (user.employerId) {
-  user.id=user.employerId;
-  currentUser.value = user;
-  return user;
-}
+      const status = application.value.status.toLowerCase();
+      if (status === 'passed' || status === 'passed') return 'status-passed';
+      if (status === 'rejected' || status === 'rejected') return 'status-rejected';
+      return 'status-sent';
+    });
 
-  throw new Error('未获取到用户ID，请重新登录');
-} catch (error) {
-  console.error('获取用户信息失败:', error);
-  proxy.$message.error(error.message || '获取用户信息失败');
-  return null;
-}
-};
+    // 获取当前登录用户信息
+    const fetchCurrentUser = () => {
+      try {
+        const userData = localStorage.getItem("xm-user");
+        if (!userData) {
+          throw new Error('localStorage中没有找到用户信息');
+        }
 
-  // 创建新申请
-  const createNewApplication = async () => {
-  const user = fetchCurrentUser();
-  if (!user || !user.id) {
-  proxy.$message.error('未获取到用户ID，无法创建新申请');
-  return;
-}
+        const user = JSON.parse(userData);
 
-  const newApp = {
-  employerId: user.employerId,
-  status: 'sent',
-  firmName: user.firmName || '新公司',
-  industry: user.industry,
-  businessLicense: '',
-  frontIdCard: '',
-  backIdCard: '',
-  code: ''
-};
+        // 确保用户信息包含必要的ID字段
+        if (!user.id && !user.employerId) {
+          throw new Error('用户信息中缺少ID字段');
+        }
 
-  try {
-  const response = await proxy.$request.post('/firmApplication/add', newApp);
-  if (response?.code === 200) {
-  // 创建成功后获取完整申请信息
-  const detailResponse = await proxy.$request.get(`/firmApplication/get/${response.data}`);
-  if (detailResponse?.code === 200) {
-  application.value = detailResponse.data;
-  proxy.$message.success('公司申请创建成功');
-} else {
-  proxy.$message.error('获取申请详情失败');
-}
-} else {
-  proxy.$message.error(response?.msg || '创建申请失败');
-}
-} catch (error) {
-  console.error('创建申请失败:', error);
-  proxy.$message.error('创建申请失败，请稍后重试');
-}
-};
+        // 优先使用employerId作为用户ID
+        if (user.employerId) {
+          user.id = user.employerId;
+        }
 
-  // 获取公司申请信息
-  const fetchApplication = async () => {
-  isLoading.value = true;
-  try {
-  // 获取当前用户信息
-  const user = fetchCurrentUser();
-  if (!user || !user.id) {
-  proxy.$message.error('未获取到用户ID，无法获取申请信息');
-  return;
-}
+        currentUser.value = user;
+        return user;
+      } catch (error) {
+        errorMessage.value = error.message;
+        proxy.$message.error(error.message || '获取用户信息失败');
+        return null;
+      }
+    };
 
-  // 获取所有申请记录
-  const listResponse = await proxy.$request.get('/firmApplication/list');
-  if (listResponse?.code === 200 && Array.isArray(listResponse.data)) {
-  // 过滤当前用户的申请记录
-  const userApplications = listResponse.data.filter(app =>
-  app.employerId === user.id // 直接使用用户ID作为过滤条件
-  );
+    // 创建新申请
+    const createNewApplication = async () => {
+      const user = fetchCurrentUser();
+      if (!user || !user.id) {
+        proxy.$message.error('未获取到用户ID，无法创建新申请');
+        return;
+      }
+      const newApp = {
+        employerId: user.id,
+        status: 'sent',
+        firmName: user.firmName || '新公司',
+        industry: user.industry || '互联网',
+        businessLicense: '',
+        frontIdCard: '',
+        backIdCard: '',
+        code: ''
+      };
 
-  if (userApplications.length > 0) {
-  // 按ID降序排序获取最新申请
-  userApplications.sort((a, b) => b.id - a.id);
-  application.value = userApplications[0];
-} else {
-  // 没有申请记录时创建新申请
-  await createNewApplication();
-}
-} else {
-  proxy.$message.error(listResponse?.msg || '获取申请信息失败');
-}
-} catch (error) {
-  console.error('获取申请信息失败:', error);
-  proxy.$message.error('获取申请信息失败');
-} finally {
-  isLoading.value = false;
-}
-};
+      try {
+        const response = await proxy.$request.post('/firmApplication/add', newApp);
+        if (response?.code === 200 || response?.code === '200') {
+          let newApplication;
+          if (typeof response.data === 'object' && response.data.id) {
+            newApplication = response.data;
+          } else if (typeof response.data === 'number' || typeof response.data === 'string') {
+            const detailResponse = await proxy.$request.get(`/firmApplication/get/${response.data}`);
+            if (detailResponse?.code === 200 || detailResponse?.code === '200') {
+              newApplication = detailResponse.data;
+            } else {
+              throw new Error('获取申请详情失败: ' + (detailResponse?.msg || '无错误信息'));
+            }
+          }
+          if (newApplication) {
+            application.value = newApplication;
+            proxy.$message.success('公司申请创建成功');
+          } else {
+            throw new Error('无法解析新申请数据');
+          }
+        } else {
+          throw new Error(response?.msg || '创建申请失败');
+        }
+      } catch (error) {
+        proxy.$message.error(error.message || '创建申请失败，请稍后重试');
+      }
+    };
 
-  // 状态文本转换
-  const getStatusText = status => {
-  const statusMap = {
-  'passed': '已通过',
-  'rejected': '已拒绝',
-  'sent': '已提交',
-  'PASSED': '已通过',
-  'REJECTED': '已拒绝',
-  'SENT': '已提交'
-};
-  return statusMap[status] || status;
-};
+    // 获取公司申请信息
+    const fetchApplication = async () => {
+      isLoading.value = true;
+      errorMessage.value = '';
 
-  const getFileName = url => url?.split('/').pop() || '';
+      try {
+        // 获取当前用户信息
+        const user = fetchCurrentUser();
+        if (!user || !user.id) {
+          throw new Error('未获取到用户ID，无法获取申请信息');
+        }
 
-  // 模态框控制
-  const openEditModal = () => {
-  editingApplication.value = { ...application.value };
-  showEditModal.value = true;
-};
+        // 获取所有申请记录
+        const listResponse = await proxy.$request.get('/firmApplication/list');
 
-  const closeEditModal = () => {
-  showEditModal.value = false;
-};
+        if ((listResponse?.code === 200 || listResponse?.code === '200') && Array.isArray(listResponse.data)) {
+          // 过滤当前用户的申请记录
+          const userApplications = listResponse.data.filter(app => {
+            return app.employerId == user.id;
+          });
 
-  // 保存申请更改
-  const saveApplication = async () => {
-  try {
-  const response = await proxy.$request.put('/firmApplication/update', {
-  id: editingApplication.value.id,
-  firmName: editingApplication.value.firmName,
-  industry: editingApplication.value.industry
-});
+          if (userApplications.length > 0) {
+            // 按ID降序排序获取最新申请
+            userApplications.sort((a, b) => b.id - a.id);
+            application.value = userApplications[0];
+          } else {
+            // 没有申请记录时创建新申请
+            await createNewApplication();
+          }
+        } else {
+          throw new Error(listResponse?.msg || '获取申请信息失败');
+        }
+      } catch (error) {
+        errorMessage.value = error.message;
+        proxy.$message.error('获取申请信息失败: ' + error.message);
+      } finally {
+        isLoading.value = false;
+      }
+    };
 
-  if (response?.code === 200) {
-  // 更新前端显示的数据
-  Object.assign(application.value, {
-  firmName: editingApplication.value.firmName,
-  industry: editingApplication.value.industry
-});
-  proxy.$message.success('公司信息更新成功');
-} else {
-  proxy.$message.error('更新失败');
-}
-} catch (error) {
-  console.error('更新申请失败:', error);
-  proxy.$message.error('更新公司信息失败');
-} finally {
-  closeEditModal();
-}
-};
+    // 状态文本转换
+    const getStatusText = status => {
+      if (!status) return '';
 
-  // 文件处理
-  const triggerFileInput = (type) => {
-  proxy.$refs[`${type}Input`]?.click();
-};
+      const statusMap = {
+        'passed': '已通过',
+        'rejected': '已拒绝',
+        'sent': '已提交',
+        'PASSED': '已通过',
+        'REJECTED': '已拒绝',
+        'SENT': '已提交'
+      };
+      return statusMap[status] || status;
+    };
 
-  const handleFileUpload = async (event, fileType) => {
-  const file = event.target.files[0];
-  if (!file) return;
+    const getFileName = url => url?.split('/').pop() || '';
 
-  try {
-  const formData = new FormData();
-  formData.append('file', file);
+    // 模态框控制
+    const openEditModal = () => {
+      editingApplication.value = { ...application.value };
+      showEditModal.value = true;
+    };
 
-  const uploadResponse = await proxy.$request.post('/files/upload', formData, {
-  headers: { 'Content-Type': 'multipart/form-data' }
-});
+    const closeEditModal = () => {
+      showEditModal.value = false;
+    };
 
-  if (uploadResponse?.code === 200) {
-  // 更新申请数据
-  const updateResponse = await proxy.$request.put('/firmApplication/update', {
-  id: application.value.id,
-  [fileType]: uploadResponse.data
-});
+    // 保存申请更改
+    const saveApplication = async () => {
+      try {
+        const response = await proxy.$request.put('/firmApplication/update', {
+          id: editingApplication.value.id,
+          firmName: editingApplication.value.firmName,
+          industry: editingApplication.value.industry
+        });
 
-  if (updateResponse?.code === 200) {
-  application.value[fileType] = uploadResponse.data;
-  proxy.$message.success('文件上传成功');
-} else {
-  proxy.$message.error(updateResponse?.msg || '文件更新失败');
-}
-}
-} catch (error) {
-  console.error('文件上传失败:', error);
-  proxy.$message.error('文件上传失败');
-} finally {
-  event.target.value = '';
-}
-};
+        if (response?.code === 200) {
+          Object.assign(application.value, {
+            firmName: editingApplication.value.firmName,
+            industry: editingApplication.value.industry
+          });
+          proxy.$message.success('公司信息更新成功');
+        } else {
+          throw new Error(response?.msg || '更新失败');
+        }
+      } catch (error) {
+        proxy.$message.error(error.message || '更新公司信息失败');
+      } finally {
+        closeEditModal();
+      }
+    };
 
-  const previewFile = fileUrl => {
-  currentPreviewFile.value = fileUrl;
-  showFilePreview.value = true;
-};
+    // 文件处理
+    const triggerFileInput = (type) => {
+      proxy.$refs[`${type}Input`]?.click();
+    };
 
-  const closeFilePreview = () => {
-  showFilePreview.value = false;
-  currentPreviewFile.value = '';
-};
+    const handleFileUpload = async (event, fileType) => {
+      const file = event.target.files[0];
+      if (!file) return;
 
-  const isImage = url => {
-  if (!url) return false;
-  const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'];
-  return imageExtensions.some(ext => url.toLowerCase().endsWith(ext));
-};
+      try {
+        // 验证申请ID是否有效
+        if (!application.value.id) {
+          proxy.$message.error('申请ID无效，无法保存文件');
+          return;
+        }
 
-  // 在挂载时初始化数据
-  onMounted(() => {
-  fetchApplication();
-});
+        const formData = new FormData();
+        formData.append('file', file);
 
-  return {
-  application,
-  showEditModal,
-  editingApplication,
-  showFilePreview,
-  currentPreviewFile,
-  currentUser,
-  isLoading,
-  getStatusText,
-  getFileName,
-  openEditModal,
-  closeEditModal,
-  saveApplication,
-  triggerFileInput,
-  handleFileUpload,
-  previewFile,
-  closeFilePreview,
-  isImage
-};
-}
+        const uploadResponse = await proxy.$request.post('/files/upload', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+
+        if (uploadResponse?.code === 200 || uploadResponse?.code === '200' || uploadResponse?.status === 200) {
+          const updateData = {
+            id: application.value.id,
+            [fileType]: uploadResponse.data || uploadResponse.result || uploadResponse.url
+          };
+
+          const updateResponse = await proxy.$request.put('/firmApplication/update', updateData);
+
+          const isUpdateSuccess = (
+              (updateResponse?.code === 200 || updateResponse?.code === '200') ||
+              (updateResponse?.status === 200) ||
+              (updateResponse?.success === true)
+          );
+
+          if (isUpdateSuccess) {
+            application.value[fileType] = updateData[fileType];
+            proxy.$message.success('文件上传并保存成功');
+          } else {
+            const updateMsg = updateResponse?.msg || updateResponse?.message || '更新操作完成';
+
+            if (updateMsg.includes('成功') || updateMsg.includes('success')) {
+              application.value[fileType] = updateData[fileType];
+              proxy.$message.success(updateMsg);
+            } else {
+              throw new Error(updateMsg || '文件信息更新失败');
+            }
+          }
+        } else {
+          throw new Error(uploadResponse?.msg || uploadResponse?.message || '文件上传失败');
+        }
+      } catch (error) {
+        let errorMsg = error.message || '文件处理失败';
+        if (errorMsg.includes('成功') || errorMsg.includes('success')) {
+          proxy.$message.success('文件操作完成');
+          if (error.response && error.response.data) {
+            const data = error.response.data;
+            if (data.url || data.data) {
+              application.value[fileType] = data.url || data.data;
+            }
+          }
+        } else {
+          console.error('文件处理失败:', error);
+          proxy.$message.error(errorMsg);
+        }
+      } finally {
+        event.target.value = '';
+      }
+    };
+    const isImage = url => {
+      if (!url) return false;
+      const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'];
+      return imageExtensions.some(ext => url.toLowerCase().endsWith(ext));
+    };
+
+    // 在挂载时初始化数据
+    onMounted(() => {
+      fetchApplication();
+    });
+
+    return {
+      application,
+      showEditModal,
+      editingApplication,
+      currentUser,
+      isLoading,
+      errorMessage,
+      getStatusText,
+      getFileName,
+      openEditModal,
+      closeEditModal,
+      saveApplication,
+      triggerFileInput,
+      handleFileUpload,
+      isImage,
+      statusClass // 返回状态类计算属性
+    };
+  }
 };
 </script>
 
@@ -661,18 +702,6 @@
   box-shadow: 0 4px 8px rgba(78, 115, 255, 0.25); /* 添加悬停阴影 */
 }
 
-.btn-view {
-  background-color: #28a745; /* 更清新的绿色 */
-  color: white;
-  margin-top: 12px;
-  padding: 8px 16px; /* 调整尺寸 */
-}
-
-.btn-view:hover {
-  background-color: #218838;
-  box-shadow: 0 4px 8px rgba(40, 167, 69, 0.25);
-}
-
 .btn-cancel {
   background-color: #6c757d;
   color: white;
@@ -694,22 +723,6 @@
   box-shadow: 0 4px 8px rgba(78, 115, 255, 0.3);
 }
 
-.btn-download {
-  background-color: #4e73ff;
-  color: white;
-  margin-top: 20px;
-  text-decoration: none;
-  padding: 10px 20px;
-}
-
-.btn-download:hover {
-  background-color: #3d5ef7;
-}
-
-/* 模态框样式更新 */
-.file-preview-modal {
-  background-color: rgba(0, 0, 0, 0.5); /* 更深的背景遮罩 */
-}
 .edit-modal {
   position: fixed;
   top: 0;
@@ -723,12 +736,6 @@
   align-items: center;
 }
 
-.preview-content {
-  background: white;
-  border-radius: 15px; /* 更大圆角 */
-  max-width: 550px; /* 略大宽度 */
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); /* 更明显的阴影 */
-}
 .modal-content {
   background: white;
   border-radius: 15px;
@@ -749,14 +756,6 @@
   font-size: 1.6rem; /* 更大标题 */
 }
 
-.close-btn {
-  font-size: 1.8rem; /* 更大关闭按钮 */
-  color: #6c757d;
-}
-
-.close-btn:hover {
-  color: #495057;
-}
 
 .modal-body {
   padding: 25px;
@@ -805,5 +804,61 @@
   font-size: 70px; /* 放大图标 */
   color: #4e73ff; /* 统一蓝色调 */
   margin-bottom: 25px;
+}
+/* 添加文件缩略图样式 */
+.file-thumbnail {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  border: 1px solid #e0e6ed;
+  transition: transform 0.3s ease;
+}
+
+.file-thumbnail:hover {
+  transform: scale(1.03);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.file-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.file-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.file-info p {
+  width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: center;
+  margin: 8px 0;
+}
+
+/* 调整上传框高度以容纳缩略图 */
+.upload-box {
+  padding: 25px;
+  text-align: center;
+  cursor: pointer;
+  min-height: 200px; /* 增加高度以容纳缩略图 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafbff;
+  transition: background 0.3s;
+}
+
+.upload-box:hover {
+  background: #f4f6ff; /* 悬停背景变化 */
 }
 </style>
