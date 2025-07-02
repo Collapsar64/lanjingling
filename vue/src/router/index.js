@@ -87,11 +87,6 @@ const router = createRouter({
       name: 'login',
       component: LoginView,
     },
-    {
-      path: '/ManageApplication',
-      name: 'ManageApplication',
-      component: ManageApplicationView,
-    },
 
 
   ],
