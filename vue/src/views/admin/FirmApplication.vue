@@ -15,6 +15,8 @@
         <el-table-column prop="code" label="信用代码" align="center"></el-table-column>
         <el-table-column prop="status" label="状态" align="center"></el-table-column>
         <el-table-column prop="employerId" label="申请人ID" align="center"></el-table-column>
+        <el-table-column prop="adminId" label="最后操作员ID" align="center"></el-table-column>
+        <el-table-column prop="updatedAt" label="更新时间" align="center"></el-table-column>
         <el-table-column label="操作" align="center" width="220">
           <template v-slot="scope">
             <div v-if="activeTab === 'pending'">
@@ -27,6 +29,7 @@
           </template>
         </el-table-column>
       </el-table>
+
     </div>
   </div>
 </template>
@@ -36,82 +39,124 @@ export default {
   name: "FirmApplicationManage",
   data() {
     return {
-      activeTab: "pending",  // pending | approved
+      activeTab: "pending",
       tableData: [],
+      currentAdminId: null,
     }
   },
   created() {
-    this.load();
+    let user = JSON.parse(localStorage.getItem("xm-user") || '{}');
+    console.log("本地用户：", user);
+    let accountId = user?.accountId || null;  // 根据你的localStorage结构，如果是 user.accountId 就写 user.accountId
+    console.log("accountId:", accountId);
+
+    if (accountId) {
+      this.$request.get(`/admin/getByAccountId?accountId=${accountId}`).then(res => {
+        if (res.code === '200') {
+          this.currentAdminId = res.data.adminId;
+          console.log("获取到adminId:", this.currentAdminId);
+        } else {
+          this.$message.error("获取管理员信息失败：" + res.msg);
+        }
+      }).finally(() => {
+        this.load();
+      });
+    } else {
+      this.$message.error("未找到登录用户，请重新登录");
+      this.load();  // 即使未登录也加载表格
+    }
   },
   methods: {
-    handleTabChange() {
-      this.load();
+    handleTabChange(tab) {
+      this.load(tab.paneName);
     },
-    load() {
-      let statuses = this.activeTab === 'pending' ? ['SENT'] : ['PASSED', 'REJECTED'];
+    load(tabName) {
+      let active = tabName || this.activeTab;
+      let statuses = active === 'pending' ? ['SENT'] : ['PASSED', 'REJECTED'];
       this.$request.get(`/firmApplication/list`).then(res => {
         if (res.code === '200') {
-          // 前端过滤状态
-          this.tableData = res.data.filter(item => statuses.includes(item.status));
+          this.tableData = res.data.filter(item => statuses.includes(item.status?.trim()));
         } else {
           this.$message.error(res.msg);
         }
-        console.log("???",res);
       });
     },
     approve(row) {
       this.$confirm(`确定通过企业 [${row.firmName}] 的申请吗？`, "提示", {type: "warning"})
           .then(() => {
-            // 先更新firm_application表的状态
-            this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=PASSED`).then(res => {
-              if (res.code === '200') {
-                // 再添加到firm表
-                this.$request.post('/firm/add', {
-                  firmName: row.firmName,
-                  industry: row.industry
-                }).then(addRes => {
-                  if (addRes.code === '200') {
-                    this.$message.success("已通过申请并录入公司表");
-                    this.load();
+            console.log("<传入的管理员id",this.currentAdminId);
+            this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=PASSED&adminId=${this.currentAdminId}`)
+                .then(res => {
+                  if (res.code === '200') {
+                    this.$request.post('/firm/add', {
+                      firmId: row.id,
+                      firmName: row.firmName,
+                      industry: row.industry
+                    }).then(addRes => {
+                      if (addRes.code === '200') {
+                        this.$message.success("已通过申请并录入公司表");
+                        this.load();
+                      } else {
+                        this.$message.error("录入公司表失败：" + addRes.msg);
+                      }
+                    });
                   } else {
-                    this.$message.error("录入公司表失败：" + addRes.msg);
+                    this.$message.error("审批失败：" + res.msg);
                   }
                 });
-              } else {
-                this.$message.error("审批失败：" + res.msg);
-              }
-            });
           });
     },
     reject(row) {
       this.$confirm(`确定拒绝企业 [${row.firmName}] 的申请吗？`, "提示", {type: "warning"})
           .then(() => {
-            this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=REJECTED`).then(res => {
-              if (res.code === '200') {
-                this.$message.success("已拒绝");
-                this.load();
-              } else {
-                this.$message.error(res.msg);
-              }
-            });
+            this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=REJECTED&adminId=${this.currentAdminId}`)
+                .then(res => {
+                  if (res.code === '200') {
+                    this.$message.success("已拒绝");
+                    this.load();
+                  } else {
+                    this.$message.error(res.msg);
+                  }
+                });
           });
     },
     backToPending(row) {
-      this.$confirm(`确定将企业 [${row.firmName}] 申请状态改回待审批吗？`, "提示", {type: "warning"})
+      let msg = `确定将企业 [${row.firmName}] 申请状态改回待审批吗？`;
+      if (row.status === 'PASSED') {
+        msg += "\n注意：这将删除企业中现有的记录！";
+      }
+      this.$confirm(msg, "提示", {type: "warning"})
           .then(() => {
-            this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=SENT`).then(res => {
-              if (res.code === '200') {
-                this.$message.success("已改回待审批");
-                this.load();
-              } else {
-                this.$message.error(res.msg);
-              }
-            });
+            if (row.status === 'PASSED') {
+              this.$request.delete(`/firm/delete?firmId=${row.id}`).then(delRes => {
+                if (delRes.code === '200') {
+                  this.doSetStatusBack(row);
+                } else {
+                  this.$message.error("删除企业记录失败：" + delRes.msg);
+                }
+              });
+            } else {
+              this.doSetStatusBack(row);
+            }
+          });
+    },
+    doSetStatusBack(row) {
+      this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=SENT&adminId=${this.currentAdminId}`)
+          .then(res => {
+            if (res.code === '200') {
+              this.$message.success("已改回待审批");
+              this.load();
+            } else {
+              this.$message.error(res.msg);
+            }
           });
     }
   }
 }
 </script>
+
+
+
 
 <style scoped>
 </style>

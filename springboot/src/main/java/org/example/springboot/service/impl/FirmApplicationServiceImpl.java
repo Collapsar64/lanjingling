@@ -34,10 +34,11 @@ public class FirmApplicationServiceImpl implements FirmApplicationService {
     }
 
     @Override
-    public void setStatus(Integer id, FirmApplicationStatus status) {
+    public void setStatus(Integer id, FirmApplicationStatus status, Integer adminId) {
         FirmApplication firmApplication = new FirmApplication();
         firmApplication.setId(id);
         firmApplication.setStatus(status);
+        firmApplication.setAdminId(adminId);
         this.update(firmApplication);
     }
 
