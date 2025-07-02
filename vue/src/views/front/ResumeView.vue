@@ -338,7 +338,6 @@ export default {
       editingWorkIndex: null,
       editingEduIndex: null,
       hoverAvatar: false,
-
     };
   },
   created() {

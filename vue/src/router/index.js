@@ -42,6 +42,11 @@ const router = createRouter({
           name: 'Firm',
           component: () => import('@/views/admin/FirmManage.vue')
         },
+        {
+          path: 'firmapplication',
+          name: 'FirmApplication',
+          component: () => import('@/views/admin/FirmApplication.vue')
+        },
       ]
     },
 

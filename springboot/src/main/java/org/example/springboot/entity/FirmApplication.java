@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Data
 public class FirmApplication {
     private Integer id;
-    private Integer firmName;
+    private String firmName;
     private String industry;
     private String businessLicense;
     private String frontIdCard;

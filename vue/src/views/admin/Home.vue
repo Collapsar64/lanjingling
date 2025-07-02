@@ -46,7 +46,7 @@
               <span>企业信息</span>
             </template>
             <el-menu-item index="/admin/firmmanage">企业管理</el-menu-item>
-            <el-menu-item index="1-2">企业申请</el-menu-item>
+            <el-menu-item index="/admin/firmapplication">企业申请</el-menu-item>
           </el-sub-menu>
 
           <el-sub-menu index="2">

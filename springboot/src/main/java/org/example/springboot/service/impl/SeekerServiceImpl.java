@@ -65,7 +65,7 @@ public class SeekerServiceImpl implements SeekerService {
         String tokenData = seeker.getSeekerId() + "-" + RoleEnum.SEEKER.name();
         return TokenUtils.createToken(tokenData, seeker.getPassword());
     }
-
+    @Transactional
     @Override
     public void register(String loginId, String password) {
         Seeker seeker = new Seeker();
@@ -75,11 +75,9 @@ public class SeekerServiceImpl implements SeekerService {
         seeker.setRole(RoleEnum.SEEKER.name());
         accountService.add(seeker);
         this.add(seeker);
-
         Resume resume = new Resume();
         resume.setSeekerId(seeker.getSeekerId());
         resumeService.add(resume);
-
     }
 
     @Override
