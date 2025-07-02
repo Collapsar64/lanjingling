@@ -9,6 +9,7 @@ import AppliedView from "@/views/front/AppliedView.vue";
 
 import ManageApplicationView from "@/views/employer/ManageApplicationView.vue";
 import TestDialog from "@/views/test/TestDialog.vue";
+import ManageAView from "@/views/employer/ManageAView.vue";
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -85,7 +86,11 @@ const router = createRouter({
       name: 'login',
       component: LoginView,
     },
-
+    {
+      path: '/manageA',
+      name: 'ManageA',
+      component: ManageAView,
+    }
 
   ],
 })
