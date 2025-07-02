@@ -2,6 +2,7 @@ package org.example.springboot.entity;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.example.springboot.common.enums.EmployerStatus;
 import org.example.springboot.common.enums.Gender;
 
 @Data
@@ -13,6 +14,6 @@ public class Employer extends Account{
     private String gender;
     private String firmName;
     private String position;
-
-
+    private Integer level;
+    private EmployerStatus status;
 }
