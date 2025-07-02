@@ -40,7 +40,7 @@ public class SeekerController {
         return Result.success();
     }
 
-    @PostMapping("/page")
+    @GetMapping("/page")
     public Result page(Seeker seeker, Integer pageNum, Integer pageSize) {
         if (pageNum == null || pageSize == null) {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
