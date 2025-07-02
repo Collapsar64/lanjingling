@@ -70,11 +70,35 @@
 
 <script>
 export default {
-  name: "Manager",
+  name: "Admin",
   data() {
     return {
       user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
     };
+  },
+  created() {
+    let user = JSON.parse(localStorage.getItem("xm-user") || '{}');
+    let accountId = user?.accountId || null;
+
+    if (accountId) {
+      this.$request.get(`/admin/getByAccountId?accountId=${accountId}`).then(res => {
+        if (res.code === '200') {
+          if (!res.data || !res.data.adminId) {
+            this.$message.error("非管理员访问!");
+            this.$router.replace("/adminlogin");
+          } else {
+            this.currentAdminId = res.data.adminId;
+            this.load();  // 只有是管理员时才加载
+          }
+        } else {
+          this.$message.error("获取管理员信息失败：" + res.msg);
+          this.$router.replace("/adminlogin");
+        }
+      });
+    } else {
+      this.$message.error("未找到登录用户，请重新登录");
+      this.$router.replace("/adminlogin");
+    }
   },
   methods: {
     updateUser() {

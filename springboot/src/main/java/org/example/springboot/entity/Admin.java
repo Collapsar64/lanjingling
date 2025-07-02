@@ -8,4 +8,7 @@ import lombok.EqualsAndHashCode;
 public class Admin extends Account{
     private Integer accountId;
     private String adminId;
+    private String loginId;
+    private String password;
+
 }

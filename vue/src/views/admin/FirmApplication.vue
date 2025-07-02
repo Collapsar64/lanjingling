@@ -6,13 +6,59 @@
         <el-tab-pane label="已审批" name="approved"></el-tab-pane>
       </el-tabs>
     </div>
+    <div class="search-bar" style="margin-bottom: 16px;">
+      <el-input
+          v-model="searchId"
+          placeholder="请输入ID查询"
+          style="width: 200px; margin-right: 8px;"
+          @keyup.enter.native="searchById"
+      ></el-input>
+      <el-button type="info" plain style="margin-left: 10px" @click="searchById">查询</el-button>
+      <el-button type="warning" plain style="margin-left: 10px" @click="clearSearch">重置</el-button>
+    </div>
+
 
     <div class="table">
       <el-table :data="tableData" stripe>
         <el-table-column prop="id" label="ID" align="center" width="80"></el-table-column>
         <el-table-column prop="firmName" label="企业名称" align="center"></el-table-column>
         <el-table-column prop="industry" label="行业" align="center"></el-table-column>
-        <el-table-column prop="code" label="信用代码" align="center"></el-table-column>
+        <el-table-column label="营业执照" align="center">
+          <template #default="scope">
+            <img
+                v-if="scope.row.businessLicense"
+                :src="scope.row.businessLicense"
+                alt="营业执照"
+                style="width: 100px; height: auto; cursor: pointer"
+                @click="handlePreview(scope.row.businessLicense)"
+            />
+            <span v-else>暂无</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="法人身份证正面" align="center">
+          <template #default="scope">
+            <img
+                v-if="scope.row.frontIdCard"
+                :src="scope.row.frontIdCard"
+                alt="法人身份证正面"
+                style="width: 100px; height: auto; cursor: pointer"
+                @click="handlePreview(scope.row.frontIdCard)"
+            />
+            <span v-else>暂无</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="法人身份证背面" align="center">
+          <template #default="scope">
+            <img
+                v-if="scope.row.backIdCard"
+                :src="scope.row.backIdCard"
+                alt="法人身份证背面"
+                style="width: 100px; height: auto; cursor: pointer"
+                @click="handlePreview(scope.row.backIdCard)"
+            />
+            <span v-else>暂无</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="status" label="状态" align="center"></el-table-column>
         <el-table-column prop="employerId" label="申请人ID" align="center"></el-table-column>
         <el-table-column prop="adminId" label="最后操作员ID" align="center"></el-table-column>
@@ -42,19 +88,17 @@ export default {
       activeTab: "pending",
       tableData: [],
       currentAdminId: null,
+      searchId: ""
     }
   },
   created() {
     let user = JSON.parse(localStorage.getItem("xm-user") || '{}');
-    console.log("本地用户：", user);
     let accountId = user?.accountId || null;  // 根据你的localStorage结构，如果是 user.accountId 就写 user.accountId
-    console.log("accountId:", accountId);
 
     if (accountId) {
       this.$request.get(`/admin/getByAccountId?accountId=${accountId}`).then(res => {
         if (res.code === '200') {
           this.currentAdminId = res.data.adminId;
-          console.log("获取到adminId:", this.currentAdminId);
         } else {
           this.$message.error("获取管理员信息失败：" + res.msg);
         }
@@ -150,6 +194,27 @@ export default {
               this.$message.error(res.msg);
             }
           });
+    },
+    searchById() {
+      if (!this.searchId) {
+        this.$message.warning("请输入ID");
+        return;
+      }
+      this.$request.get(`/firmApplication/get/${this.searchId}`)
+          .then(res => {
+            if (res.code === '200') {
+              this.tableData = res.data ? [res.data] : [];
+              if (!res.data) {
+                this.$message.info("未找到对应数据");
+              }
+            } else {
+              this.$message.error(res.msg);
+            }
+          });
+    },
+    clearSearch() {
+      this.searchId = "";
+      this.load();  // 重新加载所有数据
     }
   }
 }

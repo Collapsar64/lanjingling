@@ -7,7 +7,8 @@ public interface AdminService {
     Admin getByAdminId(Integer AccountId);
 
     Admin getByAccountId(Integer accountId);
+    Admin getByLoginId(String loginId);
 
-    String login(Account account);
+    String login(String loginId,String password);
 
 }

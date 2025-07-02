@@ -20,10 +20,29 @@
         SELECT
             a.admin_id AS adminId,
             a.account_id AS accountId,
-            acc.real_name AS realName
+            acc.real_name AS realName,
+            acc.password AS password,
+            acc.role AS role,
+            acc.phone AS phone,
+            acc.email AS email,
+            acc.created_at AS createdAt,
+            acc.updated_at AS updatedAt
         FROM admin a
                  LEFT JOIN account acc ON a.account_id = acc.account_id
         WHERE a.admin_id = #{adminId}
             LIMIT 1
     </select>
+
+    <select id="selectByLoginId" resultType="org.example.springboot.entity.Admin">
+        SELECT
+            a.admin_id AS adminId,
+            a.account_id AS accountId,
+            acc.real_name AS realName,
+            acc.password AS password
+        FROM admin a
+                 LEFT JOIN account acc ON a.account_id = acc.account_id
+        WHERE acc.phone = #{loginId}
+            LIMIT 1
+    </select>
+
 </mapper>

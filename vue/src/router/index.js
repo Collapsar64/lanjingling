@@ -49,7 +49,11 @@ const router = createRouter({
         },
       ]
     },
-
+    {
+      path: '/adminlogin',
+      name: 'adminLogin',
+      component: () => import('@/views/admin/AdminLogin.vue')
+    },
     {
       path: '/front',
       name: 'Front',
