@@ -11,11 +11,19 @@
           <input type="text" id="title" v-model="job.title" required class="form-control" />
         </div>
 
+        <!-- 修改：工作类型改为选择器 -->
         <div class="form-group">
           <label for="position">工作类型:</label>
-          <input type="text" id="position" v-model="job.position" required class="form-control" />
+          <div class="selector-wrapper">
+            <input type="text" id="position" v-model="job.position" readonly required class="form-control"
+                   @click="openPositionSelector" placeholder="点击选择工作类型"/>
+            <button type="button" class="selector-btn" @click="openPositionSelector">选择</button>
+          </div>
+          <GenericSelector ref="positionSelector" title="选择工作类型" :data="positionData"
+                           v-model="selectedPositionObj" @confirm="handlePositionConfirm"/>
         </div>
 
+        <!-- 薪资范围 -->
         <div class="form-row">
           <div class="form-group">
             <label for="salaryMin">最低薪资 (元):</label>
@@ -27,6 +35,7 @@
           </div>
         </div>
 
+        <!-- 年龄范围 -->
         <div class="form-row">
           <div class="form-group">
             <label for="ageMin">最低年龄:</label>
@@ -38,6 +47,7 @@
           </div>
         </div>
 
+        <!-- 经验要求 -->
         <div class="form-row">
           <div class="form-group">
             <label for="workExperienceRequired">工作经验要求 (年):</label>
@@ -49,16 +59,26 @@
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
+        <!-- 修改：省份和城市改为选择器 -->
+        <div class="form-group">
+
             <label for="province">工作省份:</label>
-            <input type="text" id="province" v-model="job.province" required class="form-control" />
+            <div class="selector-wrapper">
+              <input type="text" id="province" v-model="job.province" readonly required class="form-control"
+                     disabled placeholder="请先选择城市"/>
+            </div>
           </div>
+
           <div class="form-group">
             <label for="city">工作城市:</label>
-            <input type="text" id="city" v-model="job.city" required class="form-control" />
+            <div class="selector-wrapper">
+              <input type="text" id="city" v-model="job.city" readonly required class="form-control"
+                     @click="openCitySelector" placeholder="点击选择城市"/>
+              <button type="button" class="selector-btn" @click="openCitySelector">选择</button>
+            </div>
+            <GenericSelector ref="citySelector" title="选择城市" :data="cityData"
+                             v-model="selectedCityObj" @confirm="handleCityConfirm"/>
           </div>
-        </div>
 
         <div class="form-group">
           <label for="workAddress">工作地址:</label>
@@ -120,10 +140,14 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { getCurrentInstance } from 'vue';
+import GenericSelector from "@/components/GenericSelector.vue";
 
 export default {
+  components: {
+    GenericSelector
+  },
   setup() {
     const { proxy } = getCurrentInstance();
 
@@ -142,6 +166,7 @@ export default {
       ageMin: null,
       ageMax: null,
       probationPeriod: null,
+
       position: '',
       deadline: '',
       education1: '',
@@ -152,6 +177,15 @@ export default {
     const errorMessage = ref('');
     const successMessage = ref('');
 
+    // 选择器相关数据
+    const provinceData = ref({});
+    const positionData = ref({});
+    const citySelector = ref(null);
+
+    const selectedProvinceObj = ref({});
+    const selectedPositionObj = ref({});
+    const selectedCityObj = ref({});
+
     // 获取雇主ID
     const fetchEmployerId = () => {
       const user = JSON.parse(localStorage.getItem("xm-user") || '{}');
@@ -161,10 +195,60 @@ export default {
       return user.employerId;
     };
 
-    // 在组件挂载时获取雇主ID
+    // 打开选择器方法
+
+
+    const openPositionSelector = () => {
+      proxy.$refs.positionSelector?.open();
+    };
+    const openCitySelector = () => {
+      if (citySelector.value) {
+        citySelector.value.open();
+      }
+    };
+
+
+    // 处理选择器确认事件
+
+
+    const handlePositionConfirm = (position) => {
+      job.value.position = position.secondary;
+    };
+
+    // 修改城市选择确认处理函数
+    // 处理城市选择确认事件
+    const handleCityConfirm = (city) => {
+      job.value.city = city.secondary;
+      job.value.province = city.primary; // 自动设置省份
+    };
+    // 从后端获取数据
+    const fetchData = async () => {
+      try {
+        // 获取省份数据
+        const provinceRes = await proxy.$request.get('/province/categoryMap');
+        if (provinceRes.code === '200') {
+          provinceData.value = provinceRes.data;
+        }
+
+        // 获取职位数据
+        const positionRes = await proxy.$request.get('/industry/categoryMap');
+        if (positionRes.code === '200') {
+          positionData.value = positionRes.data;
+        }
+      } catch (error) {
+        console.error('获取数据出错:', error);
+        errorMessage.value = '获取数据失败，请刷新重试';
+      }
+    };
+
+    // 计算城市数据（根据选择的省份）
+    const cityData = computed(() => provinceData.value);
+
+    // 在组件挂载时获取数据
     onMounted(() => {
       try {
         job.value.employerId = fetchEmployerId();
+        fetchData();
       } catch (error) {
         errorMessage.value = error.message;
         console.error('获取雇主ID出错:', error);
@@ -221,13 +305,29 @@ export default {
       job,
       errorMessage,
       successMessage,
-      submitForm
+      submitForm,
+      provinceData,
+      positionData,
+      cityData,
+      citySelector,
+      selectedProvinceObj,
+      selectedPositionObj,
+      selectedCityObj,
+
+      openPositionSelector,
+      openCitySelector,
+
+      handlePositionConfirm,
+      handleCityConfirm,
+
+
     };
   }
 };
 </script>
 
 <style scoped>
+/* 原有样式保留 */
 .app-container {
   display: flex;
   flex-direction: column;
@@ -328,7 +428,32 @@ textarea.form-control {
   color: #10b981;
   font-weight: bold;
 }
+/* 新增选择器样式 */
+.selector-wrapper {
+  position: relative;
+  display: flex;
+}
+
+.selector-wrapper .form-control {
+  flex: 1;
+}
+
+.selector-btn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 0 6px 6px 0;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.selector-btn:hover {
+  background: #2563eb;
+}
+
+.selector-btn:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
+}
 </style>
-
-
-
