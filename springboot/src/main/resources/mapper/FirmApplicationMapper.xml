@@ -65,7 +65,7 @@
             <if test="status != null">status = #{status},</if>
             <if test="employerId != null">employer_id = #{employerId},</if>
             <if test="code != null">code = #{code},</if>
-            <if test="amdinId != null">admin_id = #{adminId},</if>
+            <if test="adminId != null">admin_id = #{adminId},</if>
         </set>
         WHERE id = #{id}
     </update>

@@ -20,4 +20,6 @@ public class FirmApplication {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    private Integer adminId;
 }
