@@ -17,8 +17,8 @@
     </resultMap>
 
     <insert id="add" useGeneratedKeys="true" keyProperty="firmId">
-        INSERT INTO firm (firm_name, logo_url, type, address, phone, industry, introduction)
-        VALUES (#{firmName}, #{logoUrl}, #{type}, #{address}, #{phone}, #{industry}, #{introduction})
+        INSERT INTO firm (firm_id, firm_name, logo_url, type, address, phone, industry, introduction)
+        VALUES (#{firmId},#{firmName}, #{logoUrl}, #{type}, #{address}, #{phone}, #{industry}, #{introduction})
     </insert>
 
     <delete id="deleteByFirmId">

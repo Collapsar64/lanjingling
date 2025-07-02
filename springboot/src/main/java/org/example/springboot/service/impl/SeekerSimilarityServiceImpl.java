@@ -42,7 +42,7 @@ public class SeekerSimilarityServiceImpl implements SeekerSimilarityService {
         // 1. 地区特征 (one-hot编码)
         vector.put("region_" + seeker.getExpectedCity(), 1.0);
 
-        // 2. 行业特征 (根据偏好和行为加权)
+        // 2. 期望行业
         vector.put("industry_" + seeker.getExpectedIndustry(), 1.0);
 
         // 3. 年龄特征 (归一化到0-1)

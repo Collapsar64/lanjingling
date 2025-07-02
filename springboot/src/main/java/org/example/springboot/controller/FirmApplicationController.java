@@ -59,10 +59,10 @@ public class FirmApplicationController {
     }
 
     @PutMapping("/setStatus")
-    public Result setStatus(Integer id, FirmApplicationStatus status){
-        if(id == null || status == null)
+    public Result setStatus(Integer id, FirmApplicationStatus status, Integer adminId){
+        if(id == null || status == null || adminId == null)
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
-        firmApplicationService.setStatus(id, status);
+        firmApplicationService.setStatus(id, status, adminId);
         return Result.success();
     }
 }
