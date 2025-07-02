@@ -6,11 +6,10 @@
       </header>
 
       <form @submit.prevent="updateCompanyInfo" class="company-form">
-        <!-- Logo上传区域（已修复v-if/v-else问题） -->
+        <!-- Logo上传区域 -->
         <div class="form-group logo-upload">
           <label>公司Logo:</label>
           <div class="logo-container">
-            <!-- 添加了v-if条件判断 -->
             <img
                 v-if="company.logoUrl"
                 :src="company.logoUrl"
@@ -51,7 +50,18 @@
 
         <div class="form-group">
           <label for="type">公司类型:</label>
-          <input type="text" id="type" v-model="company.type" required class="form-control" />
+          <input type="text" id="type" v-model="company.type" readonly required class="form-control" />
+          <select id="type" v-model="company.type" required class="form-control">
+            <option value="" disabled selected>请选择公司类型</option>
+            <option value="国有企业">国有企业</option>
+            <option value="政府机关">政府机关</option>
+            <option value="国内上市公司">国内上市公司</option>
+            <option value="事业单位">事业单位</option>
+            <option value="私营-民营企业">私营-民营企业</option>
+            <option value="中外合资">中外合资</option>
+            <option value="外商独办">外商独办</option>
+            <option value="其他">其他</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -64,9 +74,14 @@
           <input type="text" id="phone" v-model="company.phone" required class="form-control" />
         </div>
 
+        <!-- 修改：所属行业改为选择器 -->
         <div class="form-group">
           <label for="industry">所属行业:</label>
-          <input type="text" id="industry" v-model="company.industry" required class="form-control" />
+          <input type="text" id="industry" v-model="company.industry" readonly required class="form-control" />
+          <select id="industry" v-model="company.industry" required class="form-control">
+            <option value="" disabled selected>请选择所属行业</option>
+            <option v-for="(industries, key) in industryData" :key="key" :value="key">{{ key }}</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -113,6 +128,9 @@ export default {
     const successMessage = ref('');
     const logoInput = ref(null);
 
+    // 选择器相关数据
+    const industryData = ref({});
+
     // 获取雇主ID
     const fetchEmployerId = () => {
       const user = JSON.parse(localStorage.getItem("xm-user") || '{}');
@@ -151,6 +169,20 @@ export default {
         errorMessage.value = error.message;
         console.error('获取公司信息出错:', error);
         return null;
+      }
+    };
+
+    // 获取行业数据
+    const fetchIndustryData = async () => {
+      try {
+        const res = await proxy.$request.get('/industry/categoryMap');
+        if (res.code === '200') {
+          industryData.value = res.data;
+        } else {
+          throw new Error(res.msg || '获取行业数据失败');
+        }
+      } catch (error) {
+        console.error('获取行业数据出错:', error);
       }
     };
 
@@ -252,9 +284,10 @@ export default {
       successMessage.value = 'Logo已移除';
     };
 
-    // 在组件挂载时初始化公司信息
+    // 在组件挂载时初始化数据
     onMounted(() => {
       initializeCompanyInfo();
+      fetchIndustryData();
     });
 
     return {
@@ -262,6 +295,7 @@ export default {
       errorMessage,
       successMessage,
       logoInput,
+      industryData,
       updateCompanyInfo,
       triggerFileInput,
       handleLogoUpload,
@@ -271,7 +305,11 @@ export default {
 };
 </script>
 
+
+
+
 <style scoped>
+/* 原有样式保留 */
 .app-container {
   display: flex;
   flex-direction: column;
@@ -439,5 +477,29 @@ textarea.form-control {
   background: #ecfdf5;
   border-radius: 6px;
   text-align: center;
+}
+
+/* 新增选择器样式 */
+.selector-wrapper {
+  position: relative;
+  display: flex;
+}
+
+.selector-wrapper .form-control {
+  flex: 1;
+}
+
+.selector-btn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 0 6px 6px 0;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.selector-btn:hover {
+  background: #2563eb;
 }
 </style>
