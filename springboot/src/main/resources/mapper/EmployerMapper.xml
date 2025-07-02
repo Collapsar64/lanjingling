@@ -6,7 +6,7 @@
 
     <!-- 通用字段抽取 -->
     <sql id="Account_Fields">
-        a.account_id AS a_account_id,
+        a.account_id,
         a.real_name,
         a.avatar_url,
         a.password,
@@ -32,9 +32,11 @@
     <select id="selectByEmployerId" resultMap="EmployerResultMap">
         SELECT
         <include refid="Account_Fields"/>,
-        <include refid="Employer_Fields"/>
+        <include refid="Employer_Fields"/>,
+        f.firm_name AS firm_name
         FROM employer e
         JOIN account a ON e.account_id = a.account_id
+        LEFT JOIN firm f ON e.firm_id = f.firm_id
         WHERE e.employer_id = #{employerId}
     </select>
 
@@ -42,9 +44,11 @@
     <select id="selectByLoginId" resultMap="EmployerResultMap">
         SELECT
         <include refid="Account_Fields"/>,
-        <include refid="Employer_Fields"/>
+        <include refid="Employer_Fields"/>,
+        f.firm_name AS firm_name
         FROM employer e
         JOIN account a ON e.account_id = a.account_id
+        LEFT JOIN firm f ON e.firm_id = f.firm_id
         WHERE e.login_id = #{loginId}
     </select>
 
@@ -62,11 +66,12 @@
     <select id="selectByCondition" parameterType="org.example.springboot.entity.Employer" resultMap="EmployerResultMap">
         SELECT
         <include refid="Account_Fields"/>,
-        <include refid="Employer_Fields"/>
+        <include refid="Employer_Fields"/>,
+        f.firm_name AS firm_name
         FROM employer e
         JOIN account a ON e.account_id = a.account_id
+        LEFT JOIN firm f ON e.firm_id = f.firm_id
         <where>
-            <!-- Employer表条件 -->
             <if test="employerId != null">
                 AND e.employer_id = #{employerId}
             </if>
@@ -82,10 +87,6 @@
             <if test="firmId != null">
                 AND e.firm_id = #{firmId}
             </if>
-<!--            employer表里应无该项-->
-<!--            <if test="firmName != null and firmName != ''">-->
-<!--                AND e.firm_name LIKE CONCAT('%', #{firmName}, '%')-->
-<!--            </if>-->
             <if test="position != null and position != ''">
                 AND e.position LIKE CONCAT('%', #{position}, '%')
             </if>
@@ -95,9 +96,6 @@
             <if test="status != null">
                 AND e.status = #{status}
             </if>
-
-
-            <!-- Account表条件 -->
             <if test="realName != null and realName != ''">
                 AND a.real_name LIKE CONCAT('%', #{realName}, '%')
             </if>
@@ -113,10 +111,10 @@
             <if test="createdAt != null">
                 AND a.created_at >= #{createdAt}
             </if>
-
         </where>
-        ORDER BY e.employer_id DESC
+        ORDER BY e.employer_id ASC
     </select>
+
 
     <!-- 插入雇主记录 -->
     <insert id="insert" parameterType="org.example.springboot.entity.Employer"
@@ -145,7 +143,7 @@
     <resultMap id="EmployerResultMap" type="org.example.springboot.entity.Employer">
         <!-- Employer 字段 -->
         <id     property="employerId" column="employer_id"/>
-        <result property="accountId"  column="account_id"/>
+        <result property="accountId" column="e_account_id"/>
         <result property="loginId"    column="login_id"/>
         <result property="gender"     column="gender"/>
         <result property="firmId"     column="firm_id"/>

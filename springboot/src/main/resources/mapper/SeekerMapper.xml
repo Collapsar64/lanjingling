@@ -161,7 +161,7 @@
                 AND a.role = #{role}
             </if>
         </where>
-        ORDER BY s.seeker_id DESC
+        ORDER BY s.seeker_id ASC
     </select>
 
     <!-- 结果映射：处理继承关系和枚举类型 -->

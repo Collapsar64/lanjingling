@@ -22,6 +22,29 @@ const router = createRouter({
       component: HomeView,
     },
     {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('../views/admin/Home.vue'),
+      children: [
+        {
+          path: 'seekermanage',
+          name: 'Seeker',
+          component: () => import('@/views/admin/SeekerManage.vue')
+        },
+        {
+          path: 'employermanage',
+          name: 'Employer',
+          component: () => import('@/views/admin/EmployerManage.vue')
+        },
+        {
+          path: 'firmmanage',
+          name: 'Firm',
+          component: () => import('@/views/admin/FirmManage.vue')
+        },
+      ]
+    },
+
+    {
       path: '/front',
       name: 'Front',
       component: () => import('../views/FrontView.vue'),

@@ -41,7 +41,7 @@ public class SeekerController {
     }
 
     @GetMapping("/page")
-    public Result page(Seeker seeker, Integer pageNum, Integer pageSize) {
+    public Result page(Seeker seeker,  @RequestParam(defaultValue = "1") Integer pageNum, @RequestParam(defaultValue = "10") Integer pageSize) {
         if (pageNum == null || pageSize == null) {
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         }
