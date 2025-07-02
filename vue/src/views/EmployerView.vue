@@ -50,7 +50,7 @@
           </el-submenu>
           <el-submenu index="user">
             <el-menu-item index="/employer/staff">员工管理</el-menu-item>
-            <el-menu-item index="/employer/staff">入职申请</el-menu-item>
+            <el-menu-item index="/employer/staff/application">入职申请</el-menu-item>
           </el-submenu>
 
 <!--          <el-submenu index="user">-->
