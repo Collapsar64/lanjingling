@@ -8,7 +8,7 @@
     <sql id="Base_Column_List">
         id, firm_name, industry, business_license,
         front_id_card, back_id_card, status, employer_id, code,
-        created_at, updated_at
+        created_at, updated_at, admin_id
     </sql>
 
     <!-- 查询所有（直接使用实体类接收） -->
@@ -65,6 +65,7 @@
             <if test="status != null">status = #{status},</if>
             <if test="employerId != null">employer_id = #{employerId},</if>
             <if test="code != null">code = #{code},</if>
+            <if test="adminId != null">admin_id = #{adminId},</if>
         </set>
         WHERE id = #{id}
     </update>
