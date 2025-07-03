@@ -128,10 +128,13 @@ export default {
     approve(row) {
       this.$confirm(`确定通过企业 [${row.firmName}] 的申请吗？`, "提示", {type: "warning"})
           .then(() => {
-            console.log("<传入的管理员id",this.currentAdminId);
             this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=PASSED&adminId=${this.currentAdminId}`)
                 .then(res => {
                   if (res.code === '200') {
+                    // 更新employer状态为treated
+                    this.updateEmployerStatus(row.employerId, 'treated');
+
+                    // 录入公司表
                     this.$request.post('/firm/add', {
                       firmId: row.id,
                       firmName: row.firmName,
@@ -156,6 +159,7 @@ export default {
             this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=REJECTED&adminId=${this.currentAdminId}`)
                 .then(res => {
                   if (res.code === '200') {
+                    this.updateEmployerStatus(row.employerId, 'treated');
                     this.$message.success("已拒绝");
                     this.load();
                   } else {
@@ -188,6 +192,7 @@ export default {
       this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=SENT&adminId=${this.currentAdminId}`)
           .then(res => {
             if (res.code === '200') {
+              this.updateEmployerStatus(row.employerId, 'untreated');
               this.$message.success("已改回待审批");
               this.load();
             } else {
@@ -215,6 +220,17 @@ export default {
     clearSearch() {
       this.searchId = "";
       this.load();  // 重新加载所有数据
+    },
+    updateEmployerStatus(employerId, status) {
+      console.log("传入：",employerId,status);
+      this.$request.put('/employer/update', {
+        employerId: employerId,
+        status: status.toUpperCase()
+      }).then(res => {
+        if (res.code !== '200') {
+          this.$message.error("更新申请人状态失败：" + res.msg);
+        }
+      });
     }
   }
 }
