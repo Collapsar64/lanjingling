@@ -1,297 +1,343 @@
 <template>
-    <div class="content-container" style="width: 80%">
-      <div class="content" >
-        <!-- 基础信息 -->
-        <section class="section">
-          <div class="section-title">基础信息</div>
-          <div class="basic-info">
-            <div class="avatar-container" @mouseenter="hoverAvatar = true" @mouseleave="hoverAvatar = false">
-              <img
-                  class="photo"
-                  :src="seekerInfo.avatarUrl || 'https://via.placeholder.com/80'"
-                  alt="个人照片"
-                  :style="{ filter: hoverAvatar ? 'blur(2px)' : 'none' }"
-              />
-              <button v-if="hoverAvatar" class="upload-avatar-btn" @click="triggerAvatarUpload">修改头像</button>
-              <input type="file" ref="avatarInput" style="display:none" accept="image/png" @change="handleAvatarUpload" />
-            </div>
-            <div class="info">
-              <div class="name" style="font-size: 25px">
-                <template v-if="isDescriptionEditing" >
-                  姓名：<el-input  v-model="seekerInfo.realName" style="width: 200px"/>
-                </template>
-                <template v-else>
-                  {{ seekerInfo.realName }}
-                </template>
-              </div>
-
-              <div class="details">
-                <template v-if="isDescriptionEditing">
-                  性别：<el-input v-model="seekerInfo.gender" style="width: 60px" />
-                  年龄：<el-input v-model.number="seekerInfo.age" style="width: 60px; margin-left: 20px" />
-                </template>
-                <template v-else>
-                  <span>性别：{{ seekerInfo.gender }}</span>
-                  <span style="margin-left: 20px">年龄：{{ seekerInfo.age }}岁</span>
-                </template>
-              </div>
-
-              <div class="details">
-                <template v-if="isDescriptionEditing">
-                  所在地：<el-input v-model="seekerInfo.currentCity" style="width: 100px" />
-                  工作经验：<el-input v-model.number="seekerInfo.workExperience" style="width: 60px; margin-left: 20px" />
-                  学历：<el-input v-model="seekerInfo.education" style="width: 80px; margin-left: 20px" />
-                </template>
-                <template v-else>
-                  <span>所在地：{{ seekerInfo.currentCity }}</span>
-                  <span style="margin-left: 20px">工作经验：{{ seekerInfo.workExperience }}年</span>
-                  <span style="margin-left: 20px">学历：{{ seekerInfo.education }}</span>
-                </template>
-              </div>
-
-              <div class="contact">
-                <template v-if="isDescriptionEditing">
-                  <div>联系电话：<el-input v-model="seekerInfo.phone" style="width: 180px" /></div>
-                  <div>邮箱：<el-input v-model="seekerInfo.email" style="width: 220px; margin-top: 5px" /></div>
-                </template>
-                <template v-else>
-                  <div>联系电话：{{ seekerInfo.phone }}</div>
-                  <div>邮箱：{{ seekerInfo.email }}</div>
-                </template>
-              </div>
-            </div>
-
-            <div class="actions">
-              <template v-if="!isDescriptionEditing">
-                <button class="edit-btn" @click="startDescriptionEdit()">编辑</button>
+  <div class="content-container" style="width: 80%">
+    <div class="content" >
+      <!-- 基础信息 -->
+      <section class="section">
+        <div class="section-title">基础信息</div>
+        <div class="basic-info">
+          <div class="avatar-container" @mouseenter="hoverAvatar = true" @mouseleave="hoverAvatar = false">
+            <img
+                class="photo"
+                :src="seekerInfo.avatarUrl || 'https://via.placeholder.com/80'"
+                alt="个人照片"
+                :style="{ filter: hoverAvatar ? 'blur(2px)' : 'none' }"
+            />
+            <button v-if="hoverAvatar" class="upload-avatar-btn" @click="triggerAvatarUpload">修改头像</button>
+            <input type="file" ref="avatarInput" style="display:none" accept="image/png" @change="handleAvatarUpload" />
+          </div>
+          <div class="info">
+            <div class="name" style="font-size: 25px">
+              <template v-if="isDescriptionEditing" >
+                姓名：<el-input  v-model="seekerInfo.realName" style="width: 200px"/>
               </template>
               <template v-else>
-                <el-button type="success" plain class="save-btn" @click="saveBaseEdit">保存</el-button>
-                <el-button type="danger" plain class="cancel-btn" @click="cancelDescriptionEdit()">取消</el-button>
+                {{ seekerInfo.realName }}
+              </template>
+            </div>
+
+            <div class="details">
+              <template v-if="isDescriptionEditing">
+                性别：<el-input v-model="seekerInfo.gender" style="width: 60px" />
+                年龄：<el-input v-model.number="seekerInfo.age" style="width: 60px; margin-left: 20px" />
+              </template>
+              <template v-else>
+                <span>性别：{{ seekerInfo.gender }}</span>
+                <span style="margin-left: 20px">年龄：{{ seekerInfo.age }}岁</span>
+              </template>
+            </div>
+
+            <div class="details">
+              <template v-if="isDescriptionEditing">
+                所在地：<el-input v-model="seekerInfo.currentCity" style="width: 100px" />
+                工作经验：<el-input v-model.number="seekerInfo.workExperience" style="width: 60px; margin-left: 20px" />
+                学历：<el-input v-model="seekerInfo.education" style="width: 80px; margin-left: 20px" />
+              </template>
+              <template v-else>
+                <span>所在地：{{ seekerInfo.currentCity }}</span>
+                <span style="margin-left: 20px">工作经验：{{ seekerInfo.workExperience }}年</span>
+                <span style="margin-left: 20px">学历：{{ seekerInfo.education }}</span>
+              </template>
+            </div>
+
+            <div class="contact">
+              <template v-if="isDescriptionEditing">
+                <div>联系电话：<el-input v-model="seekerInfo.phone" style="width: 180px" /></div>
+                <div>邮箱：<el-input v-model="seekerInfo.email" style="width: 220px; margin-top: 5px" /></div>
+              </template>
+              <template v-else>
+                <div>联系电话：{{ seekerInfo.phone }}</div>
+                <div>邮箱：{{ seekerInfo.email }}</div>
               </template>
             </div>
           </div>
-        </section>
 
-        <!-- 优势介绍 -->
-        <section class="section">
-          <div class="section-header">
-            <div class="section-title">优势介绍</div>
-          </div>
-          <div class="line-with-edit">
-            <template v-if="isIntroductionEditing">
-              <el-input
-                  type="textarea"
-                  :rows="2"
-                  placeholder="请输入内容"
-                  v-model="introductio">
-              </el-input>
+          <div class="actions">
+            <template v-if="!isDescriptionEditing">
+              <button class="edit-btn" @click="startDescriptionEdit()">编辑</button>
             </template>
             <template v-else>
-              <div class="textarea-box">{{ introduction }}</div>
+              <el-button type="success" plain class="save-btn" @click="saveBaseEdit">保存</el-button>
+              <el-button type="danger" plain class="cancel-btn" @click="cancelDescriptionEdit()">取消</el-button>
             </template>
-            <div>
-              <template v-if="!isIntroductionEditing">
-                <button class="edit-btn" @click="startIntroductionEdit">编辑</button>
-              </template>
+          </div>
+        </div>
+      </section>
 
-            </div>
-          </div>
-          <div v-if="isIntroductionEditing" style="display: flex; gap: 10px; margin-top: 10px">
-            <el-button type="success" plain class="save-btn" @click="saveIntroductionEdit">保存</el-button>
-            <el-button type="danger" plain class="cancel-btn" @click="cancelIntroductionEdit">取消</el-button>
-          </div>
-        </section>
+      <!-- 优势介绍 -->
+      <section class="section">
+        <div class="section-header">
+          <div class="section-title">优势介绍</div>
+        </div>
+        <div class="line-with-edit">
+          <template v-if="isIntroductionEditing">
+            <el-input
+                type="textarea"
+                :rows="2"
+                placeholder="请输入内容"
+                v-model="introductio">
+            </el-input>
+          </template>
+          <template v-else>
+            <div class="textarea-box">{{ introduction }}</div>
+          </template>
+          <div>
+            <template v-if="!isIntroductionEditing">
+              <button class="edit-btn" @click="startIntroductionEdit">编辑</button>
+            </template>
 
-        <!-- 求职期望 -->
-        <section class="section">
-          <div class="section-header">
-            <div class="section-title">求职期望</div>
           </div>
-          <div class="line-with-edit expectation">
-            <div class="line-wrap">
-              <div class="line">
-                <label>行业：</label>
-                <template v-if="isExpectationEditing">
-                  <el-input v-model="expectedInfo.industry" />
-                </template>
-                <template v-else>
-                  <div class="textarea-box">{{ expectedInfo.industry }}</div>
-                </template>
-              </div>
-              <div class="line">
-                <label>地区：</label>
-                <template v-if="isExpectationEditing">
-                  <el-input v-model="expectedInfo.city" />
-                </template>
-                <template v-else>
-                  <div class="textarea-box">{{ expectedInfo.city }}</div>
-                </template>
-              </div>
-              <div class="line">
-                <label>月薪：</label>
-                <template v-if="isExpectationEditing">
-                  <el-input v-model.number="expectedInfo.salaryMin" style="width: 80px;" /> 千元/月 ~
-                  <el-input v-model.number="expectedInfo.salaryMax" style="width: 80px;" /> 千元/月
-                </template>
-                <template v-else>
-                  <div class="textarea-box">{{ expectedInfo.salaryMin }}</div>千元/月 ~
-                  <div class="textarea-box">{{ expectedInfo.salaryMax }}</div>千元/月
-                </template>
-              </div>
-            </div>
-            <div>
-              <template v-if="!isExpectationEditing">
-                <button class="edit-btn" @click="startExpectationEdit">编辑</button>
+        </div>
+        <div v-if="isIntroductionEditing" style="display: flex; gap: 10px; margin-top: 10px">
+          <el-button type="success" plain class="save-btn" @click="saveIntroductionEdit">保存</el-button>
+          <el-button type="danger" plain class="cancel-btn" @click="cancelIntroductionEdit">取消</el-button>
+        </div>
+      </section>
+
+      <!-- 求职期望 -->
+      <section class="section">
+        <div class="section-header">
+          <div class="section-title">求职期望</div>
+        </div>
+        <div class="line-with-edit expectation">
+          <div class="line-wrap">
+
+            <!-- 行业 -->
+            <div class="line">
+              <label>行业：</label>
+              <template v-if="isExpectationEditing">
+                <el-select v-model="expectedInfo.industry" placeholder="请选择行业" style="width: 200px;">
+                  <el-option
+                      :key="null"
+                      :label="'请选择'"
+                      :value="null"
+                  />
+                  <el-option
+                      v-for="(positions, category) in industryOptions"
+                      :key="category"
+                      :label="category"
+                      :value="category"
+                  ></el-option>
+                </el-select>
               </template>
               <template v-else>
-                <el-button type="success" plain class="save-btn" @click="saveExpectedEdit">保存</el-button>
-                <el-button type="danger" plain class="cancel-btn" @click="cancelExpectationEdit">取消</el-button>
+                <div class="textarea-box">{{ expectedInfo.industry }}</div>
+              </template>
+            </div>
+
+            <!-- 地区 -->
+            <div class="line">
+              <label>地区：</label>
+              <template v-if="isExpectationEditing">
+                <el-select v-model="expectedInfo.province" placeholder="请选择省份" style="width: 150px;" @change="handleProvinceChange">
+                  <el-option
+                      :key="null"
+                      :label="'请选择'"
+                      :value="null"
+                  />
+                  <el-option
+                      v-for="(cities, province) in cityOptions"
+                      :key="province"
+                      :label="province"
+                      :value="province"
+                  ></el-option>
+                </el-select>
+                <el-select v-model="expectedInfo.city" placeholder="请选择城市" style="width: 150px;" v-if="expectedInfo.province">
+                  <el-option
+                      :key="null"
+                      :label="'请选择'"
+                      :value="null"
+                  />
+                  <el-option
+                      v-for="city in filteredCities"
+                      :key="city"
+                      :label="city"
+                      :value="city"
+                  ></el-option>
+                </el-select>
+              </template>
+              <template v-else>
+                <div class="textarea-box">{{ expectedInfo.province }} - {{ expectedInfo.city }}</div>
+              </template>
+            </div>
+
+            <!-- 月薪 -->
+            <div class="line">
+              <label>月薪：</label>
+              <template v-if="isExpectationEditing">
+                <el-input v-model.number="expectedInfo.salaryMin" style="width: 80px;" /> 千元/月 ~
+                <el-input v-model.number="expectedInfo.salaryMax" style="width: 80px;" /> 千元/月
+              </template>
+              <template v-else>
+                <div class="textarea-box">{{ expectedInfo.salaryMin }}</div>千元/月 ~
+                <div class="textarea-box">{{ expectedInfo.salaryMax }}</div>千元/月
               </template>
             </div>
           </div>
-        </section>
+
+          <!-- 编辑按钮 -->
+          <div>
+            <template v-if="!isExpectationEditing">
+              <button class="edit-btn" @click="startExpectationEdit">编辑</button>
+            </template>
+            <template v-else>
+              <el-button type="success" plain class="save-btn" @click="saveExpectedEdit">保存</el-button>
+              <el-button type="danger" plain class="cancel-btn" @click="cancelExpectationEdit">取消</el-button>
+            </template>
+          </div>
+        </div>
+      </section>
 
 
-        <!-- 工作经历 -->
-        <section class="section">
-          <div class="section-title">工作经历</div>
 
-          <div v-if="workInfoList.length">
-            <div
-                v-for="(exp, index) in workInfoList"
-                :key="exp.experienceId"
-                class="experience exp-box"
-            >
-              <div class="exp-header exp-header-dark" style="background: #2c3e90">
-                <div class="exp-title">
-                  <template v-if="editingWorkIndex === index">
-                    <el-input v-model="exp.firmName" placeholder="公司名称" style="width: 120px" />
-                    -
-                    <el-input v-model="exp.position" placeholder="职位" style="width: 100px" />
-                  </template>
-                  <template v-else>
-                    {{ exp.firmName }} - {{ exp.position }}
-                  </template>
-                </div>
-                <div class="actions">
-                  <template v-if="editingWorkIndex === index">
-                    <el-button type="success" plain class="save-btn" @click="saveEditWork(index)">保存</el-button>
-                    <el-button type="danger" plain class="cancel-btn" @click="cancelEditWork">取消</el-button>
-                  </template>
-                  <template v-else>
-                    <button class="edit-btn" @click="startEditWork(index)">编辑</button>
-                    <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteWork(index)" style="background: #ff1e00">×</el-button>
-                  </template>
-                </div>
+      <!-- 工作经历 -->
+      <section class="section">
+        <div class="section-title">工作经历</div>
+
+        <div v-if="workInfoList.length">
+          <div
+              v-for="(exp, index) in workInfoList"
+              :key="exp.experienceId"
+              class="experience exp-box"
+          >
+            <div class="exp-header exp-header-dark" style="background: #2c3e90">
+              <div class="exp-title">
+                <template v-if="editingWorkIndex === index">
+                  <el-input v-model="exp.firmName" placeholder="公司名称" style="width: 120px" />
+                  -
+                  <el-input v-model="exp.position" placeholder="职位" style="width: 100px" />
+                </template>
+                <template v-else>
+                  {{ exp.firmName }} - {{ exp.position }}
+                </template>
               </div>
-              <div class="exp-content-light">
-                <div class="exp-content-text">
-                  <template v-if="editingWorkIndex === index">
-                    描述:
-                    <el-input
-                        type="textarea"
-                        :rows="2"
-                        placeholder="请输入内容"
-                        v-model="exp.description">
-                    </el-input>
-                    时间:
-                    <el-input v-model="exp.startDate" type="date" />
-                    -
-                    <el-input v-model="exp.endDate" type="date" />
-                  </template>
-                  <template v-else>
-                    描述: {{ exp.description || '无' }}<br/>
-                    时间: {{ exp.startDate || '未填写' }} - {{ exp.endDate || '未填写' }}
-                  </template>
-                </div>
+              <div class="actions">
+                <template v-if="editingWorkIndex === index">
+                  <el-button type="success" plain class="save-btn" @click="saveEditWork(index)">保存</el-button>
+                  <el-button type="danger" plain class="cancel-btn" @click="cancelEditWork">取消</el-button>
+                </template>
+                <template v-else>
+                  <button class="edit-btn" @click="startEditWork(index)">编辑</button>
+                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteWork(index)" style="background: #ff1e00">×</el-button>
+                </template>
+              </div>
+            </div>
+            <div class="exp-content-light">
+              <div class="exp-content-text">
+                <template v-if="editingWorkIndex === index">
+                  描述:
+                  <el-input
+                      type="textarea"
+                      :rows="2"
+                      placeholder="请输入内容"
+                      v-model="exp.description">
+                  </el-input>
+                  时间:
+                  <el-input v-model="exp.startDate" type="date" />
+                  -
+                  <el-input v-model="exp.endDate" type="date" />
+                </template>
+                <template v-else>
+                  描述: {{ exp.description || '无' }}<br/>
+                  时间: {{ exp.startDate || '未填写' }} - {{ exp.endDate || '未填写' }}
+                </template>
               </div>
             </div>
           </div>
-          <div v-else>暂无工作经历</div>
+        </div>
+        <div v-else>暂无工作经历</div>
 
-          <el-button type="primary" plain class="add-btn" style="margin-top: 10px" @click="addWorkExp">+</el-button>
-        </section>
+        <el-button type="primary" plain class="add-btn" style="margin-top: 10px" @click="addWorkExp">+</el-button>
+      </section>
 
-        <!-- 教育经历 -->
-        <section class="section">
-          <div class="section-title">教育经历</div>
-          <div v-if="eduInfoList.length">
-            <div v-for="(edu, index) in eduInfoList" :key="edu.educationId" class="education edu-box">
-              <div class="edu-header edu-header-light" style="background: #2c3e90">
-                <div class="edu-title">
-                  <template v-if="editingEduIndex === index">
-                    <select v-model="edu.degree" style="margin-right: 20px">
-                      <option value="小学">小学</option>
-                      <option value="初级中学">初级中学</option>
-                      <option value="高级中学">高级中学</option>
-                      <option value="大学专科">大学专科</option>
-                      <option value="大学本科">大学本科</option>
-                      <option value="硕士研究生">硕士研究生</option>
-                      <option value="博士研究生">博士研究生</option>
-                      <option value="其他">其他</option>
-                    </select>
-                    <el-input v-model="edu.schoolName" placeholder="学校" style="width: 120px" />
-                    <template v-if="showMajor(edu.degree)">
-                      -
-                      <el-input v-model="edu.major" placeholder="专业" style="width: 100px" />
-                    </template>
-                  </template>
-                  <template v-else>
-                    <span style="margin-right: 20px">{{ edu.degree }}</span>{{ edu.schoolName }}
-                    <template v-if="showMajor(edu.degree)"> - {{ edu.major }}</template>
-                  </template>
-                </div>
-                <div class="actions">
-                  <template v-if="editingEduIndex === index">
-                    <el-button type="success" plain class="save-btn" @click="saveEditEdu(index)">保存</el-button>
-                    <el-button type="danger" plain class="cancel-btn" @click="cancelEditEdu" >取消</el-button>
-                  </template>
-                  <template v-else>
-                    <button class="edit-btn" @click="startEditEdu(index)">编辑</button>
-                    <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteEdu(index)" style="background: #ff1e00">×</el-button>
-                  </template>
-                </div>
-              </div>
-              <div class="exp-content-light">
-                <div class="exp-content-text">
-                  <template v-if="editingEduIndex === index">
-                    时间:
-                    <el-input v-model="edu.startDate" type="date" />
+      <!-- 教育经历 -->
+      <section class="section">
+        <div class="section-title">教育经历</div>
+        <div v-if="eduInfoList.length">
+          <div v-for="(edu, index) in eduInfoList" :key="edu.educationId" class="education edu-box">
+            <div class="edu-header edu-header-light" style="background: #2c3e90">
+              <div class="edu-title">
+                <template v-if="editingEduIndex === index">
+                  <select v-model="edu.degree" style="margin-right: 20px">
+                    <option value="小学">小学</option>
+                    <option value="初级中学">初级中学</option>
+                    <option value="高级中学">高级中学</option>
+                    <option value="大学专科">大学专科</option>
+                    <option value="大学本科">大学本科</option>
+                    <option value="硕士研究生">硕士研究生</option>
+                    <option value="博士研究生">博士研究生</option>
+                    <option value="其他">其他</option>
+                  </select>
+                  <el-input v-model="edu.schoolName" placeholder="学校" style="width: 120px" />
+                  <template v-if="showMajor(edu.degree)">
                     -
-                    <el-input v-model="edu.endDate" type="date" />
+                    <el-input v-model="edu.major" placeholder="专业" style="width: 100px" />
                   </template>
-                  <template v-else>
-                    时间: {{ edu.startDate || '未填写' }} - {{ edu.endDate || '未填写' }}
-                  </template>
-                </div>
+                </template>
+                <template v-else>
+                  <span style="margin-right: 20px">{{ edu.degree }}</span>{{ edu.schoolName }}
+                  <template v-if="showMajor(edu.degree)"> - {{ edu.major }}</template>
+                </template>
+              </div>
+              <div class="actions">
+                <template v-if="editingEduIndex === index">
+                  <el-button type="success" plain class="save-btn" @click="saveEditEdu(index)">保存</el-button>
+                  <el-button type="danger" plain class="cancel-btn" @click="cancelEditEdu" >取消</el-button>
+                </template>
+                <template v-else>
+                  <button class="edit-btn" @click="startEditEdu(index)">编辑</button>
+                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteEdu(index)" style="background: #ff1e00">×</el-button>
+                </template>
+              </div>
+            </div>
+            <div class="exp-content-light">
+              <div class="exp-content-text">
+                <template v-if="editingEduIndex === index">
+                  时间:
+                  <el-input v-model="edu.startDate" type="date" />
+                  -
+                  <el-input v-model="edu.endDate" type="date" />
+                </template>
+                <template v-else>
+                  时间: {{ edu.startDate || '未填写' }} - {{ edu.endDate || '未填写' }}
+                </template>
               </div>
             </div>
           </div>
-          <div v-else>暂无教育经历</div>
+        </div>
+        <div v-else>暂无教育经历</div>
 
-          <el-button type="primary" plain class="add-btn" @click="addEdu">+</el-button>
-        </section>
+        <el-button type="primary" plain class="add-btn" @click="addEdu">+</el-button>
+      </section>
 
-        <!-- 其他附件 -->
-        <section class="section">
-          <div class="section-title">其他附件</div>
-          <div class="attachment">
-            <div v-if="fileUrl" class="attachment-item">
-              <img :src="fileUrl.endsWith('.pdf')
+      <!-- 其他附件 -->
+      <section class="section">
+        <div class="section-title">其他附件</div>
+        <div class="attachment">
+          <div v-if="fileUrl" class="attachment-item">
+            <img :src="fileUrl.endsWith('.pdf')
                 ? 'https://cdn-icons-png.flaticon.com/512/337/337946.png'
                 : 'https://cdn-icons-png.flaticon.com/512/337/337932.png'"
-                   class="file-icon" />
-              <span class="file-name">{{ fileUrl.split('/').pop() }}</span>
-              <el-button type="danger" :icon="Delete" circle class="del-btn" @click="confirmDeleteAttachment"></el-button>
-              <el-button type="primary" :icon="Download" circle @click="downloadAttachment"/>
-            </div>
-            <el-button type="primary" plain v-else class="add-btn" @click="triggerFileSelect">+</el-button>
-            <input type="file" ref="fileInput" style="display:none" @change="handleFileUpload" />
+                 class="file-icon" />
+            <span class="file-name">{{ fileUrl.split('/').pop() }}</span>
+            <el-button type="danger" :icon="Delete" circle class="del-btn" @click="confirmDeleteAttachment"></el-button>
+            <el-button type="primary" :icon="Download" circle @click="downloadAttachment"/>
           </div>
-        </section>
-      </div>
+          <el-button type="primary" plain v-else class="add-btn" @click="triggerFileSelect">+</el-button>
+          <input type="file" ref="fileInput" style="display:none" @change="handleFileUpload" />
+        </div>
+      </section>
     </div>
+  </div>
 </template>
 
 
@@ -315,7 +361,14 @@ export default {
     },
     Delete() {
       return Delete
+    },
+    filteredCities() {
+      return this.expectedInfo.province ? (this.cityOptions[this.expectedInfo.province] || []) : [];
     }
+  },
+  mounted() {
+    this.loadIndustryOptions();
+    this.loadCityOptions();
   },
 
   data() {
@@ -334,10 +387,11 @@ export default {
         workExperience:''
       },
       expectedInfo: {
+        industry: '',
+        province: '',
         city: '',
         salaryMin: '',
         salaryMax: '',
-        industry: '',
       },
       introduction: '',
       workInfoList: [], // 注意：多条
@@ -349,10 +403,12 @@ export default {
       editingWorkIndex: null,
       editingEduIndex: null,
       hoverAvatar: false,
+      industryOptions: {}, // 行业字典
+      cityOptions: {},     // 省份:城市列表
     };
   },
   created() {
-      this.loadData();
+    this.loadData();
   },
   methods:{
     showMajor(degree) {
@@ -850,6 +906,23 @@ export default {
         console.error("头像上传异常：", e);
         this.$message.error("头像上传失败");
       }
+    },
+    loadIndustryOptions() {
+      this.$request.get('http://localhost:9090/industry/categoryMap').then(res => {
+        if (res.code === '200') {
+          this.industryOptions = res.data;
+        }
+      });
+    },
+    loadCityOptions() {
+      this.$request.get('http://localhost:9090/province/categoryMap').then(res => {
+        if (res.code === '200') {
+          this.cityOptions = res.data;
+        }
+      });
+    },
+    handleProvinceChange() {
+      this.expectedInfo.city = '';
     }
 
 
