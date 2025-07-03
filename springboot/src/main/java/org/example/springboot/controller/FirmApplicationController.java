@@ -3,9 +3,9 @@ package org.example.springboot.controller;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.FirmApplicationStatus;
 import org.example.springboot.common.enums.ResultCodeEnum;
-import org.example.springboot.entity.Firm;
-import org.example.springboot.entity.FirmApplication;
+import org.example.springboot.entity.*;
 import org.example.springboot.service.FirmApplicationService;
+import org.example.springboot.utils.TokenUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,7 +44,7 @@ public class FirmApplicationController {
         return Result.success(firmApplication);
     }
 
-    @GetMapping("getByEmployerId/{id}")
+    @GetMapping("/getByEmployerId/{id}")
     public Result getByEmployerId(@PathVariable Integer id){
         FirmApplication firmApplication = firmApplicationService.getByEmployerId(id);
         if (firmApplication == null)

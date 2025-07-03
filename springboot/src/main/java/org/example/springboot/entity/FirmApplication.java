@@ -16,7 +16,6 @@ public class FirmApplication {
     private FirmApplicationStatus status;
     private Integer employerId;
     private String code;
-
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

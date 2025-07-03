@@ -61,11 +61,13 @@ public class EmployerServiceImpl implements EmployerService {
         return TokenUtils.createToken(tokenData, employer.getPassword());
     }
 
+    @Transactional
     @Override
     public void register(String loginId, String password) {
         Employer employer = new Employer();
         employer.setPassword(password);
         employer.setLoginId(loginId);
+        employer.setRole(RoleEnum.EMPLOYER.name());
         accountService.add(employer);
         this.add(employer);
     }

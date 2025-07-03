@@ -42,11 +42,11 @@
         </div>
         <div class="card" style="margin-bottom: 10px">
           <h3>工作地点</h3>
-          <div>{{job.workAddress}}</div>
+          <div >{{job.workAddress}}</div>
         </div>
         <div class="card" style="margin-bottom: 10px">
           <h3>工作要求</h3>
-          <div>{{job.requirement}}</div>
+          <div style="white-space: pre-line; margin-top: 2px">{{job.requirement}}</div>
         </div>
       </div>
       <div class="card" style="width: 350px; ">

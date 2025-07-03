@@ -97,23 +97,16 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label for="education1">学历要求 1:</label>
+            <label for="education1">学历要求:</label>
             <select id="education1" v-model="job.education1" required class="form-control">
               <option value="">请选择学历</option>
-              <option value="专科">专科</option>
+              <option value="初中及以下">初中及以下</option>
+              <option value="高中">高中</option>
+              <option value="中专/中职">中专/中职</option>
+              <option value="大专">大专</option>
               <option value="本科">本科</option>
               <option value="硕士">硕士</option>
-              <option value="博士及以上">博士及以上</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="education2">学历要求 2:</label>
-            <select id="education2" v-model="job.education2" required class="form-control">
-              <option value="">请选择学历</option>
-              <option value="专科">专科</option>
-              <option value="本科">本科</option>
-              <option value="硕士">硕士</option>
-              <option value="博士及以上">博士及以上</option>
+              <option value="博士">博士</option>
             </select>
           </div>
         </div>
@@ -263,7 +256,7 @@ export default {
       // 将教育信息转换为数组形式
       const formattedJob = {
         ...job.value,
-        tags: [job.value.education1, job.value.education2].filter(tag => tag)
+        tags: [job.value.education1].filter(tag => tag)
       };
 
       try {

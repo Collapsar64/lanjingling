@@ -13,8 +13,8 @@
         <p>正在加载申请信息...</p>
       </div>
 
-      <el-button type="primary" plain style="margin-bottom: 10px" @click="jumpPage">返回公司员工认证</el-button>
-
+      <el-button type="primary" plain style="margin-bottom: 10px" @click="jumpPage('/firmSelect')">返回公司员工认证</el-button>
+      <el-button v-if="application.status === 'PASSED'" type="success" plain style="margin-bottom: 10px" @click="jumpPage('/employer')">前往工作区</el-button>
       <!-- 申请信息卡片 -->
       <div v-if="!isLoading" class="firm-info-card">
         <div class="card-header">
@@ -201,8 +201,8 @@ export default {
       return 'status-sent';
     });
 
-    const jumpPage = async() => {
-        router.push('/firmSelect');
+    const jumpPage = async(path) => {
+        router.push(path);
     }
 
     // 获取当前登录用户信息

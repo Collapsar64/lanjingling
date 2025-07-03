@@ -88,6 +88,7 @@
 </template>
 
 <script>
+import request from '@/utils/request';
 export default {
   name: "Manager",
   data() {
@@ -96,24 +97,23 @@ export default {
     }
   },
   created() {
-    // if (!this.user.id || this.user.role !== 'ADMIN') {
-    //   this.$router.push('/login')
-    // } //限制用户访问后台
+     if (!this.user.employerId || this.user.role === 'SEEKER') {
+       this.$router.push('/login')
+     } //限制用户访问后台
+    this.updateUser();
   },
   methods: {
-    updateUser() {
+    async updateUser() {
+      let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
+      let userInfo = await request.get('/employer/get');
+      // 3. 扁平化存储用户数据（一级访问）
+      const userData = {
+        ...userInfo.data,  // 展开用户信息
+        token: user.token
+      };
+      localStorage.setItem("xm-user", JSON.stringify(userData));
       this.user = JSON.parse(localStorage.getItem('xm-user') || '{}')   // 重新获取下用户的最新信息
-      console.log("level", this.user.level)
     },
-    goToPerson() {
-      if (this.user.role === 'ADMIN') {
-        this.$router.push('/adminPerson')
-      }
-    },
-    logout() {
-      localStorage.removeItem('xm-user')
-      this.$router.push('/login')
-    }
   }
 }
 </script>

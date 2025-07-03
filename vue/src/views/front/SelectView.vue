@@ -54,6 +54,8 @@
           <input class="filter-input large" v-model.number="maxSalary"/>
           <span class="filter-label">k</span>
         </div>
+
+        <div>{{selectedCity}}</div>
         <div class="filter-row">
           <span class="filter-label">城市</span>
           <span
@@ -288,9 +290,9 @@ export default {
   computed: {
     displayedCities() {
       const cities = [...this.presetCities];
-      if (this.customCity && !this.presetCities.includes(this.customCity)) {
-        cities.unshift(this.customCity);
-      }
+      // if (this.customCity && !this.presetCities.includes(this.customCity)) {
+      //   cities.unshift(this.customCity);
+      // }
       return cities;
     },
     isOtherCitySelected() {
@@ -300,7 +302,7 @@ export default {
     },
     filteredJobs() {
       let filtered = this.jobs;
-
+      console.log("job", this.jobs)
       if (this.searchQuery) {
         const query = this.searchQuery.toLowerCase();
         filtered = filtered.filter(job =>
@@ -309,13 +311,13 @@ export default {
             job.firmName.toLowerCase().includes(query)
         );
       }
-      // 标记处
+      console.log("cityjob", filtered)
       if (this.selectedPosition) {
         filtered = filtered.filter(job =>
             job.title.toLowerCase().includes(this.selectedPosition.toLowerCase())
         );
       }
-
+      console.log("cityjob", filtered)
       if (this.minSalary !== null || this.maxSalary !== null ) {
         filtered = filtered.filter(job => {
           const passMin = this.minSalary === null || job.salaryMin >= this.minSalary;
@@ -323,10 +325,19 @@ export default {
           return passMin && passMax;
         });
       }
-
+      console.log("cityjob", filtered)
+      console.log("select", this.selectedCity)
       if (this.selectedCity) {
-        filtered = filtered.filter(job => job.city.includes(this.selectedCity));
+        filtered = filtered.filter(job =>
+            job.city &&
+            job.city.replace(/\s/g, '').includes(
+                this.selectedCity.replace(/\s/g, '') ||
+                job.province.replace(/\s/g, '').includes(
+                    this.selectedCity.replace(/\s/g, '')
+            ))
+        );
       }
+      console.log("cityjob", filtered)
 
       if (this.selectedEducation) {
         const education = this.selectedEducation.toLowerCase();
@@ -377,9 +388,9 @@ export default {
     },
     displayedPositions() {
       const positions = [...this.presetPositions];
-      if (this.customPosition && !this.presetPositions.includes(this.customPosition)) {
-        positions.unshift(this.customPosition);
-      }
+      // if (this.customPosition && !this.presetPositions.includes(this.customPosition)) {
+      //   positions.unshift(this.customPosition);
+      // }
       return positions;
     },
     isOtherPositionSelected() {
@@ -429,8 +440,8 @@ export default {
       this.$refs.positionSelector.open();
     },
     handlePositionConfirm(position) {
-      this.customPosition = position.secondary;
-      this.selectedPosition = position.secondary;
+      this.customPosition = `${position.primary}-${position.secondary}`;
+      this.selectedPosition = position.secondary; // 仅保存职业名称（或按需调整）
     },
     selectPosition(position) {
       this.selectedPosition = position;

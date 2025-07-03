@@ -129,7 +129,8 @@ defineExpose({ open });
 <style scoped>
 .selector-container {
   display: flex;
-  height: 100%;
+  //height: 100%;
+  height: 400px; /* 设置固定高度，确保滚动条生效 */
 }
 
 .primary-list {
