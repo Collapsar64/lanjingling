@@ -69,7 +69,6 @@ public class SeekerServiceImpl implements SeekerService {
     @Override
     public void register(String loginId, String password) {
         Seeker seeker = new Seeker();
-        seeker.setPhone(loginId);
         seeker.setPassword(password);
         seeker.setLoginId(loginId);
         seeker.setRole(RoleEnum.SEEKER.name());

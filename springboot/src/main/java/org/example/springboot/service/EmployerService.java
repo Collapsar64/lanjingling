@@ -1,7 +1,7 @@
 package org.example.springboot.service;
 
 import com.github.pagehelper.PageInfo;
-import org.example.springboot.entity.Application;
+import org.example.springboot.common.enums.EmployerStatus;
 import org.example.springboot.entity.Employer;
 
 import java.util.List;
@@ -47,4 +47,11 @@ public interface EmployerService {
     PageInfo<Employer> pageByCondition(Employer employer, int pageNum, int pageSize);
 
     void update(Employer employer);
+
+    void approve(Integer employerId, EmployerStatus status, Integer opId);
+
+
+    PageInfo<Employer> approvedList(Employer employer, Integer pageNum, Integer pageSize);
+
+    void workAdd(Integer opId, Integer num);
 }

@@ -132,7 +132,7 @@ export default {
                 .then(res => {
                   if (res.code === '200') {
                     // 更新employer状态为treated
-                    this.updateEmployerStatus(row.employerId, 'treated');
+                    this.updateEmployerStatus(row.employerId, 'treated', row.firmId);
 
                     // 录入公司表
                     this.$request.post('/firm/add', {
@@ -159,7 +159,7 @@ export default {
             this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=REJECTED&adminId=${this.currentAdminId}`)
                 .then(res => {
                   if (res.code === '200') {
-                    this.updateEmployerStatus(row.employerId, 'treated');
+                    this.updateEmployerStatus(row.employerId, 'treated', null);
                     this.$message.success("已拒绝");
                     this.load();
                   } else {
@@ -192,7 +192,7 @@ export default {
       this.$request.put(`/firmApplication/setStatus?id=${row.id}&status=SENT&adminId=${this.currentAdminId}`)
           .then(res => {
             if (res.code === '200') {
-              this.updateEmployerStatus(row.employerId, 'untreated');
+              this.updateEmployerStatus(row.employerId, 'untreated', null);
               this.$message.success("已改回待审批");
               this.load();
             } else {
@@ -221,11 +221,13 @@ export default {
       this.searchId = "";
       this.load();  // 重新加载所有数据
     },
-    updateEmployerStatus(employerId, status) {
+    updateEmployerStatus(employerId, status, firmId) {
       console.log("传入：",employerId,status);
       this.$request.put('/employer/update', {
         employerId: employerId,
-        status: status.toUpperCase()
+        status: status.toUpperCase(),
+        level: status === 'TREATED' ? 1 : 0,
+        firmId: firmId,
       }).then(res => {
         if (res.code !== '200') {
           this.$message.error("更新申请人状态失败：" + res.msg);

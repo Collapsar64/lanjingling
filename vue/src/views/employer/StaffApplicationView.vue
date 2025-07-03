@@ -1,82 +1,113 @@
 <template>
   <div>
-    <div class="search">
-      <el-input placeholder="请输入账号查询" style="width: 200px" v-model="username"></el-input>
-      <el-input placeholder="请输入名称查询" style="width: 200px" v-model="name"></el-input>
-      <el-button type="info" plain style="margin-left: 10px" @click="load(1)">查询</el-button>
+    <!-- 第一个表格：已处理列表 -->
+    <h3>已处理申请</h3>
+    <div style="margin-right: 5px">
+      <el-input placeholder="请输入id查询" style="width: 200px; margin-right: 10px" v-model="searchedEmployerId"></el-input>
+      <el-input placeholder="请输入姓名查询" style="width: 200px" v-model="searchedRealName"></el-input>
+      <el-button type="info" plain style="margin-left: 10px" @click="loadData">查询</el-button>
       <el-button type="warning" plain style="margin-left: 10px" @click="reset">重置</el-button>
     </div>
-
-    <div class="table">
-      <el-table :data="tableData" strip @selection-change="handleSelectionChange">
+    <div class="table-section">
+      <el-table :data="approvedData" strip @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center"></el-table-column>
-        <el-table-column prop="employerId" label="序号" width="70"></el-table-column>
+        <el-table-column prop="employerId" label="id" width="70"></el-table-column>
         <el-table-column prop="realName" label="姓名"></el-table-column>
         <el-table-column label="头像">
           <template v-slot="scope">
             <div style="display: flex; align-items: center">
-              <el-image style="width: 40px; height: 40px; border-radius: 50%" v-if="scope.row.avatarUrl"
-                        :src="scope.row.avatarUrl" :preview-src-list="[scope.row.avatarUrl]"></el-image>
+              <el-image style="width: 40px; height: 40px; border-radius: 50%"
+                        v-if="scope.row.avatarUrl"
+                        :src="scope.row.avatarUrl"
+                        :preview-src-list="[scope.row.avatarUrl]"></el-image>
             </div>
           </template>
         </el-table-column>
         <el-table-column prop="gender" label="性别"></el-table-column>
         <el-table-column prop="phone" label="电话"></el-table-column>
         <el-table-column prop="email" label="邮箱"></el-table-column>
-        <el-table-column label="权限级别">
+        <el-table-column prop="dealTime" label="处理时间"></el-table-column>
+        <el-table-column prop="status" label="状态">
           <template v-slot="scope">
-            <el-select v-model="scope.row.level" placeholder="请选择" @change="handleLevelChange(scope.row)">
-              <el-option
-                  v-for="item in levelOptions"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value">
-              </el-option>
-            </el-select>
+            {{ statusMap[scope.row.status] || scope.row.status }}
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" width="180">
           <template v-slot="scope">
-            <el-button size="mini" type="danger" plain @click="del(scope.row.employerId)">删除</el-button>
+            <el-button size="mini" type="danger" plain
+                       @click="approve(scope.row.employerId, 'UNTREATED')">取消操作</el-button>
           </template>
         </el-table-column>
       </el-table>
-
-      <div class="pagination">
-        <el-pagination
-            background
-            @current-change="handleCurrentChange"
-            :current-page="pageNum"
-            :page-sizes="[5, 10, 20]"
-            :page-size="pageSize"
-            layout="total, prev, pager, next"
-            :total="total">
-        </el-pagination>
-      </div>
     </div>
+    <div class="pagination">
+      <el-pagination
+          background
+          @current-change="handleCurrentChange"
+          :current-page="pageNum"
+          :page-size="pageSize"
+          layout="total, prev, pager, next"
+          :total="total">
+      </el-pagination>
+    </div>
+    <div class="el-card" style="background-color: gray; height: 5px; margin-bottom: 20px"></div>
+    <!-- 第二个表格：待处理列表 -->
+    <div class="table-section">
+      <div style="display: flex; align-items: flex-end">
+        <h3 style="flex: 1">待处理申请</h3>
+        <p style="color: #666666; margin-right: 5px">剩余{{leftWorkNum}}项待处理</p>
+        <el-button type="primary" size="default" style="margin-right: 25px">增加</el-button>
+      </div>
+
+      <el-table :data="pendingData" strip @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center"></el-table-column>
+        <el-table-column prop="employerId" label="序号" width="70"></el-table-column>
+        <el-table-column prop="realName" label="姓名"></el-table-column>
+        <el-table-column label="头像">
+          <template v-slot="scope">
+            <div style="display: flex; align-items: center">
+              <el-image style="width: 40px; height: 40px; border-radius: 50%"
+                        v-if="scope.row.avatarUrl"
+                        :src="scope.row.avatarUrl"
+                        :preview-src-list="[scope.row.avatarUrl]"></el-image>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="gender" label="性别"></el-table-column>
+        <el-table-column prop="phone" label="电话"></el-table-column>
+        <el-table-column prop="email" label="邮箱"></el-table-column>
+        <el-table-column label="操作" align="center" width="180">
+          <template v-slot="scope">
+            <el-button size="mini" type="primary" plain
+                       @click="approve(scope.row.employerId, 'TREATED')">批准</el-button>
+            <el-button size="mini" type="warning" plain
+                       @click="approve(scope.row.employerId, 'REJECTED')">拒绝</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <!-- 分页和搜索 -->
+
+
+
   </div>
 </template>
 
 <script>
 export default {
-  name: "User",
+  name: "ApprovalManagement",
   data() {
     return {
-      tableData: [],  // 所有的数据
-      pageNum: 1,   // 当前的页码
-      pageSize: 10,  // 每页显示的个数
+      approvedData: [],  // 已批准数据
+      pendingData: [],    // 待处理数据
+      pageNum: 1,
+      pageSize: 5,
       total: 0,
-      username: null,
-      name: null,
-      fromVisible: false,
-      form: {},
+      searchedRealName: null,
+      searchedEmployerId: null,
+      leftWorkNum: 0,
       user: JSON.parse(localStorage.getItem('xm-user') || '{}'),
-      rules: {
-        username: [
-          {required: true, message: '请输入账号', trigger: 'blur'},
-        ]
-      },
-      ids: [],
       levelOptions: [
         { value: 0, label: '高级管理者' },
         { value: 1, label: '招聘员工' }
@@ -84,121 +115,97 @@ export default {
     }
   },
   created() {
-    this.load(1)
+    this.loadData();
   },
   methods: {
-    handleAdd() {   // 新增数据
-      this.form = {}  // 新增数据的时候清空数据
-      this.fromVisible = true   // 打开弹窗
+    // 加载数据
+    loadData() {
+      this.loadApprovedData();
+      this.loadPendingData();
     },
-    handleEdit(row) {   // 编辑数据
-      this.form = JSON.parse(JSON.stringify(row))  // 给form对象赋值  注意要深拷贝数据
-      this.fromVisible = true   // 打开弹窗
-    },
-    // 处理权限级别修改
-    handleLevelChange(row) {
-      this.$request.put('/employer/update', {
-        employerId: row.employerId,
-        level: row.level
-      }).then(res => {
-        if (res.code === '200') {
-          this.$message.success('权限级别修改成功')
-          this.load(this.pageNum)
-        } else {
-          this.$message.error(res.msg)
-          // 恢复原来的值
-          this.load(this.pageNum)
-        }
-      })
-    },
-    save() {   // 保存按钮触发的逻辑  它会触发新增或者更新
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          this.$request({
-            url: this.form.id ? '/user/update' : '/user/add',
-            method: this.form.id ? 'PUT' : 'POST',
-            data: this.form
-          }).then(res => {
-            if (res.code === '200') {  // 表示成功保存
-              this.$message.success('保存成功')
-              this.load(1)
-              this.fromVisible = false
-            } else {
-              this.$message.error(res.msg)  // 弹出错误的信息
-            }
-          })
-        }
-      })
-    },
-    del(employerId) {   // 单个删除
-      this.$confirm('您确定删除吗？', '确认删除', {type: "warning"}).then(response => {
-        this.$request.put('/employer/update',{
-          employerId: employerId,
-          firmId: 0,
-          status: "UNTREATED",
-          level: 0,
-        }).then(res => {
-          if (res.code === '200') {   // 表示操作成功
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
-        })
-      }).catch(() => {
-      })
-    },
-    handleSelectionChange(rows) {   // 当前选中的所有的行数据
-      this.ids = rows.map(v => v.id)
-    },
-    delBatch() {   // 批量删除
-      if (!this.ids.length) {
-        this.$message.warning('请选择数据')
-        return
-      }
-      this.$confirm('您确定批量删除这些数据吗？', '确认删除', {type: "warning"}).then(response => {
-        this.$request.delete('/user/delete/batch', {data: this.ids}).then(res => {
-          if (res.code === '200') {   // 表示操作成功
-            this.$message.success('操作成功')
-            this.load(1)
-          } else {
-            this.$message.error(res.msg)  // 弹出错误的信息
-          }
-        })
-      }).catch(() => {
-      })
-    },
-    load(pageNum) {  // 分页查询
-      if (pageNum) this.pageNum = pageNum
-      this.$request.get('/employer/page', {
+
+    // 加载已批准数据
+    loadApprovedData() {
+      this.$request.get('/employer/approvedList', {
         params: {
           pageNum: this.pageNum,
           pageSize: this.pageSize,
-          firmId: this.user.firmId,
-          level: 1,
-          status: "TREATED",
+          opId: this.user.employerId,
+          employerId: this.searchedEmployerId,
+          realName: this.searchedRealName
         }
       }).then(res => {
-        this.tableData = res.data?.list
+        this.approvedData = res.data?.list || [];
         this.total = res.data?.total
-      })
+      });
     },
-    reset() {
-      this.username = null
-      this.name = null
-      this.load(1)
+
+    // 加载待处理数据
+    loadPendingData() {
+      this.$request.get('/employer/page', {
+        params: {
+          pageNum: 1,
+          pageSize: 100,
+          opId: this.user.employerId,
+          status: 'UNTREATED'
+        }
+      }).then(res => {
+        this.pendingData = res.data?.list || [];
+        this.leftWorkNum = res.data.size
+      });
     },
+
+    // 批准申请
+    approve(employerId, status) {
+      let str = '撤销'
+      if(status === 'TREATED')
+        str = '批准'
+      else if(status === 'REJECTED')
+        str = '拒绝'
+      this.$confirm(`确定${str}申请吗?`, '提示', { type: 'warning' }).then(() => {
+        this.$request.put(`/employer/approve/${employerId}`, null, {
+          params: { status: status }
+        }).then(res => {
+          if (res.code === '200') {
+            this.$message.success('更改成功');
+            this.loadData();
+          } else {
+            this.$message.error(res.msg);
+          }
+        });
+      });
+    },
+
+    // 其他方法...
     handleCurrentChange(pageNum) {
-      this.load(pageNum)
+      this.pageNum = pageNum;
+      this.loadData();
     },
-    handleAvatarSuccess(response, file, fileList) {
-      // 把头像属性换成上传的图片的链接
-      this.form.avatar = response.data
-    },
+
+    reset() {
+      this.searchedEmployerId = null;
+      this.searchedRealName = null;
+      this.loadData();
+    }
+  },
+  computed: {
+    statusMap() {
+      return {
+        'UNTREATED': '未处理',
+        'TREATED': '通过',
+        'REJECTED': '拒绝'
+      }
+    }
   }
 }
 </script>
 
 <style scoped>
-
+.table-section {
+  margin-bottom: 20px;
+}
+.table-section h3 {
+  margin-bottom: 10px;
+  color: #333;
+}
 </style>

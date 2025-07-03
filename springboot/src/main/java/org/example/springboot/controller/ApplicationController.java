@@ -4,6 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import jakarta.annotation.Resource;
 import org.example.springboot.common.Result;
 import org.example.springboot.common.enums.ApplicationStatus;
+import org.example.springboot.common.enums.EmployerStatus;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
 import org.example.springboot.dto.ApplicationBriefDTO;

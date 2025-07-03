@@ -2,7 +2,7 @@
   <div class="app-container">
     <div class="card">
       <header class="header">
-        <h1>工作管理界面</h1>
+        <h1>招聘管理界面</h1>
       </header>
 
       <div class="controls">

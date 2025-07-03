@@ -13,4 +13,6 @@ public interface FirmApplicationService {
     void update(FirmApplication firmApplication);
     void setStatus(Integer id, FirmApplicationStatus status, Integer adminId);
     void delete(Integer id);
+
+    FirmApplication getByEmployerId(Integer employerId);
 }

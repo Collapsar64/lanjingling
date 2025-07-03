@@ -46,4 +46,9 @@ public class FirmApplicationServiceImpl implements FirmApplicationService {
     public void delete(Integer id) {
         firmApplicationMapper.delete(id);
     }
+
+    @Override
+    public FirmApplication getByEmployerId(Integer employerId) {
+        return firmApplicationMapper.selectByEmployerId(employerId);
+    }
 }

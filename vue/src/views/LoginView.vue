@@ -144,7 +144,17 @@ export default {
         // 4. 提示并跳转
         alert('登录成功');
         setTimeout(() => {
-          this.$router.push(this.isRecruiter ? '/employer' : '/front/home');
+          console.log(userData)
+          if (this.isRecruiter) {
+            if(userData.status === 'TREATED')
+              this.$router.push('/employer');
+            else if (userData.phone === null)
+              this.$router.push('/employerInfo');
+            else
+              this.$router.push('/firmSelect');
+          } else {
+            this.$router.push('/front/home');
+          }
         }, 500);
 
       } catch (error) {
