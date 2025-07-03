@@ -39,17 +39,17 @@ public class SeekerSimilarityServiceImpl implements SeekerSimilarityService {
 
         Map<String, Double> vector = new HashMap<>();
 
-        // 1. 地区特征 (one-hot编码)
-        vector.put("region_" + seeker.getExpectedCity(), 1.0);
+        // 1. 地区特征
+        vector.put("region_" + seeker.getExpectedCity(), 10.0);
 
         // 2. 期望行业
-        vector.put("industry_" + seeker.getExpectedIndustry(), 1.0);
+        vector.put("industry_" + seeker.getExpectedIndustry(), 10.0);
 
-        // 3. 年龄特征 (归一化到0-1)
+        // 3. 年龄特征
         double normalizedAge = normalizeAge((seeker.getAge() != null ? seeker.getAge() : 39));
         vector.put("age", normalizedAge);
 
-        // 4. 行为特征 (点击和投递)
+        // 4. 行为特征
         Map<Integer, Double> jobScores = new HashMap<>();
         for (SeekerAction action : actions) {
             double score = jobScores.getOrDefault(action.getJobId(), 0.0);
