@@ -84,7 +84,7 @@
                 type="textarea"
                 :rows="2"
                 placeholder="请输入内容"
-                v-model="introductio">
+                v-model="introduction">
             </el-input>
           </template>
           <template v-else>
@@ -227,7 +227,7 @@
                 </template>
                 <template v-else>
                   <button class="edit-btn" @click="startEditWork(index)">编辑</button>
-                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteWork(index)" style="background: #ff1e00">×</el-button>
+                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteWork(index)" style="background: #ff1e00"></el-button>
                 </template>
               </div>
             </div>
@@ -295,7 +295,7 @@
                 </template>
                 <template v-else>
                   <button class="edit-btn" @click="startEditEdu(index)">编辑</button>
-                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteEdu(index)" style="background: #ff1e00">×</el-button>
+                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteEdu(index)" style="background: #ff1e00"></el-button>
                 </template>
               </div>
             </div>
@@ -961,8 +961,7 @@ export default {
 .photo {
   width: 80px;
   height: 80px;
-  border: 1px solid #ccc;
-  margin-right: 15px;
+  border-radius: 50%;
 }
 .info {
   flex-grow: 1;
@@ -1148,19 +1147,20 @@ export default {
 }
 .avatar-container {
   position: relative;
-  display: inline-block;
+  width: 80px;
+  height: 80px;
 }
 .upload-avatar-btn {
   position: absolute;
-  top: 25px;
-  left: 10px;
+  bottom: 4px;
+  right: 4px;
   background: rgba(0,0,0,0.6);
   color: #fff;
   border: none;
-  padding: 4px 8px;
   border-radius: 4px;
-  cursor: pointer;
+  padding: 2px 6px;
   font-size: 12px;
+  cursor: pointer;
 }
 .upload-avatar-btn:hover {
   background: rgba(0,0,0,0.8);
