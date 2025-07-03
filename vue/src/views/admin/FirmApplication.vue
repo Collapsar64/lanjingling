@@ -132,7 +132,7 @@ export default {
                 .then(res => {
                   if (res.code === '200') {
                     // 更新employer状态为treated
-                    this.updateEmployerStatus(row.employerId, 'treated', row.firmId);
+                    this.updateEmployerStatus(row.employerId, 'treated', row.id);
 
                     // 录入公司表
                     this.$request.post('/firm/add', {
@@ -222,7 +222,7 @@ export default {
       this.load();  // 重新加载所有数据
     },
     updateEmployerStatus(employerId, status, firmId) {
-      console.log("传入：",employerId,status);
+      console.log("传入：",employerId,status,firmId);
       this.$request.put('/employer/update', {
         employerId: employerId,
         status: status.toUpperCase(),
