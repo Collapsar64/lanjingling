@@ -56,7 +56,7 @@
       <div style="display: flex; align-items: flex-end">
         <h3 style="flex: 1">待处理申请</h3>
         <p style="color: #666666; margin-right: 5px">剩余{{leftWorkNum}}项待处理</p>
-        <el-button type="primary" size="default" style="margin-right: 25px">增加</el-button>
+        <el-button type="primary" size="default" style="margin-right: 25px" @click="workAdd">增加</el-button>
       </div>
 
       <el-table :data="pendingData" strip @selection-change="handleSelectionChange">
@@ -186,6 +186,22 @@ export default {
       this.searchedEmployerId = null;
       this.searchedRealName = null;
       this.loadData();
+    },
+
+    workAdd() {
+      this.$request.put(`/employer/work/add`, null, {
+        params: {
+          opId: this.user.employerId,
+          num: 5
+        }
+      }).then(res => {
+        if (res.code === '200') {
+          this.$message.success('增加成功');
+          this.loadData();
+        } else {
+          this.$message.error(res.msg);
+        }
+      });
     }
   },
   computed: {

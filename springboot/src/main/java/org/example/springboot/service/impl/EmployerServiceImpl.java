@@ -91,10 +91,11 @@ public class EmployerServiceImpl implements EmployerService {
     public void approve(Integer employerId, EmployerStatus status, Integer opId) {
         Employer employer = new Employer();
         employer.setEmployerId(employerId);
-        employer.setLevel(0);
+        employer.setLevel(1);
         employer.setStatus(status);
         employer.setOpId(opId);
         employer.setDealTime(LocalDateTime.now());
+
         this.update(employer);
     }
 
