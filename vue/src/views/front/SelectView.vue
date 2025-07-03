@@ -4,34 +4,10 @@
     <div class="container">
       <!-- 搜索栏 -->
       <div class="search-bar">
-        <input class="search-input" v-model="searchQuery" placeholder="搜索职位、公司"/>
-        <button class="search-btn" @click="filterJobs">搜索</button>
+        <input class="search-input" v-model="searchQueryTemp" placeholder="搜索职位、公司"/>
+        <button class="search-btn" @click="updateSearchQuery">搜索</button>
       </div>
-      <!-- 搜索栏 -->
 
-
-      <!-- 搜索模态对话框 -->
-      <div class="modal-overlay" v-if="isModalOpen" @click.self="closeModal">
-        <div class="modal-content">
-          <span class="close-modal" @click="closeModal">&times;</span>
-          <h3>搜索结果</h3>
-          <div class="job-list-modal">
-            <div
-                class="job-card-modal"
-                v-for="job in filteredJobs"
-                :key="job.id"
-                @click="viewJob(job)"
-            >
-              <div class="job-title-row">
-                <span class="job-title">{{ job.title }}</span>
-                <!--                <span class="urgent" v-if="job.urgent">急聘</span>-->
-              </div>
-              <div class="job-info">{{ job.experience }} {{ job.age }}</div>
-              <div class="job-tags">{{ job.tags }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
       <!-- 筛选条件 -->
       <div class="filters">
         <div class="filter-row">
@@ -255,72 +231,8 @@ export default {
   data() {
     return {
       loading: true,
-      jobs: [
-        {
-          id: 1,
-          title: "管道疏通【郑州-二七区】20-25K",
-          companyShort: "管",
-          industry: "建筑装修",
-          salary: 20,
-          city: "郑州",
-          education: "高中或职高",
-          experience: "5-10年",
-          age: "45岁以下",
-          tags: "二七城区/管道疏通/清理",
-          bossName: "熊先生",
-          bossTitle: "老板",
-          urgent: true,
-          companyNature: "私营-民营企业"
-        },
-        {
-          id: 2,
-          title: "电焊工【北京-海淀区】8-12K",
-          companyShort: "焊",
-          industry: "生产制造",
-          salary: 10,
-          city: "北京",
-          education: "大专",
-          experience: "3-5年",
-          age: "45岁以下",
-          tags: "熟悉电焊/氩弧焊/1000人",
-          bossName: "雷先生",
-          bossTitle: "老板",
-          urgent: false,
-          companyNature: "国有企业"
-        },
-        {
-          id: 3,
-          title: "厨师【北京-西城区】10-13K",
-          companyShort: "厨",
-          industry: "餐饮服务",
-          salary: 12,
-          city: "北京",
-          education: "本科",
-          experience: "5年以上",
-          age: "45岁以下",
-          tags: "大锅菜厨师/10人",
-          bossName: "张先生",
-          bossTitle: "老板",
-          urgent: true,
-          companyNature: "政府机关"
-        },
-        {
-          id: 4,
-          title: "挖掘机司机【北京-房山区】6-7K",
-          companyShort: "挖",
-          industry: "物流运输",
-          salary: 6,
-          city: "北京",
-          education: "初中及以下",
-          experience: "3年以上",
-          age: "45岁以下",
-          tags: "北庄建筑公司/5人",
-          bossName: "李先生",
-          bossTitle: "老板",
-          urgent: false,
-          companyNature: "中外合营"
-        }
-      ],
+      jobs: [],
+      searchQueryTemp: '',
       searchQuery: '',
       minSalary: null,
       maxSalary: null,
@@ -366,7 +278,11 @@ export default {
     },
     maxAge(newVal) {
       if (newVal === '') this.maxAge = null;
+    },
+    searchQuery(newVal) {
+      if (newVal === '') this.searchQuery = null;
     }
+
   },
 
   computed: {
@@ -389,7 +305,8 @@ export default {
         const query = this.searchQuery.toLowerCase();
         filtered = filtered.filter(job =>
             job.title.toLowerCase().includes(query) ||
-            job.companyShort.toLowerCase().includes(query)
+            job.position.toLowerCase().includes(query)||
+            job.firmName.toLowerCase().includes(query)
         );
       }
       // 标记处
@@ -554,6 +471,10 @@ export default {
       window.open(`/front/job?jobId=${job.jobId}`, '_blank');
       // 在这里可以添加导航到详细页面的逻辑
     },
+    updateSearchQuery() {
+        this.searchQuery = this.searchQueryTemp
+    },
+
     goToPage(page) {
       if (page > 0 && page <= this.totalPages) {
         this.currentPage = page;

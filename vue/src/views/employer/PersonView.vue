@@ -65,7 +65,7 @@
 
         <div class="form-group">
           <label for="position">职位:</label>
-          <input type="text" id="position" v-model="employer.position" required class="form-control" />
+          <input type="text" id="position" v-model="employer.position" required class="form-control" disabled/>
         </div>
 
         <div class="form-group">

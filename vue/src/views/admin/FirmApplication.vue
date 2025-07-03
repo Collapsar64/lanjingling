@@ -225,7 +225,8 @@ export default {
       console.log("传入：",employerId,status);
       this.$request.put('/employer/update', {
         employerId: employerId,
-        status: status.toUpperCase()
+        status: status.toUpperCase(),
+        level: status === 'TREATED' ? 1 : 0
       }).then(res => {
         if (res.code !== '200') {
           this.$message.error("更新申请人状态失败：" + res.msg);

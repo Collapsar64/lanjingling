@@ -17,4 +17,6 @@ public interface FirmApplicationMapper {
     void update(FirmApplication firmApplication);
 
     void delete(Integer id);
+
+    FirmApplication selectByEmployerId(Integer employer);
 }

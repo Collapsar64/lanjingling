@@ -20,7 +20,7 @@ public class FirmApplicationController {
 
     @PostMapping("/add")
     public Result add(@RequestBody FirmApplication firmApplication) {
-        if(firmApplication == null || firmApplication.getId() == null
+        if(firmApplication == null
         || firmApplication.getEmployerId() == null)
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         firmApplicationService.add(firmApplication);
@@ -41,6 +41,14 @@ public class FirmApplicationController {
         if(id == null)
             return Result.error(ResultCodeEnum.PARAM_LOST_ERROR);
         FirmApplication firmApplication = firmApplicationService.getById(id);
+        return Result.success(firmApplication);
+    }
+
+    @GetMapping("getByEmployerId/{id}")
+    public Result getByEmployerId(@PathVariable Integer id){
+        FirmApplication firmApplication = firmApplicationService.getByEmployerId(id);
+        if (firmApplication == null)
+            return Result.error("404", "资源不存在");
         return Result.success(firmApplication);
     }
 

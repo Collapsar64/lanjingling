@@ -25,7 +25,9 @@
         e.firm_id,
         e.position,
         e.level,
-        e.status
+        e.status,
+        e.deal_time,
+        e.op_id
     </sql>
 
     <!-- 根据 employer_id 查询雇主信息 -->
@@ -95,6 +97,12 @@
             </if>
             <if test="status != null">
                 AND e.status = #{status}
+            </if>
+            <if test="dealTime != null">
+                AND e.deal_time = #{dealTime}
+            </if>
+            <if test="opId != null">
+                AND e.op_id = #{opId}
             </if>
             <if test="realName != null and realName != ''">
                 AND a.real_name LIKE CONCAT('%', #{realName}, '%')
@@ -168,8 +176,11 @@
             <if test="employerId != null">employer_id = #{employerId},</if>
             <if test="gender != null">gender = #{gender},</if>
             <if test="position != null">position = #{position},</if>
+            <if test="firmId != null">firm_id = #{firmId},</if>
             <if test="level != null"> level = #{level}, </if>
             <if test="status != null"> status = #{status}, </if>
+            <if test="dealTime != null"> deal_time = #{dealTime}, </if>
+            <if test="opId != null"> op_id = #{opId}, </if>
         </set>
         WHERE employer_id = #{employerId};
 
@@ -184,5 +195,77 @@
             updated_at = NOW()
         </set>
         WHERE account_id = #{accountId};
+    </update>
+
+    <select id="selectByOpIdDealt" parameterType="org.example.springboot.entity.Employer" resultMap="EmployerResultMap">
+        SELECT
+        <include refid="Account_Fields"/>,
+        <include refid="Employer_Fields"/>,
+        f.firm_name AS firm_name
+        FROM employer e
+        JOIN account a ON e.account_id = a.account_id
+        LEFT JOIN firm f ON e.firm_id = f.firm_id
+        <where>
+            (e.status = 'TREATED' OR e.status = 'REJECTED') AND e.op_id = #{opId}
+            <if test="employerId != null">
+                AND e.employer_id = #{employerId}
+            </if>
+            <if test="accountId != null">
+                AND e.account_id = #{accountId}
+            </if>
+            <if test="loginId != null and loginId != ''">
+                AND e.login_id = #{loginId}
+            </if>
+            <if test="gender != null">
+                AND e.gender = #{gender}
+            </if>
+            <if test="firmId != null">
+                AND e.firm_id = #{firmId}
+            </if>
+            <if test="position != null and position != ''">
+                AND e.position LIKE CONCAT('%', #{position}, '%')
+            </if>
+            <if test="level != null">
+                AND e.level = #{level}
+            </if>
+            <if test="status != null">
+                AND e.status = #{status}
+            </if>
+            <if test="realName != null and realName != ''">
+                AND a.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND a.phone = #{phone}
+            </if>
+            <if test="email != null and email != ''">
+                AND a.email = #{email}
+            </if>
+            <if test="role != null">
+                AND a.role = #{role}
+            </if>
+            <if test="createdAt != null">
+                AND a.created_at >= #{createdAt}
+            </if>
+        </where>
+        ORDER BY e.deal_time DESC
+    </select>
+
+    <select id="selectEmptyRecordsForUpdate">
+        SELECT employer_id
+        FROM employer
+        WHERE op_id IS NULL AND employer_id != #{opId}
+        AND firm_id = (SELECT firm_id FROM employer WHERE employer_id = #{opId} LIMIT 1)
+        LIMIT #{limit}
+        FOR UPDATE  <!-- 行级锁 -->
+    </select>
+
+    <!-- 批量更新 -->
+    <update id="batchUpdateEmptyOpId">
+        UPDATE employer
+        SET op_id = #{opId}
+        WHERE employer_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
     </update>
 </mapper>

@@ -53,6 +53,13 @@
         WHERE id = #{id}
     </select>
 
+    <select id="selectByEmployerId" resultType="org.example.springboot.entity.FirmApplication">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM firm_application
+        WHERE employer_id = #{employerId} AND status != 'rejected'
+    </select>
+
     <!-- 动态更新 -->
     <update id="update" parameterType="org.example.springboot.entity.FirmApplication">
         UPDATE firm_application

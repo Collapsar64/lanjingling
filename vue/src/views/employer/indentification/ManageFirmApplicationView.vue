@@ -4,7 +4,7 @@
       <!-- 页面标题 -->
       <div class="page-header">
         <h1><i class="fas fa-building"></i> 公司申请</h1>
-        <p>在此页面管理您的公司信息和相关文件</p>
+        <p>填写您的公司信息和相关文件</p>
       </div>
 
       <!-- 加载状态 -->
@@ -13,11 +13,13 @@
         <p>正在加载申请信息...</p>
       </div>
 
+      <el-button type="primary" plain style="margin-bottom: 10px" @click="jumpPage">返回公司员工认证</el-button>
+
       <!-- 申请信息卡片 -->
       <div v-if="!isLoading" class="firm-info-card">
         <div class="card-header">
           <h2>公司基本信息</h2>
-          <button class="btn btn-edit" @click="openEditModal">
+          <button v-if="application.status === 'SENT'" class="btn btn-edit" @click="openEditModal">
             <i class="fas fa-edit"></i> 编辑信息
           </button>
         </div>
@@ -43,18 +45,14 @@
             </span>
           </div>
           <div class="info-item">
-            <label>雇主 ID:</label>
-            <span>{{ application.employerId || '未设置' }}</span>
-          </div>
-          <div class="info-item">
-            <label>公司编码:</label>
+            <label>社会信用码:</label>
             <span>{{ application.code || '无' }}</span>
           </div>
         </div>
       </div>
 
       <!-- 文件管理区域 -->
-      <div v-if="!isLoading" class="file-management">
+      <div v-if="!isLoading && application.status === 'SENT'" class="file-management">
         <h2><i class="fas fa-file-contract"></i> 文件管理</h2>
         <p class="info-note">上传并管理您的营业执照和身份证文件</p>
 
@@ -146,40 +144,29 @@
           <div class="modal-body">
             <div class="form-group">
               <label>公司名称</label>
-              <input type="text" v-model="editingApplication.firmName">
+              <el-input type="text" v-model="editingApplication.firmName"/>
             </div>
 
             <div class="form-group">
               <label>所属行业</label>
-              <select v-model="editingApplication.industry">
-                <option value="互联网">互联网</option>
-                <option value="金融">金融</option>
-                <option value="教育">教育</option>
-                <option value="医疗">医疗</option>
-                <option value="建筑">建筑</option>
-              </select>
+              <el-select v-model="editingApplication.industry">
+                <el-option v-for="(industry, index) in industryCategories"
+                        :key="index"
+                        :value="industry">
+                  {{ industry }}
+                </el-option>
+              </el-select>
             </div>
 
             <div class="form-group">
-              <label>申请状态</label>
-              <!-- 修复状态显示问题 -->
-              <input type="text" :value="getStatusText(editingApplication.status)" disabled>
-            </div>
-
-            <div class="form-group">
-              <label>雇主 ID</label>
-              <input type="text" v-model="editingApplication.employerId" disabled>
-            </div>
-
-            <div class="form-group">
-              <label>公司编码</label>
-              <input type="text" v-model="editingApplication.code" disabled>
+              <label>社会信用码</label>
+              <el-input type="text" v-model="editingApplication.code" />
             </div>
           </div>
 
           <div class="modal-footer">
-            <button class="btn btn-cancel" @click="closeEditModal">取消</button>
-            <button class="btn btn-save" @click="saveApplication">保存更改</button>
+            <el-button @click="closeEditModal">取消</el-button>
+            <el-button type="primary" @click="saveApplication">保存更改</el-button>
           </div>
         </div>
       </div>
@@ -189,18 +176,20 @@
 
 <script>
 import { ref, onMounted, getCurrentInstance, computed } from 'vue';
+import {useRouter} from "vue-router";
 
 export default {
   name: 'manage',
   setup() {
     const { proxy } = getCurrentInstance();
-
+    const router = useRouter();
     const application = ref({});
     const showEditModal = ref(false);
     const editingApplication = ref({});
     const currentUser = ref({});
     const isLoading = ref(false);
     const errorMessage = ref('');
+    const industryCategories = ref([]);
 
     // 计算状态样式类
     const statusClass = computed(() => {
@@ -211,6 +200,10 @@ export default {
       if (status === 'rejected' || status === 'rejected') return 'status-rejected';
       return 'status-sent';
     });
+
+    const jumpPage = async() => {
+        router.push('/firmSelect');
+    }
 
     // 获取当前登录用户信息
     const fetchCurrentUser = () => {
@@ -238,6 +231,27 @@ export default {
         errorMessage.value = error.message;
         proxy.$message.error(error.message || '获取用户信息失败');
         return null;
+      }
+    };
+
+    // 获取行业分类数据
+    const fetchIndustryCategories = async () => {
+      try {
+        const response = await proxy.$request.get('/industry/categoryMap');
+        if (response?.code === '200' && response.data) {
+          // 只获取第一级分类（字典的键）
+          industryCategories.value = Object.keys(response.data);
+        } else {
+          throw new Error(response?.msg || '获取行业分类失败');
+        }
+      } catch (error) {
+        console.error('获取行业分类失败:', error);
+        // 设置默认分类作为后备
+        industryCategories.value = [
+          '互联网', '金融', '教育', '医疗', '建筑',
+          '交通物流与运输', '建筑业', '医疗与社区服务',
+          '游戏代练', '农林渔牧', '制造业', '能源与公用事业', '维修与技术服务'
+        ];
       }
     };
 
@@ -346,8 +360,12 @@ export default {
 
     // 模态框控制
     const openEditModal = () => {
-      editingApplication.value = { ...application.value };
+      editingApplication.value = {
+        ...application.value,
+        industry: application.value.industry || '' // 确保industry有值
+      };
       showEditModal.value = true;
+
     };
 
     const closeEditModal = () => {
@@ -360,10 +378,11 @@ export default {
         const response = await proxy.$request.put('/firmApplication/update', {
           id: editingApplication.value.id,
           firmName: editingApplication.value.firmName,
-          industry: editingApplication.value.industry
+          industry: editingApplication.value.industry,
+          code: editingApplication.value.code,
         });
 
-        if (response?.code === 200) {
+        if (response?.code === '200') {
           Object.assign(application.value, {
             firmName: editingApplication.value.firmName,
             industry: editingApplication.value.industry
@@ -385,6 +404,11 @@ export default {
     };
 
     const handleFileUpload = async (event, fileType) => {
+      if (application.value.status !== 'SENT') {
+        proxy.$message.warning('当前申请状态不可修改文件');
+        return;
+      }
+
       const file = event.target.files[0];
       if (!file) return;
 
@@ -459,6 +483,7 @@ export default {
     // 在挂载时初始化数据
     onMounted(() => {
       fetchApplication();
+      fetchIndustryCategories();
     });
 
     return {
@@ -476,7 +501,9 @@ export default {
       triggerFileInput,
       handleFileUpload,
       isImage,
-      statusClass // 返回状态类计算属性
+      statusClass,
+      industryCategories,
+      jumpPage,
     };
   }
 };
@@ -860,5 +887,16 @@ export default {
 
 .upload-box:hover {
   background: #f4f6ff; /* 悬停背景变化 */
+}
+.disabled-upload {
+  cursor: not-allowed;
+  opacity: 0.7;
+  background-color: #f5f5f5;
+}
+
+.upload-disabled-text {
+  color: #ff4d4f;
+  font-size: 0.8rem;
+  margin-top: 5px;
 }
 </style>

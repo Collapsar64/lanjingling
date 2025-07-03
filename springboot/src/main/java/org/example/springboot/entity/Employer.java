@@ -5,6 +5,8 @@ import lombok.EqualsAndHashCode;
 import org.example.springboot.common.enums.EmployerStatus;
 import org.example.springboot.common.enums.Gender;
 
+import java.time.LocalDateTime;
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Employer extends Account{
@@ -16,4 +18,6 @@ public class Employer extends Account{
     private String position;
     private Integer level;
     private EmployerStatus status;
+    private LocalDateTime dealTime;
+    private Integer OpId;
 }

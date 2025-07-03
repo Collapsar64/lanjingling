@@ -6,10 +6,10 @@ import LoginView from "@/views/LoginView.vue";
 import EmployerView from "@/views/EmployerView.vue";
 
 import AppliedView from "@/views/front/AppliedView.vue";
-
-import ManageApplicationView from "@/views/employer/ManageApplicationView.vue";
-import TestDialog from "@/views/test/TestDialog.vue";
-import ManageAView from "@/views/employer/ManageAView.vue";
+import ManageFirmApplicationView from "@/views/employer/indentification/ManageFirmApplicationView.vue";
+import CreateFirmApplicationView from "@/views/employer/indentification/CreateFirmApplicationView.vue";
+import EmployerInfo from "@/views/employer/indentification/EmployerInfo.vue";
+import FirmSelectView from "@/views/employer/indentification/FirmSelectView.vue";
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -97,13 +97,13 @@ const router = createRouter({
       component: EmployerView,
       redirect: '/employer/manageJob',
       children: [
-        { path: 'manageJob', name: 'Manage', meta: { name: '招聘职位管理' }, component: () => import('../views/employer/ManageJobView.vue') },
-        { path: 'manageApplication', name: 'ManageApplication', meta: { name: '申请管理' }, component: () => import('../views/employer/ManageApplicationView.vue') },
-        { path: 'postJob', name: 'PostJob', meta: { name: '发出招聘' }, component: () => import('../views/employer/PostJobView.vue') },
-        { path: 'manageFirm', name: 'ManageFirm', meta: { name: '管理公司信息' }, component: () => import('../views/employer/ManageFirmView.vue') },
-        { path: 'person', name: 'Person', meta: { name: '个人信息' }, component: () => import('../views/employer/PersonView.vue') },
-        { path: 'staff', name: 'Staff', meta: { name: '员工管理' }, component: () => import('../views/employer/StaffView.vue') },
-        { path: 'staff/application', name: 'StaffApplication', meta: { name: '员工申请' }, component: () => import('../views/employer/StaffApplicationView.vue') },
+        { path: 'manageJob', name: 'Manage', meta: { name: '招聘职位管理', title: '招聘职位管理'}, component: () => import('../views/employer/ManageJobView.vue') },
+        { path: 'manageApplication', name: 'ManageApplication', meta: { name: '申请管理', title: '申请管理' }, component: () => import('../views/employer/ManageApplicationView.vue') },
+        { path: 'postJob', name: 'PostJob', meta: { name: '发出招聘', title: '发出招聘'}, component: () => import('../views/employer/PostJobView.vue') },
+        { path: 'manageFirm', name: 'ManageFirm', meta: { name: '管理公司信息', title: '管理公司信息' }, component: () => import('../views/employer/ManageFirmView.vue') },
+        { path: 'person', name: 'Person', meta: { name: '个人信息', title: '个人信息' }, component: () => import('../views/employer/PersonView.vue') },
+        { path: 'staff', name: 'Staff', meta: { name: '员工管理' , title: '公司员工管理'}, component: () => import('../views/employer/StaffView.vue') },
+        { path: 'staff/application', name: 'StaffApplication', meta: { name: '员工申请', title: '员工认证管理'}, component: () => import('../views/employer/StaffApplicationView.vue') },
 
       ]
     },
@@ -119,9 +119,24 @@ const router = createRouter({
       component: LoginView,
     },
     {
-      path: '/manageA',
+      path: '/firmApply',
       name: 'ManageA',
-      component: ManageAView,
+      component: ManageFirmApplicationView,
+    },
+    {
+      path: '/createFirmApply',
+      name: 'CreatFirmApply',
+      component: CreateFirmApplicationView,
+    },
+    {
+      path: '/employerInfo',
+      name: 'EmployerInfo',
+      component: EmployerInfo,
+    },
+    {
+      path: '/firmSelect',
+      name: 'EmployerInfo',
+      component: FirmSelectView,
     }
 
   ],

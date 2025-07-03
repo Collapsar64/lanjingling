@@ -4,6 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import org.example.springboot.common.enums.EmployerStatus;
 import org.example.springboot.common.enums.ResultCodeEnum;
 import org.example.springboot.common.enums.RoleEnum;
 import org.example.springboot.entity.Account;
@@ -16,6 +17,7 @@ import org.example.springboot.utils.TokenUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 @Service
 public class EmployerServiceImpl implements EmployerService {
@@ -82,5 +84,35 @@ public class EmployerServiceImpl implements EmployerService {
         Account account = this.getByEmployerId(employer.getEmployerId());
         employer.setAccountId(account.getAccountId());
         employerMapper.update(employer);
+    }
+
+
+    @Transactional
+    @Override
+    public void approve(Integer employerId, EmployerStatus status, Integer opId) {
+        Employer employer = new Employer();
+        employer.setEmployerId(employerId);
+        employer.setLevel(0);
+        employer.setStatus(status);
+        employer.setOpId(opId);
+        employer.setDealTime(LocalDateTime.now());
+        this.update(employer);
+    }
+
+    @Override
+    public PageInfo<Employer> approvedList(Employer employer, Integer pageNum, Integer pageSize) {
+        PageHelper.startPage(pageNum, pageSize);
+        List<Employer> list = employerMapper.selectByOpIdDealt(employer);
+        return PageInfo.of(list);
+    }
+
+    @Transactional
+    @Override
+    public void workAdd(Integer opId, Integer num) {
+        // 加锁查询（悲观锁）
+        List<Integer> records = employerMapper.selectEmptyRecordsForUpdate(opId, num);
+        if(records.isEmpty())
+            throw new CustomException("1001", "没有可用的记录");
+        employerMapper.batchUpdateEmptyOpId(records, opId);
     }
 }

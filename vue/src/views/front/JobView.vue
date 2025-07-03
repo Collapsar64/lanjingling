@@ -96,16 +96,27 @@ export default {
     });
 
     this.$request.get("http://localhost:9090/application/condition", {
-      params:{
+      params: {
         jobId: jobId,
-        seekerId: user.seekerId
+        seekerId: user.seekerId,
       }
     }).then(res => {
       if(res.code === '200') {
-        this.applicationId = res.data[0].applicationId
+        const validApplications = (res.data || []).filter(
+            item => item.status !== 'CANCEL'
+        );
+        console.log("valid", validApplications)
+        if (validApplications.length === 0) {
+          this.applicationId = null;
+        } else {
+          this.applicationId = validApplications[0].applicationId;
+        }
       } else {
-        this.applicationId = null
+        this.applicationId = null;
       }
+    }).catch(error => {
+      console.error('获取申请信息失败:', error);
+      this.applicationId = null;
     });
 
     this.$request.put("http://localhost:9090/job/addViewCount/" + jobId, {
@@ -134,6 +145,7 @@ export default {
       this.$request.post("http://localhost:9090/application/add", {
         seekerId: user.seekerId,
         jobId: this.job.jobId,
+        status: 'NOTVIEWED'
       }).then(res => {
         if(res.code === '200') {
           this.applicationId = res.data
