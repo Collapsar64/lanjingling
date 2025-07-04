@@ -219,7 +219,7 @@ export default {
       pageNum: 1,
       pageSize: 5,
       jobs: [],
-      total: 0,
+      total: null,
       searchQueryTemp: '',
       searchQuery: '',
       minSalary: null,
@@ -313,7 +313,7 @@ export default {
       }
     },
     async load() {
-      if (! this.hasNext) {
+      if (!this.hasNext) {
         this.$message.info('暂无更多数据')
         return;
       }
@@ -367,6 +367,7 @@ export default {
       this.pageNum = 1;
       this.jobs = [];
       this.total = 0;
+      this.hasNext = true;
       this.load();
     },
     updateSearchQuery() {
