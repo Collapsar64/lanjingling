@@ -1,6 +1,5 @@
 <template>
-  <div v-if="loading">加载中...</div>
-  <div v-else>
+  <div>
     <div class="container">
       <!-- 搜索栏 -->
       <div class="search-bar">
@@ -146,10 +145,12 @@
 
       <div class="content-area">
         <!-- 职位列表 -->
-        <div class="job-list">
+        <div class="job-list"
+             v-infinite-scroll="load"
+        >
           <div
               class="job-card"
-              v-for="job in filteredJobs"
+              v-for="job in jobs"
               :key="index"
               @click="viewJob(job)"
           >
@@ -191,24 +192,6 @@
             </div>
           </div>
 
-          <!-- 分页 -->
-          <div class="pagination-row">
-            <span>共{{ totalFilteredJobs }}条</span>
-            <div class="pagination">
-              <span
-                  class="page"
-                  :class="{ active: currentPage === page }"
-                  v-for="page in totalPages"
-                  :key="page"
-                  @click="goToPage(page)"
-              >
-                {{ page }}
-              </span>
-              <span class="page" @click="goToPage(currentPage)">前往</span>
-              <input class="page-input" v-model.number="gotoPageInput" @keypress.enter="goToPage(gotoPageInput)"/>
-              <span>页</span>
-            </div>
-          </div>
         </div>
         <!-- 右侧二维码 -->
         <div class="qrcode-box">
@@ -233,39 +216,32 @@ export default {
   data() {
     return {
       loading: true,
+      pageNum: 1,
+      pageSize: 5,
       jobs: [],
+      total: 0,
       searchQueryTemp: '',
       searchQuery: '',
       minSalary: null,
       maxSalary: null,
+      selectedProvince: '',
       selectedCity: '',
       customCity: '',
       selectedCityObj: {},
       presetCities: ['北京', '上海', '广州', '深圳', '杭州', '成都'],
-      cityData: {
-        "华北": ["北京", "天津", "石家庄", "太原"],
-        "华东": ["上海", "南京", "杭州", "合肥"],
-        "华南": ["广州", "深圳", "东莞", "佛山"],
-        // 其他地区...
-      },
+      selectedIndustry: '',
       selectedPosition: '',
       customPosition: '',
       selectedPositionObj: {},
       presetPositions: ['软件工程师', '建筑师', '安全员', '销售'],
-      positionData: {
-        "IT行业": ["前端开发", "后端开发", "测试工程师", "运维工程师"],
-        "建筑行业": ["建筑师", "结构工程师", "施工员", "安全员"],
-        "其他行业": ["销售", "客服", "行政", "财务"]
-      },
       selectedEducation: '',
-      selectedExperience: '',
+      selectedExperience: null,
       minAge: null,
       maxAge: null,
       selectedCompanyType: '',
-      itemsPerPage: 5,
-      currentPage: 1,
-      gotoPageInput: 1,
-      isModalOpen: false // 新增属性
+      isModalOpen: false,
+      cityData: {},
+      positionData: {}
     };
   },
   watch: {
@@ -284,114 +260,24 @@ export default {
     searchQuery(newVal) {
       if (newVal === '') this.searchQuery = null;
     }
-
   },
-
   computed: {
     displayedCities() {
-      const cities = [...this.presetCities];
-      // if (this.customCity && !this.presetCities.includes(this.customCity)) {
-      //   cities.unshift(this.customCity);
-      // }
-      return cities;
+      return [...this.presetCities];
     },
     isOtherCitySelected() {
       return this.selectedCity &&
           !this.presetCities.includes(this.selectedCity) &&
           this.selectedCity !== '';
     },
-    filteredJobs() {
-      let filtered = this.jobs;
-      console.log("job", this.jobs)
-      if (this.searchQuery) {
-        const query = this.searchQuery.toLowerCase();
-        filtered = filtered.filter(job =>
-            job.title.toLowerCase().includes(query) ||
-            job.position.toLowerCase().includes(query)||
-            job.firmName.toLowerCase().includes(query)
-        );
-      }
-      console.log("cityjob", filtered)
-      if (this.selectedPosition) {
-        filtered = filtered.filter(job =>
-            job.title.toLowerCase().includes(this.selectedPosition.toLowerCase())
-        );
-      }
-      console.log("cityjob", filtered)
-      if (this.minSalary !== null || this.maxSalary !== null ) {
-        filtered = filtered.filter(job => {
-          const passMin = this.minSalary === null || job.salaryMin >= this.minSalary;
-          const passMax = this.maxSalary === null || job.salaryMax <= this.maxSalary;
-          return passMin && passMax;
-        });
-      }
-      console.log("cityjob", filtered)
-      console.log("select", this.selectedCity)
-      if (this.selectedCity) {
-        filtered = filtered.filter(job =>
-            job.city &&
-            job.city.replace(/\s/g, '').includes(
-                this.selectedCity.replace(/\s/g, '') ||
-                job.province.replace(/\s/g, '').includes(
-                    this.selectedCity.replace(/\s/g, '')
-            ))
-        );
-      }
-      console.log("cityjob", filtered)
-
-      if (this.selectedEducation) {
-        const education = this.selectedEducation.toLowerCase();
-        filtered = filtered.filter(job =>
-                job.tags && job.tags.some(tag =>
-                    tag.toLowerCase().includes(education)
-                )
-        );
-      }
-
-      if (this.selectedExperience) {
-        filtered = filtered.filter(job => job.workExperienceRequired <= this.selectedExperience);
-      }
-
-      if (this.minAge !== null || this.maxAge !== null ) {
-        filtered = filtered.filter(job => {
-          const passMin = this.minAge === null || job.ageMin >= this.minSalary;
-          const passMax = this.maxAge === null || job.ageMax <= this.maxSalary;
-          return passMin && passMax;
-        });
-      }
-
-      if (this.selectedCompanyType) {
-        filtered = filtered.filter(job => job.type === this.selectedCompanyType);
-      }
-
-      return filtered;
-    },
-    totalFilteredJobs() {
-      return this.filteredJobs.length;
-    },
-    totalPages() {
-      return Math.ceil(this.totalFilteredJobs / this.itemsPerPage);
-    },
-    paginatedJobs() {
-      const start = (this.currentPage - 1) * this.itemsPerPage;
-      const end = start + this.itemsPerPage;
-      return this.filteredJobs.slice(start, end);
-    },
     educations() {
       return ['初中及以下', '高中', '中专/中技', '大专', '本科', '硕士', '博士'];
-    },
-    experiences() {
-      return [...new Set(this.jobs.map(job => job.experience))];
     },
     companyTypes() {
       return ['外商独资', '中外合资', '私营/民营企业', '国有企业', '国内上市公司', '政府机关', '事业单位', '其他'];
     },
     displayedPositions() {
-      const positions = [...this.presetPositions];
-      // if (this.customPosition && !this.presetPositions.includes(this.customPosition)) {
-      //   positions.unshift(this.customPosition);
-      // }
-      return positions;
+      return [...this.presetPositions];
     },
     isOtherPositionSelected() {
       return this.selectedPosition &&
@@ -399,103 +285,129 @@ export default {
           this.selectedPosition !== '';
     }
   },
-
   created() {
-    this.load()
-    console.log("flag" + this.jobs)
-  },
-  mounted() {
-    this.load()
+    this.load();
+    this.loadCityData();
+    this.loadPositionData();
   },
   methods: {
+    async loadCityData() {
+      try {
+        const res = await this.$request.get("/province/categoryMap");
+        if (res.code === '200') {
+          this.cityData = res.data;
+        }
+      } catch (error) {
+        console.error("加载城市数据失败:", error);
+      }
+    },
+    async loadPositionData() {
+      try {
+        const res = await this.$request.get("/industry/categoryMap");
+        if (res.code === '200') {
+          this.positionData = res.data;
+        }
+      } catch (error) {
+        console.error("加载职位数据失败:", error);
+      }
+    },
     async load() {
-      // localStorage.setItem("xm-user", JSON.stringify({ token: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxLVNFRUtFUiIsImV4cCI6MTc1MTEyMzU1M30.26NSekDd7MKeta9KL7MEoJqyYt-9r19kLmTyGYwam7s' }));
+      if (this.total !== 0 && this.jobs.length >= this.total) {
+        this.$message.info('暂无更多数据')
+        return;
+      }
+
       this.loading = true;
-      this.$request.get("http://localhost:9090/job/briefInfo/page", {
-        pageSize: 1000000
-      }).then(res => {
-        if (res.code === '200') {
-          this.jobs = res.data?.list || []
-          console.log("请求成功，jobs数据：", this.jobs); // 确保在这里打印
-          this.loading = false;
-        }
-      });
+      try {
+        const params = {
+          pageNum: this.pageNum,
+          pageSize: this.pageSize,
+          title: this.searchQuery || undefined,
+          position: this.selectedPosition || undefined,
+          city: this.selectedCity || undefined,
+          province: this.selectedProvince || undefined,
+          salaryMin: this.minSalary || undefined,
+          salaryMax: this.maxSalary || undefined,
+          workExperienceRequired: this.selectedExperience || undefined,
+          ageMin: this.minAge || undefined,
+          ageMax: this.maxAge || undefined,
+          tags: this.selectedEducation ? [this.selectedEducation] : undefined,
+          type: this.selectedCompanyType || undefined
+        };
 
-      this.$request.get("http://localhost:9090/province/categoryMap", {}).then(res => {
-        if (res.code === '200') {
-          this.cityData = res.data
-          this.loading = false;
-          console.log("city:", this.cityData)
-        }
-      });
+        // 清除空值参数
+        Object.keys(params).forEach(key => {
+          if (params[key] === undefined || params[key] === null) {
+            delete params[key];
+          }
+        });
 
-      this.$request.get("http://localhost:9090/industry/categoryMap", {}).then(res => {
+        const res = await this.$request.post("/job/briefInfo/page", params , {});
         if (res.code === '200') {
-          this.positionData = res.data
-          this.loading = false;
+          this.jobs = this.jobs.concat(res.data?.list || []);
+          this.total = res.data?.total || 0;
+          if (res.data?.hasNextPage) {
+            this.pageNum++;
+          }
         }
-      });
+      } catch (error) {
+        console.error("加载职位失败:", error);
+      } finally {
+        this.loading = false;
+      }
+    },
+    filter() {
+      this.pageNum = 1;
+      this.jobs = [];
+      this.total = 0;
+      this.load();
+    },
+    updateSearchQuery() {
+      this.searchQuery = this.searchQueryTemp;
+      this.filter();
     },
     openPositionSelector() {
       this.$refs.positionSelector.open();
     },
     handlePositionConfirm(position) {
       this.customPosition = `${position.primary}-${position.secondary}`;
-      this.selectedPosition = position.secondary; // 仅保存职业名称（或按需调整）
+      this.selectedPosition = position.secondary;
+      this.filter();
     },
     selectPosition(position) {
       this.selectedPosition = position;
       if (this.presetPositions.includes(position)) {
         this.customPosition = '';
-        this.currentPage = 1;
       }
+      this.filter();
     },
-
     openCitySelector() {
       this.$refs.citySelector.open();
     },
     handleCityConfirm(city) {
       this.customCity = city.secondary;
       this.selectedCity = city.secondary;
+      this.selectedProvince = city.primary;
+      this.filter();
     },
     selectCity(city) {
       this.selectedCity = city;
-      this.currentPage = 1;
+      this.selectedProvince = '';
       if (this.presetCities.includes(city)) {
         this.customCity = '';
       }
+      this.filter();
     },
     selectEducation(education) {
       this.selectedEducation = education;
-      this.currentPage = 1;
-    },
-    selectExperience(experience) {
-      this.selectedExperience = experience;
-      this.currentPage = 1;
+      this.filter();
     },
     selectCompanyType(nature) {
       this.selectedCompanyType = nature;
-      this.currentPage = 1;
+      this.filter();
     },
     viewJob(job) {
-      // alert(`查看工作详情: ${job.title} - ${job.companyShort}`);
       window.open(`/front/job?jobId=${job.jobId}`, '_blank');
-      // 在这里可以添加导航到详细页面的逻辑
-    },
-    updateSearchQuery() {
-        this.searchQuery = this.searchQueryTemp
-    },
-
-    goToPage(page) {
-      if (page > 0 && page <= this.totalPages) {
-        this.currentPage = page;
-      }
-    },
-    openModal() {
-      this.isModalOpen = true;
-    },
-    closeModal() {
-      this.isModalOpen = false;
     }
   }
 };

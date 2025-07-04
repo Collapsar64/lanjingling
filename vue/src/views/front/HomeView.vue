@@ -56,16 +56,6 @@
   </div>
 
 </template>
-
-<!--<script lang="ts" setup>-->
-<!--import { ref } from 'vue'-->
-
-<!--const count = ref(0)-->
-<!--const load = () => {-->
-<!--  count.value += 2-->
-<!--}-->
-<!--</script>-->
-
 <script>
 export default {
   name: "HomeView",
@@ -88,7 +78,6 @@ export default {
       console.log("load")
       if (this.total !== null && this.jobs.length === this.total)
         return
-
       await this.$request.get("/job/briefInfo/recommend/page", {
         params: {
           seekerId: this.seekerId,

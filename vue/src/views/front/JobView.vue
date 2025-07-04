@@ -135,10 +135,6 @@ export default {
       }
     }
   },
-  mounted() {
-    // 初始化设置
-    // document.title = `${this.job.title} - ${this.job.firmName}招聘信息`;
-  },
   methods: {
     apply() {
       let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
@@ -156,7 +152,6 @@ export default {
     cancel() {
       if(this.applicationId === null)
         return
-      alert("id" + this.applicationId )
       let user = JSON.parse(localStorage.getItem("xm-user") || '{}')  // 获取缓存的用户信息
       this.$request.put("http://localhost:9090/application/cancel/" + this.applicationId, {
           applicationId: this.applicationId

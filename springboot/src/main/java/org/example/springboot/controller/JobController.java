@@ -85,8 +85,8 @@ public class JobController {
         return Result.success();
     }
 
-    @GetMapping("/briefInfo/page")
-    public Result allJobBriefInfo(JobBriefInfoDTO jobBriefInfoDTO,
+    @PostMapping("/briefInfo/page")
+    public Result allJobBriefInfo(@RequestBody JobBriefInfoDTO jobBriefInfoDTO,
                                   @RequestParam(defaultValue = "1") Integer pageNum, @RequestParam(defaultValue = "10") Integer pageSize){
         PageInfo<JobBriefInfoDTO> page = jobService.pageJobBriefInfo(jobBriefInfoDTO, pageNum, pageSize);
         if(!page.hasContent())

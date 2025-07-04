@@ -57,7 +57,7 @@
             <option value="政府机关">政府机关</option>
             <option value="国内上市公司">国内上市公司</option>
             <option value="事业单位">事业单位</option>
-            <option value="私营-民营企业">私营-民营企业</option>
+            <option value="私营/民营企业">私营/民营企业</option>
             <option value="中外合资">中外合资</option>
             <option value="外商独办">外商独办</option>
             <option value="其他">其他</option>

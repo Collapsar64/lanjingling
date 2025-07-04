@@ -39,7 +39,7 @@
 <!--      </nav>-->
     </header>
 
-    <div style="display: flex; justify-content: center; background-color: #f5f6f8">
+    <div style="display: flex; justify-content: center; background-color: #f5f6f8; padding-top: 64px; /* 等于header高度 */">
       <router-view ref="child"/>
     </div>
 
@@ -102,6 +102,12 @@
   flex: 1;
 }
 .navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  /* 原有样式保持不变 */
   background: #233a8b;
   color: #fff;
   height: 64px;
