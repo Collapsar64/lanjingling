@@ -27,8 +27,13 @@
 
             <div class="details">
               <template v-if="isDescriptionEditing">
-                性别：<el-input v-model="seekerInfo.gender" style="width: 60px" />
-                年龄：<el-input v-model.number="seekerInfo.age" style="width: 60px; margin-left: 20px" />
+                性别：
+                <el-select v-model="seekerInfo.gender" placeholder="请选择" style="width: 80px">
+                  <el-option label="男" value="男"></el-option>
+                  <el-option label="女" value="女"></el-option>
+                </el-select>
+                年龄：
+                <el-input v-model.number="seekerInfo.age" style="width: 60px; margin-left: 20px" />
               </template>
               <template v-else>
                 <span>性别：{{ seekerInfo.gender }}</span>
@@ -38,9 +43,29 @@
 
             <div class="details">
               <template v-if="isDescriptionEditing">
-                所在地：<el-input v-model="seekerInfo.currentCity" style="width: 100px" />
-                工作经验：<el-input v-model.number="seekerInfo.workExperience" style="width: 60px; margin-left: 20px" />
-                学历：<el-input v-model="seekerInfo.education" style="width: 80px; margin-left: 20px" />
+                所在地：
+                <el-select v-model="seekerInfo.currentCity" placeholder="请选择城市" style="width: 120px">
+                  <el-option label="北京" value="北京"></el-option>
+                  <el-option label="上海" value="上海"></el-option>
+                  <el-option label="广州" value="广州"></el-option>
+                  <el-option label="深圳" value="深圳"></el-option>
+                  <el-option label="杭州" value="杭州"></el-option>
+                  <el-option label="成都" value="成都"></el-option>
+                  <el-option label="其他" value="其他"></el-option>
+                </el-select>
+                工作经验：
+                <el-input v-model.number="seekerInfo.workExperience" style="width: 60px; margin-left: 20px" />
+                学历：
+                <el-select v-model="seekerInfo.education" placeholder="请选择" style="width: 100px; margin-left: 20px">
+                  <el-option label="小学" value="小学"></el-option>
+                  <el-option label="初级中学" value="初级中学"></el-option>
+                  <el-option label="高级中学" value="高级中学"></el-option>
+                  <el-option label="大学专科" value="大学专科"></el-option>
+                  <el-option label="大学本科" value="大学本科"></el-option>
+                  <el-option label="硕士研究生" value="硕士研究生"></el-option>
+                  <el-option label="博士研究生" value="博士研究生"></el-option>
+                  <el-option label="其他" value="其他"></el-option>
+                </el-select>
               </template>
               <template v-else>
                 <span>所在地：{{ seekerInfo.currentCity }}</span>
@@ -60,16 +85,16 @@
               </template>
             </div>
           </div>
+          <template v-if="!isDescriptionEditing">
+            <button class="edit-btn" @click="startDescriptionEdit()">编辑</button>
+          </template>
+        </div>
+        <div class="actions">
 
-          <div class="actions">
-            <template v-if="!isDescriptionEditing">
-              <button class="edit-btn" @click="startDescriptionEdit()">编辑</button>
-            </template>
-            <template v-else>
-              <el-button type="success" plain class="save-btn" @click="saveBaseEdit">保存</el-button>
-              <el-button type="danger" plain class="cancel-btn" @click="cancelDescriptionEdit()">取消</el-button>
-            </template>
-          </div>
+          <template v-if="isDescriptionEditing">
+            <el-button type="success" plain class="save-btn" @click="saveBaseEdit">保存</el-button>
+            <el-button type="danger" plain class="cancel-btn" @click="cancelDescriptionEdit()">取消</el-button>
+          </template>
         </div>
       </section>
 
@@ -84,7 +109,7 @@
                 type="textarea"
                 :rows="2"
                 placeholder="请输入内容"
-                v-model="introductio">
+                v-model="introduction">
             </el-input>
           </template>
           <template v-else>
@@ -227,7 +252,7 @@
                 </template>
                 <template v-else>
                   <button class="edit-btn" @click="startEditWork(index)">编辑</button>
-                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteWork(index)" style="background: #ff1e00">×</el-button>
+                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteWork(index)" style="background: #ff1e00"></el-button>
                 </template>
               </div>
             </div>
@@ -295,7 +320,7 @@
                 </template>
                 <template v-else>
                   <button class="edit-btn" @click="startEditEdu(index)">编辑</button>
-                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteEdu(index)" style="background: #ff1e00">×</el-button>
+                  <el-button type="danger" :icon="Delete" circle class="del-btn" @click="deleteEdu(index)" style="background: #ff1e00"></el-button>
                 </template>
               </div>
             </div>
@@ -961,8 +986,7 @@ export default {
 .photo {
   width: 80px;
   height: 80px;
-  border: 1px solid #ccc;
-  margin-right: 15px;
+  border-radius: 50%;
 }
 .info {
   flex-grow: 1;
@@ -1148,19 +1172,20 @@ export default {
 }
 .avatar-container {
   position: relative;
-  display: inline-block;
+  width: 80px;
+  height: 80px;
 }
 .upload-avatar-btn {
   position: absolute;
-  top: 25px;
-  left: 10px;
+  bottom: 4px;
+  right: 4px;
   background: rgba(0,0,0,0.6);
   color: #fff;
   border: none;
-  padding: 4px 8px;
   border-radius: 4px;
-  cursor: pointer;
+  padding: 2px 6px;
   font-size: 12px;
+  cursor: pointer;
 }
 .upload-avatar-btn:hover {
   background: rgba(0,0,0,0.8);
