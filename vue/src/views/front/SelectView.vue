@@ -241,7 +241,8 @@ export default {
       selectedCompanyType: '',
       isModalOpen: false,
       cityData: {},
-      positionData: {}
+      positionData: {},
+      hasNext: true
     };
   },
   watch: {
@@ -312,12 +313,11 @@ export default {
       }
     },
     async load() {
-      if (this.total !== 0 && this.jobs.length >= this.total) {
+      if (! this.hasNext) {
         this.$message.info('暂无更多数据')
         return;
       }
 
-      this.loading = true;
       try {
         const params = {
           pageNum: this.pageNum,
@@ -342,13 +342,20 @@ export default {
           }
         });
 
-        const res = await this.$request.post("/job/briefInfo/page", params , {});
+        const res = await this.$request.post(
+            `/job/briefInfo/page?pageNum=${this.pageNum}&pageSize=${this.pageSize}`,
+            params,
+            {}
+        );
         if (res.code === '200') {
           this.jobs = this.jobs.concat(res.data?.list || []);
           this.total = res.data?.total || 0;
-          if (res.data?.hasNextPage) {
+          console.log("length:", res.data.hasNextPage)
+          this.hasNext = res.data.hasNextPage
+          if (res.data.hasNextPage) {
             this.pageNum++;
           }
+          console.log("pageNum", this.pageNum)
         }
       } catch (error) {
         console.error("加载职位失败:", error);
