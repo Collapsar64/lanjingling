@@ -49,9 +49,9 @@
         <div class="filter-row">
           <span class="filter-label">月薪</span>
           <input class="filter-input large" v-model.number="minSalary"/>
-          <span class="filter-label">k -</span>
+          <span class="filter-label"> -</span>
           <input class="filter-input large" v-model.number="maxSalary"/>
-          <span class="filter-label">k</span>
+          <span class="filter-label"></span>
         </div>
 
         <div>{{selectedCity}}</div>
@@ -219,7 +219,7 @@ export default {
       pageNum: 1,
       pageSize: 5,
       jobs: [],
-      total: 0,
+      total: null,
       searchQueryTemp: '',
       searchQuery: '',
       minSalary: null,
@@ -228,12 +228,12 @@ export default {
       selectedCity: '',
       customCity: '',
       selectedCityObj: {},
-      presetCities: ['北京', '上海', '广州', '深圳', '杭州', '成都'],
+      presetCities: ['北京市', '上海市', '广州市', '深圳市', '杭州市', '成都市'],
       selectedIndustry: '',
       selectedPosition: '',
       customPosition: '',
       selectedPositionObj: {},
-      presetPositions: ['软件工程师', '建筑师', '安全员', '销售'],
+      presetPositions: ['电焊工', '质检员', '货车/卡车司机', '快递员'],
       selectedEducation: '',
       selectedExperience: null,
       minAge: null,
@@ -241,7 +241,8 @@ export default {
       selectedCompanyType: '',
       isModalOpen: false,
       cityData: {},
-      positionData: {}
+      positionData: {},
+      hasNext: true
     };
   },
   watch: {
@@ -312,12 +313,11 @@ export default {
       }
     },
     async load() {
-      if (this.total !== 0 && this.jobs.length >= this.total) {
+      if (!this.hasNext) {
         this.$message.info('暂无更多数据')
         return;
       }
 
-      this.loading = true;
       try {
         const params = {
           pageNum: this.pageNum,
@@ -342,13 +342,20 @@ export default {
           }
         });
 
-        const res = await this.$request.post("/job/briefInfo/page", params , {});
+        const res = await this.$request.post(
+            `/job/briefInfo/page?pageNum=${this.pageNum}&pageSize=${this.pageSize}`,
+            params,
+            {}
+        );
         if (res.code === '200') {
           this.jobs = this.jobs.concat(res.data?.list || []);
           this.total = res.data?.total || 0;
-          if (res.data?.hasNextPage) {
+          console.log("length:", res.data.hasNextPage)
+          this.hasNext = res.data.hasNextPage
+          if (res.data.hasNextPage) {
             this.pageNum++;
           }
+          console.log("pageNum", this.pageNum)
         }
       } catch (error) {
         console.error("加载职位失败:", error);
@@ -360,6 +367,7 @@ export default {
       this.pageNum = 1;
       this.jobs = [];
       this.total = 0;
+      this.hasNext = true;
       this.load();
     },
     updateSearchQuery() {
