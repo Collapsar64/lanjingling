@@ -49,9 +49,9 @@
         <div class="filter-row">
           <span class="filter-label">月薪</span>
           <input class="filter-input large" v-model.number="minSalary"/>
-          <span class="filter-label">k -</span>
+          <span class="filter-label"> -</span>
           <input class="filter-input large" v-model.number="maxSalary"/>
-          <span class="filter-label">k</span>
+          <span class="filter-label"></span>
         </div>
 
         <div>{{selectedCity}}</div>
@@ -228,12 +228,12 @@ export default {
       selectedCity: '',
       customCity: '',
       selectedCityObj: {},
-      presetCities: ['北京', '上海', '广州', '深圳', '杭州', '成都'],
+      presetCities: ['北京市', '上海市', '广州市', '深圳市', '杭州市', '成都市'],
       selectedIndustry: '',
       selectedPosition: '',
       customPosition: '',
       selectedPositionObj: {},
-      presetPositions: ['软件工程师', '建筑师', '安全员', '销售'],
+      presetPositions: ['电焊工', '质检员', '货车/卡车司机', '快递员'],
       selectedEducation: '',
       selectedExperience: null,
       minAge: null,
