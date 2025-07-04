@@ -46,7 +46,7 @@ public class SeekerSimilarityServiceImpl implements SeekerSimilarityService {
         vector.put("industry_" + seeker.getExpectedIndustry(), 10.0);
 
         // 3. 年龄特征
-        double normalizedAge = normalizeAge((seeker.getAge() != null ? seeker.getAge() : 39));
+        double normalizedAge = 10 * normalizeAge((seeker.getAge() != null ? seeker.getAge() : 39));
         vector.put("age", normalizedAge);
 
         // 4. 行为特征

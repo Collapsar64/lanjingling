@@ -49,7 +49,7 @@ public class JobRecommendationServiceImpl implements JobRecommendationService {
     }
 
     private List<Job> getRecommendedJobs(Integer seekerId, int topN) {
-        // 原有推荐逻辑
+        // 推荐逻辑
         List<Seeker> allSeekers = seekerService.listAll();
         List<SimilarSeeker> similarSeekers = findSimilarSeekers(seekerId, allSeekers, 10);
         Set<Integer> recommendedJobIds = findRecommendedJobs(seekerId, similarSeekers);
